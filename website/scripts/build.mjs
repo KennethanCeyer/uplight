@@ -89,6 +89,18 @@ async function main() {
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     fs.writeFileSync(outFile, fullHtml, "utf8");
   }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemapUrls = routes
+    .map((r) => {
+      const loc = `${SITE_URL}${r.path === "/" ? "/" : r.path}`;
+      const prio = r.path === "/" ? "1.0" : "0.8";
+      return `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><priority>${prio}</priority></url>`;
+    })
+    .join("\n");
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`;
+  fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
+
   console.log(`[build] pre-rendered ${routes.length} SSR routes into dist/`);
 }
 
