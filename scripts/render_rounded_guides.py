@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """
-Render crisp, transparent-background, subtly rounded (10px), soft drop-shadowed WebP captures
-for UpLight documentation and website directly from themes/tokens/uplight.json (SSOT).
-Uses real executed UpStudio native captures when available, and frames all targets through
-frame_real_capture.py for consistent transparent RGBA + subtle rounding + drop shadow styling.
+Render transparent background WebP previews with 10px corner rounding and soft drop shadow
+from themes/tokens/uplight.json. Uses captured UpStudio binaries when present.
 """
 import ctypes
 import json
@@ -145,15 +143,15 @@ def render_raw_app_window(app_id: str, theme: dict, out_png: Path):
     else:
         # Windows Terminal tab pill
         fill_rr(cr, 14, 7, 250, 32, 7.0, bg_canvas)
-        draw_text(cr, lay, f_ui_b, "PowerShell 7 · UpLight", 30, 14, fg1)
-        draw_text(cr, lay, f_ui, "+   —   □   ×", W - 120, 14, fg2)
+        draw_text(cr, lay, f_ui_b, "PowerShell 7, UpLight", 30, 14, fg1)
+        draw_text(cr, lay, f_ui, "+   _   []   x", W - 120, 14, fg2)
 
     titles = {
-        "iterm2": f"iTerm2  —  UpLight {'Dark' if dark else 'Light'} (.itermcolors)",
-        "terminal": f"Terminal  —  zsh  —  UpLight {'Dark' if dark else 'Light'}",
-        "vscode": f"Visual Studio Code  —  studio_app.up  —  UpLight {'Dark' if dark else 'Light'}",
+        "iterm2": f"iTerm2, UpLight {'Dark' if dark else 'Light'} (.itermcolors)",
+        "terminal": f"Terminal, zsh, UpLight {'Dark' if dark else 'Light'}",
+        "vscode": f"Visual Studio Code, studio_app.up, UpLight {'Dark' if dark else 'Light'}",
         "wt": "",
-        "jetbrains": f"IntelliJ IDEA  —  UpLight {'Dark' if dark else 'Light'} (.icls)",
+        "jetbrains": f"IntelliJ IDEA, UpLight {'Dark' if dark else 'Light'} (.icls)",
     }
     if titles[app_id]:
         draw_text(cr, lay, f_ui_b, titles[app_id], 96, 13, fg2)
@@ -162,20 +160,20 @@ def render_raw_app_window(app_id: str, theme: dict, out_png: Path):
         fill_rr(cr, 12, 44, W - 24, H - 56, 8.0, bg_canvas)
         rows = [
             [(ansi[2], "➜  "), (ansi[4], "repos/uplight "), (ansi[6], "git:(main) "), (fg1, "uplight --audit && up test --coverage")],
-            [(ansi[2], "PASS "), (fg1, "uplight-dark   "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(16.2:1)")],
-            [(ansi[2], "PASS "), (fg1, "uplight-light  "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(16.4:1)")],
-            [(ansi[2], "PASS "), (fg1, "uplight-dusk   "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(15.4:1)")],
-            [(ansi[2], "PASS "), (fg1, "uplight-paper  "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(14.8:1)")],
+            [(ansi[2], "PASS "), (fg1, "uplight-dark   "), (fg2, "40 tokens, 16 ANSI, WCAG AA+ "), (ansi[3], "(17.9:1)")],
+            [(ansi[2], "PASS "), (fg1, "uplight-light  "), (fg2, "40 tokens, 16 ANSI, WCAG AA+ "), (ansi[3], "(18.6:1)")],
+            [(ansi[2], "PASS "), (fg1, "uplight-dusk   "), (fg2, "40 tokens, 16 ANSI, WCAG AA+ "), (ansi[3], "(17.0:1)")],
+            [(ansi[2], "PASS "), (fg1, "uplight-paper  "), (fg2, "40 tokens, 16 ANSI, WCAG AA+ "), (ansi[3], "(16.8:1)")],
             [(fgm, "")],
             [(ansi[2], "➜  "), (ansi[4], "repos/uplight "), (ansi[6], "git:(main) "), (fg1, "uplight --export themes/")],
             [(ansi[4], "exported "), (num, "36 "), (fg2, "theme files -> UpStudio, UpTerm, VS Code, iTerm2, Windows Terminal, JetBrains")],
             [(fgm, "")],
             [(ansi[2], "➜  "), (ansi[4], "repos/uplight "), (ansi[6], "git:(main) "), (fg1, "head -n 7 src/palette.up")],
-            [(cmt, "# UpLight clear pastel color system — Sky Blue signature")],
+            [(cmt, "# UpLight palette tokens")],
             [(dec, "@export")],
             [(kw, "class "), (ty, "UpLightTheme "), (fg2, "{")],
             [(fg1, "    synKeyword: "), (ty, "str"), (fg2, " = "), (st, f"\"{kw}\""), (fg2, "  "), (cmt, "# func, class, import")],
-            [(fg1, "    synFunc:    "), (ty, "str"), (fg2, " = "), (st, f"\"{fn}\""), (fg2, "  "), (cmt, "# functions & calls")],
+            [(fg1, "    synFunc:    "), (ty, "str"), (fg2, " = "), (st, f"\"{fn}\""), (fg2, "  "), (cmt, "# functions and calls")],
             [(fg2, "}")],
         ]
         y = 70
@@ -188,7 +186,7 @@ def render_raw_app_window(app_id: str, theme: dict, out_png: Path):
         # Paired 2x8 ANSI palette strip
         sy = H - 146
         fill_rr(cr, 32, sy, W - 64, 108, 8.0, bg_subtle)
-        draw_text(cr, lay, f_sm, f"UPLIGHT {'DARK' if dark else 'LIGHT'} · 16-COLOR CLEAR PASTEL ANSI PALETTE", 48, sy + 12, fgm)
+        draw_text(cr, lay, f_sm, f"UPLIGHT {'DARK' if dark else 'LIGHT'}, ANSI 16 PALETTE", 48, sy + 12, fgm)
         sw_w = (W - 96 - 7 * 8) / 8.0
         for col_i in range(8):
             sx = 48 + col_i * (sw_w + 8.0)
@@ -222,7 +220,7 @@ def render_raw_app_window(app_id: str, theme: dict, out_png: Path):
         draw_text(cr, lay, f_ui, "palette.up", 472, 54, fgm)
 
         code_lines = [
-            [(cmt, "# UpLight clear pastel sky-blue syntax highlighting")],
+            [(cmt, "# UpLight syntax highlighting")],
             [(kw, "import "), (fg1, "file"), (fg2, ", "), (fg1, "time")],
             [(kw, "import "), (ty, "LspClient "), (kw, "from "), (fg1, "toolchain.lsp_client")],
             [(fgm, "")],
@@ -292,7 +290,7 @@ def main():
                 subprocess.run(
                     [
                         "ffmpeg", "-y", "-v", "error",
-                        "-f", "lavfi", "-i", "color=c=0x0D1017:s=1200x630",
+                        "-f", "lavfi", "-i", "color=c=0x06070A:s=1200x630",
                         "-i", str(DOCS_ASSETS / "guide_upstudio_dark.webp"),
                         "-filter_complex", "[1:v]scale=1120:-1:flags=lanczos[fg];[0:v][fg]overlay=(W-w)/2:(H-h)/2:format=auto",
                         "-frames:v", "1",

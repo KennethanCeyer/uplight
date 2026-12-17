@@ -9,6 +9,7 @@ const cssPath = path.join(rootDir, "src/styles/app.css");
 const css = fs.readFileSync(cssPath, "utf8");
 const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
 const readme = fs.readFileSync(path.join(repoDir, "README.md"), "utf8");
+const guideScript = fs.readFileSync(path.join(repoDir, "scripts/render_rounded_guides.py"), "utf8");
 const tokensRaw = fs.readFileSync(path.join(distDir, "themes/tokens/uplight.json"), "utf8");
 
 function hasAlphaWebp(filePath) {
@@ -39,8 +40,11 @@ const checks = [
   ["zero CSS shadows in UI CSS", !/(box-shadow|drop-shadow|text-shadow)\s*:/i.test(css)],
   ["zero em/en-dash or middle dot in rendered HTML", !forbiddenPunctuation.test(indexHtml)],
   ["zero em/en-dash or middle dot in README", !forbiddenPunctuation.test(readme)],
+  ["zero em/en-dash or middle dot in guide renderer", !forbiddenPunctuation.test(guideScript)],
   ["zero Korean characters in README or HTML", !koreanChars.test(readme) && !koreanChars.test(indexHtml)],
-  ["signature sky blue (#6FB8FF) present in tokens", tokensRaw.includes("#6FB8FF")],
+  ["toned-down dark canvas (#0A0C10) present in tokens", tokensRaw.includes("#0A0C10")],
+  ["sky blue keyword (#6EB8FF) present in tokens", tokensRaw.includes("#6EB8FF")],
+  ["zero hazy legacy dark canvas (#12161F) in tokens", !/#12161F/i.test(tokensRaw)],
   ["zero legacy violet (#C084FC/#7C3AED) in tokens", !/#C084FC|#7C3AED/i.test(tokensRaw)],
   ["zero legacy violet (#C084FC/#7C3AED) in HTML", !/#C084FC|#7C3AED/i.test(indexHtml)],
   ["downloadable iTerm2 theme present", fs.existsSync(path.join(distDir, "themes/iterm2/UpLight-Dark.itermcolors"))],

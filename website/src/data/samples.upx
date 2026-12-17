@@ -1,4 +1,4 @@
-// Multi-language interactive code samples & real-time tokenizer for UpLight live playground
+// Multi-language code samples and tokenizer for the live preview
 
 export const LANGUAGE_SAMPLES = [
   {
@@ -6,7 +6,7 @@ export const LANGUAGE_SAMPLES = [
     filename: "studio_app.up",
     label: "up",
     icon: "ri-flashlight-line",
-    code: `# UpLight standard syntax showcase for up
+    code: `# UpLight syntax example in up
 import file
 import time
 import LspClient from toolchain.lsp_client
@@ -68,7 +68,7 @@ export function ColorChip({ token, hex, contrast }) {
     filename: "highlighter.ts",
     label: "TypeScript",
     icon: "ri-braces-line",
-    code: `// Type-safe UpLight token resolver in TypeScript
+    code: `// UpLight token loader in TypeScript
 export interface ThemePalette {
   readonly id: "uplight-dark" | "uplight-light" | "uplight-dusk" | "uplight-paper";
   readonly bgCanvas: string;
@@ -144,7 +144,7 @@ func ExportAll(targets []Target) error {
     filename: "audit_palette.py",
     label: "Python",
     icon: "ri-file-code-line",
-    code: `# Verify UpLight color harmony and WCAG AA+ ratios
+    code: `# Check WCAG AA+ contrast ratios
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -171,13 +171,13 @@ import AppKit
 @MainActor
 struct StudioSurface {
     let cornerRadius: CGFloat = 10.0
-    let backgroundHex: String = "#12161F"
+    let backgroundHex: String = "#0A0C10"
 
     func configure(layer: CALayer) {
         layer.cornerRadius = cornerRadius
         layer.cornerCurve = .continuous
         layer.masksToBounds = true
-        print("Configured Retina surface:", backgroundHex)
+        print("Configured surface:", backgroundHex)
     }
 }`
   },
@@ -191,17 +191,17 @@ struct StudioSurface {
   "name": "UpLight Dark",
   "mode": "dark",
   "ui": {
-    "bgChrome": "#0D1017",
-    "bgCanvas": "#12161F",
-    "bgSubtle": "#161B26",
-    "accent": "#6FB8FF"
+    "bgChrome": "#06070A",
+    "bgCanvas": "#0A0C10",
+    "bgSubtle": "#101217",
+    "accent": "#6EB8FF"
   },
   "syntax": {
-    "keyword": "#6FB8FF",
-    "func": "#78E2F0",
-    "type": "#7AE2C4",
-    "string": "#9CE3A2",
-    "number": "#F6BC90"
+    "keyword": "#6EB8FF",
+    "func": "#7FE5F2",
+    "type": "#7BE5C2",
+    "string": "#A6E89F",
+    "number": "#F9C48C"
   },
   "wcagVerified": true,
   "ansiCount": 16
@@ -212,19 +212,19 @@ struct StudioSurface {
     filename: "uplight.css",
     label: "CSS",
     icon: "ri-palette-line",
-    code: `/* UpLight clear pastel sky-blue surface tokens */
+    code: `/* UpLight dark surface and syntax tokens */
 :root[data-uplight="uplight-dark"] {
-  --ul-bg-chrome: #0D1017;
-  --ul-bg-canvas: #12161F;
-  --ul-bg-subtle: #161B26;
-  --ul-accent: #6FB8FF;
+  --ul-bg-chrome: #06070A;
+  --ul-bg-canvas: #0A0C10;
+  --ul-bg-subtle: #101217;
+  --ul-accent: #6EB8FF;
   --ul-radius-md: 10px;
 }
 
 .studio-panel {
   background: var(--ul-bg-subtle);
   border-radius: var(--ul-radius-md);
-  color: #EEF3FA;
+  color: #F2F5FA;
   padding: 16px 20px;
 }`
   },
@@ -233,7 +233,7 @@ struct StudioSurface {
     filename: "telemetry.sql",
     label: "SQL",
     icon: "ri-database-2-line",
-    code: `-- Query IDE cold-start latency across platforms
+    code: `-- Query IDE startup latency across platforms
 SELECT
     platform,
     theme_id,

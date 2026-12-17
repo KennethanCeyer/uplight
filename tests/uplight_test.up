@@ -1,4 +1,4 @@
-# uplight/tests/uplight_test.up - Comprehensive tests for UpLight palette, WCAG contrast, and all 11 exporters
+# uplight/tests/uplight_test.up: Tests for UpLight palette, contrast checks, and all 11 exporters
 
 import file
 import path
@@ -6,7 +6,7 @@ import json
 import allUpLightThemes, findUpLightTheme, auditThemeContrast, parseHexColor, contrastRatio, rgbToHslString, hexWithoutHash from palette
 import exportUptermColorTheme, exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportITerm2Colors, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportCssVariablesAll, exportDesignTokensJson, exportAllThemesToDir from exporters
 
-test "all four UpLight variants pass WCAG AA+ contrast and 16-color ANSI audit" {
+test "all 4 UpLight variants pass WCAG AA+ contrast and 16 color ANSI checks" {
     themes = allUpLightThemes()
     assert len(themes) == 4
     for i in range(len(themes)) {
@@ -15,7 +15,9 @@ test "all four UpLight variants pass WCAG AA+ contrast and 16-color ANSI audit" 
         assert len(issues) == 0
         assert len(t.ansi) == 16
         assert len(t.swatches()) == 40
-        assert contrastRatio(t.textPrimary, t.bgCanvas) >= 12.0
+        assert contrastRatio(t.textPrimary, t.bgCanvas) >= 16.0
+        assert contrastRatio(t.textMuted, t.bgCanvas) >= 5.0
+        assert contrastRatio(t.synComment, t.bgCanvas) >= 5.0
     }
 }
 
@@ -52,14 +54,15 @@ test "all target exporters emit valid syntax and required keys" {
 
     ct = exportUptermColorTheme(dk)
     assert ct.contains("id = uplight-dark")
-    assert ct.contains("ansi15 = #F4F8FD")
+    assert ct.contains("ansi15 = #F7FAFE")
 
     us = json.parse(exportUpStudioJson(dk))
     assert us.isValid()
     assert us.get("id").asStr() == "uplight-dark"
-    assert us.get("syntax").get("keyword").asStr() == "#6FB8FF"
-    assert us.get("syntax").get("func").asStr() == "#78E2F0"
-    assert us.get("syntax").get("type").asStr() == "#7AE2C4"
+    assert us.get("ui").get("bgCanvas").asStr() == "#0A0C10"
+    assert us.get("syntax").get("keyword").asStr() == "#6EB8FF"
+    assert us.get("syntax").get("func").asStr() == "#7FE5F2"
+    assert us.get("syntax").get("type").asStr() == "#7BE5C2"
 
     vs = json.parse(exportVsCodeTheme(lt))
     assert vs.isValid()

@@ -1,28 +1,28 @@
 # UpLight Dark for Alacritty
 [colors.primary]
-background = "#12161F"
-foreground = "#EEF3FA"
+background = "#0A0C10"
+foreground = "#F2F5FA"
 
 [colors.cursor]
-cursor = "#6FB8FF"
-text = "#12161F"
+cursor = "#6EB8FF"
+text = "#0A0C10"
 
 [colors.normal]
-black = "#1F2533"
-red = "#F4979E"
-green = "#9CE3A2"
-yellow = "#F4D488"
-blue = "#6FB8FF"
-magenta = "#F4A6BA"
-cyan = "#78E2F0"
-white = "#DAE4F2"
+black = "#1A1E26"
+red = "#F7969B"
+green = "#A6E89F"
+yellow = "#F7DA8C"
+blue = "#6EB8FF"
+magenta = "#F7A6BE"
+cyan = "#7FE5F2"
+white = "#E2E8F2"
 
 [colors.bright]
-black = "#56657D"
-red = "#F9B4BA"
-green = "#BAEFC0"
-yellow = "#FAE3AA"
+black = "#768092"
+red = "#FBB5B9"
+green = "#C2F2BC"
+yellow = "#FCE8AD"
 blue = "#99CEFF"
-magenta = "#FAC2D1"
-cyan = "#A2EEF7"
-white = "#F4F8FD"
+magenta = "#FBC4D4"
+cyan = "#A8F0F8"
+white = "#F7FAFE"

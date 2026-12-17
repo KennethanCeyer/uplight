@@ -1,16 +1,16 @@
-# uplight/src/main.up - UpLight CLI for theme inspection, WCAG contrast auditing, and multi-target export
+# uplight/src/main.up: CLI for theme inspection, contrast checks, and theme export
 
 import os
 import allUpLightThemes, findUpLightTheme, auditThemeContrast, contrastRatio from palette
 import exportAllThemesToDir, exportUpStudioJson, exportUptermColorTheme, exportITerm2Colors, exportVsCodeTheme, exportWindowsTerminalBundle, exportJetBrainsIcls from exporters
 
 func printHelp() -> nil {
-    print("uplight 0.1.0 - Official standard color theme system for up, UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Windows Terminal")
+    print("uplight 0.1.0, color theme generator for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal")
     print("")
     print("Usage:")
     print("  uplight --list                  List all built-in UpLight variants")
-    print("  uplight --audit                 Verify WCAG contrast and ANSI completeness for all variants")
-    print("  uplight --export <dir>          Generate ready-to-install themes for all 11 targets")
+    print("  uplight --audit                 Check WCAG contrast and ANSI slots for all variants")
+    print("  uplight --export <dir>          Generate themes for all 11 targets")
     print("  uplight --show <id> [format]    Print theme (json|colortheme|vscode|iterm2|jetbrains|wt)")
     print("  uplight --contrast <id>         Print WCAG 2.1 contrast ratios for a variant")
 }
@@ -25,7 +25,7 @@ func runCli(args: List<str>) -> int {
         all = allUpLightThemes()
         for i in range(len(all)) {
             t = all[i]
-            print(t.id + " (" + t.mode + ") - " + t.name + ": " + t.tagline)
+            print(t.id + " (" + t.mode + "), " + t.name + ": " + t.tagline)
         }
         return 0
     }

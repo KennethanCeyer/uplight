@@ -4,28 +4,28 @@
     <property name="originalScheme">UpLight Paper</property>
   </metaInfo>
   <colors>
-    <option name="CARET_COLOR" value="1e6ad6" />
-    <option name="CARET_ROW_COLOR" value="ece9e2" />
-    <option name="CONSOLE_BACKGROUND_KEY" value="faf9f6" />
-    <option name="GUTTER_BACKGROUND" value="faf9f6" />
-    <option name="LINE_NUMBERS_COLOR" value="8590a0" />
-    <option name="LINE_NUMBER_ON_CARET_ROW_COLOR" value="1c2430" />
-    <option name="SELECTION_BACKGROUND" value="d9e8fa" />
-    <option name="ADDED_LINES_COLOR" value="177b50" />
-    <option name="MODIFIED_LINES_COLOR" value="1e6ad6" />
-    <option name="DELETED_LINES_COLOR" value="c23b4b" />
+    <option name="CARET_COLOR" value="1760c6" />
+    <option name="CARET_ROW_COLOR" value="e6e3db" />
+    <option name="CONSOLE_BACKGROUND_KEY" value="faf8f5" />
+    <option name="GUTTER_BACKGROUND" value="faf8f5" />
+    <option name="LINE_NUMBERS_COLOR" value="5c6675" />
+    <option name="LINE_NUMBER_ON_CARET_ROW_COLOR" value="131820" />
+    <option name="SELECTION_BACKGROUND" value="cfe2fa" />
+    <option name="ADDED_LINES_COLOR" value="126e47" />
+    <option name="MODIFIED_LINES_COLOR" value="1760c6" />
+    <option name="DELETED_LINES_COLOR" value="b73242" />
   </colors>
   <attributes>
-    <option name="TEXT"><value><option name="FOREGROUND" value="1c2430" /><option name="BACKGROUND" value="faf9f6" /></value></option>
-    <option name="DEFAULT_KEYWORD"><value><option name="FOREGROUND" value="1e6ad6" /></value></option>
-    <option name="DEFAULT_CLASS_NAME"><value><option name="FOREGROUND" value="0b7e70" /></value></option>
-    <option name="DEFAULT_FUNCTION_DECLARATION"><value><option name="FOREGROUND" value="087b94" /></value></option>
-    <option name="DEFAULT_FUNCTION_CALL"><value><option name="FOREGROUND" value="087b94" /></value></option>
-    <option name="DEFAULT_STRING"><value><option name="FOREGROUND" value="227d43" /></value></option>
-    <option name="DEFAULT_NUMBER"><value><option name="FOREGROUND" value="b6541e" /></value></option>
-    <option name="DEFAULT_INSTANCE_FIELD"><value><option name="FOREGROUND" value="3060b2" /></value></option>
-    <option name="DEFAULT_METADATA"><value><option name="FOREGROUND" value="b33e68" /></value></option>
-    <option name="DEFAULT_LINE_COMMENT"><value><option name="FOREGROUND" value="768498" /><option name="FONT_TYPE" value="2" /></value></option>
-    <option name="DEFAULT_OPERATION_SIGN"><value><option name="FOREGROUND" value="607085" /></value></option>
+    <option name="TEXT"><value><option name="FOREGROUND" value="131820" /><option name="BACKGROUND" value="faf8f5" /></value></option>
+    <option name="DEFAULT_KEYWORD"><value><option name="FOREGROUND" value="1760c6" /></value></option>
+    <option name="DEFAULT_CLASS_NAME"><value><option name="FOREGROUND" value="0a7063" /></value></option>
+    <option name="DEFAULT_FUNCTION_DECLARATION"><value><option name="FOREGROUND" value="076c84" /></value></option>
+    <option name="DEFAULT_FUNCTION_CALL"><value><option name="FOREGROUND" value="076c84" /></value></option>
+    <option name="DEFAULT_STRING"><value><option name="FOREGROUND" value="1c703b" /></value></option>
+    <option name="DEFAULT_NUMBER"><value><option name="FOREGROUND" value="a94a16" /></value></option>
+    <option name="DEFAULT_INSTANCE_FIELD"><value><option name="FOREGROUND" value="2653a4" /></value></option>
+    <option name="DEFAULT_METADATA"><value><option name="FOREGROUND" value="a8355e" /></value></option>
+    <option name="DEFAULT_LINE_COMMENT"><value><option name="FOREGROUND" value="5c6675" /><option name="FONT_TYPE" value="2" /></value></option>
+    <option name="DEFAULT_OPERATION_SIGN"><value><option name="FOREGROUND" value="4e5868" /></value></option>
   </attributes>
 </scheme>

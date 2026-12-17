@@ -1,4 +1,4 @@
-# uplight/src/exporters.up - Deterministic exporters for UpTerm, UpStudio, VS Code, JetBrains, iTerm2, Windows Terminal, Ghostty, Alacritty, Kitty, and CSS
+# uplight/src/exporters.up: Exporters for UpTerm, UpStudio, VS Code, JetBrains, iTerm2, Windows Terminal, Ghostty, Alacritty, Kitty, and CSS
 
 import file
 import path

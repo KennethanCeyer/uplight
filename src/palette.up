@@ -1,4 +1,4 @@
-# uplight/src/palette.up - Standard UpLight color theme system, color math, and WCAG contrast verification
+# uplight/src/palette.up: UpLight color definitions, color math, and WCAG contrast checks
 
 import math
 
@@ -44,7 +44,7 @@ class UpLightTheme {
     mode: str
     tagline: str
 
-    # UI Surface hierarchy (tonal separation, minimal borders)
+    # UI surfaces
     bgChrome: str
     bgCanvas: str
     bgSubtle: str
@@ -60,7 +60,7 @@ class UpLightTheme {
     accentSoft: str
     cursor: str
 
-    # Clear, airy pastel syntax tokens anchored in Sky Blue
+    # Syntax tokens
     synKeyword: str
     synType: str
     synFunc: str
@@ -73,7 +73,7 @@ class UpLightTheme {
     synVariable: str
     synTag: str
 
-    # Semantic status & Git / Debug tokens
+    # Semantic status and diff tokens
     statusError: str
     statusWarning: str
     statusSuccess: str
@@ -82,7 +82,7 @@ class UpLightTheme {
     diffModified: str
     diffDeleted: str
 
-    # 16 ANSI color slots (0..15) aligned with UpTerm, iTerm2, and Windows Terminal
+    # 16 ANSI terminal slots (0 to 15)
     ansi: List<str>
 
     func init(id: str, name: str, mode: str, tagline: str) {
@@ -90,43 +90,43 @@ class UpLightTheme {
         this.name = name
         this.mode = mode
         this.tagline = tagline
-        this.bgChrome = "#0D1017"
-        this.bgCanvas = "#12161F"
-        this.bgSubtle = "#161B26"
-        this.bgElevated = "#1E2534"
-        this.bgActive = "#273044"
-        this.bgSelection = "#243A59"
-        this.borderHairline = "#212938"
-        this.borderFocus = "#415678"
-        this.textPrimary = "#EEF3FA"
-        this.textSecondary = "#9AA8BE"
-        this.textMuted = "#62728A"
-        this.accent = "#6FB8FF"
-        this.accentSoft = "#1C304A"
-        this.cursor = "#6FB8FF"
-        this.synKeyword = "#6FB8FF"
-        this.synType = "#7AE2C4"
-        this.synFunc = "#78E2F0"
-        this.synString = "#9CE3A2"
-        this.synNumber = "#F6BC90"
-        this.synProperty = "#A9CEFA"
-        this.synDecorator = "#F4A6BA"
-        this.synOperator = "#8FA3BD"
-        this.synComment = "#70829B"
-        this.synVariable = "#EEF3FA"
-        this.synTag = "#F4979E"
-        this.statusError = "#F4979E"
-        this.statusWarning = "#F4D488"
-        this.statusSuccess = "#82DFB4"
-        this.statusInfo = "#6FB8FF"
-        this.diffAdded = "#82DFB4"
-        this.diffModified = "#6FB8FF"
-        this.diffDeleted = "#F4979E"
+        this.bgChrome = "#06070A"
+        this.bgCanvas = "#0A0C10"
+        this.bgSubtle = "#101217"
+        this.bgElevated = "#161920"
+        this.bgActive = "#1F242D"
+        this.bgSelection = "#1A3252"
+        this.borderHairline = "#1C2028"
+        this.borderFocus = "#3A4E6E"
+        this.textPrimary = "#F2F5FA"
+        this.textSecondary = "#AAB4C4"
+        this.textMuted = "#7A8496"
+        this.accent = "#6EB8FF"
+        this.accentSoft = "#162942"
+        this.cursor = "#6EB8FF"
+        this.synKeyword = "#6EB8FF"
+        this.synType = "#7BE5C2"
+        this.synFunc = "#7FE5F2"
+        this.synString = "#A6E89F"
+        this.synNumber = "#F9C48C"
+        this.synProperty = "#C5DCFA"
+        this.synDecorator = "#F7A6BE"
+        this.synOperator = "#9BA7B8"
+        this.synComment = "#7D889B"
+        this.synVariable = "#F2F5FA"
+        this.synTag = "#F7969B"
+        this.statusError = "#F7969B"
+        this.statusWarning = "#F7DA8C"
+        this.statusSuccess = "#82E5B4"
+        this.statusInfo = "#6EB8FF"
+        this.diffAdded = "#82E5B4"
+        this.diffModified = "#6EB8FF"
+        this.diffDeleted = "#F7969B"
         this.ansi = [
-            "#1F2533", "#F4979E", "#9CE3A2", "#F4D488",
-            "#6FB8FF", "#F4A6BA", "#78E2F0", "#DAE4F2",
-            "#56657D", "#F9B4BA", "#BAEFC0", "#FAE3AA",
-            "#99CEFF", "#FAC2D1", "#A2EEF7", "#F4F8FD"
+            "#1A1E26", "#F7969B", "#A6E89F", "#F7DA8C",
+            "#6EB8FF", "#F7A6BE", "#7FE5F2", "#E2E8F2",
+            "#768092", "#FBB5B9", "#C2F2BC", "#FCE8AD",
+            "#99CEFF", "#FBC4D4", "#A8F0F8", "#F7FAFE"
         ]
     }
 
@@ -257,7 +257,7 @@ func uplightDark() -> UpLightTheme {
         "uplight-dark",
         "UpLight Dark",
         "dark",
-        "Dark slate canvas with sky blue keywords and pastel syntax."
+        "Charcoal dark canvas with sky blue keywords and pastel syntax."
     )
 }
 
@@ -266,45 +266,45 @@ func uplightLight() -> UpLightTheme {
         "uplight-light",
         "UpLight Light",
         "light",
-        "White canvas with azure keywords and readable pastel syntax."
+        "White canvas with neutral panels and sky blue keywords."
     )
-    t.bgChrome = "#F3F6FA"
+    t.bgChrome = "#EAECEF"
     t.bgCanvas = "#FFFFFF"
-    t.bgSubtle = "#F7FAFD"
-    t.bgElevated = "#EDF2F8"
-    t.bgActive = "#E2EBF5"
-    t.bgSelection = "#D6E8FF"
-    t.borderHairline = "#E4EBF3"
-    t.borderFocus = "#93B0D4"
-    t.textPrimary = "#17202E"
-    t.textSecondary = "#516178"
-    t.textMuted = "#8594AA"
-    t.accent = "#1F6FE0"
-    t.accentSoft = "#E6F1FF"
-    t.cursor = "#1F6FE0"
-    t.synKeyword = "#1F6FE0"
-    t.synType = "#0C8375"
-    t.synFunc = "#087F9A"
-    t.synString = "#248246"
-    t.synNumber = "#BA5720"
-    t.synProperty = "#3266BC"
-    t.synDecorator = "#BA416C"
-    t.synOperator = "#60728A"
-    t.synComment = "#74859C"
-    t.synVariable = "#17202E"
-    t.synTag = "#C83E4F"
-    t.statusError = "#C83E4F"
-    t.statusWarning = "#A46608"
-    t.statusSuccess = "#188054"
-    t.statusInfo = "#1F6FE0"
-    t.diffAdded = "#188054"
-    t.diffModified = "#1F6FE0"
-    t.diffDeleted = "#C83E4F"
+    t.bgSubtle = "#F3F4F6"
+    t.bgElevated = "#E8EAEE"
+    t.bgActive = "#DCE0E6"
+    t.bgSelection = "#CCE2FF"
+    t.borderHairline = "#DFE2E7"
+    t.borderFocus = "#7FA4D4"
+    t.textPrimary = "#0E131B"
+    t.textSecondary = "#3D4858"
+    t.textMuted = "#596577"
+    t.accent = "#1864CF"
+    t.accentSoft = "#E6F0FF"
+    t.cursor = "#1864CF"
+    t.synKeyword = "#1864CF"
+    t.synType = "#0A7568"
+    t.synFunc = "#07718A"
+    t.synString = "#1E753E"
+    t.synNumber = "#B04E18"
+    t.synProperty = "#2858AD"
+    t.synDecorator = "#AE3762"
+    t.synOperator = "#4B5768"
+    t.synComment = "#5A6678"
+    t.synVariable = "#0E131B"
+    t.synTag = "#BE3445"
+    t.statusError = "#BE3445"
+    t.statusWarning = "#9A5D06"
+    t.statusSuccess = "#13734A"
+    t.statusInfo = "#1864CF"
+    t.diffAdded = "#13734A"
+    t.diffModified = "#1864CF"
+    t.diffDeleted = "#BE3445"
     t.ansi = [
-        "#1F2A3A", "#C83E4F", "#248246", "#A46608",
-        "#1F6FE0", "#BA416C", "#087F9A", "#E6ECF4",
-        "#62748C", "#DE5566", "#2E9B56", "#C27D12",
-        "#3B86F2", "#D15B85", "#1299B8", "#101824"
+        "#171D26", "#BE3445", "#1E753E", "#9A5D06",
+        "#1864CF", "#AE3762", "#07718A", "#E6E8EC",
+        "#5B6778", "#D44859", "#288D4E", "#B4710E",
+        "#327BE6", "#C54E78", "#108AA6", "#0E131B"
     ]
     return t
 }
@@ -313,44 +313,44 @@ func uplightDusk() -> UpLightTheme {
     t = uplightDark()
     t.id = "uplight-dusk"
     t.name = "UpLight Dusk"
-    t.tagline = "Soft navy canvas with sky blue keywords and light pastel syntax."
-    t.bgChrome = "#121722"
-    t.bgCanvas = "#171D29"
-    t.bgSubtle = "#1C2332"
-    t.bgElevated = "#252E40"
-    t.bgActive = "#2F3A52"
-    t.bgSelection = "#2B4368"
-    t.borderHairline = "#273145"
-    t.borderFocus = "#4D648C"
-    t.textPrimary = "#F0F5FC"
-    t.textSecondary = "#A1B0C6"
-    t.textMuted = "#6B7B94"
-    t.accent = "#84C4FF"
-    t.accentSoft = "#213654"
-    t.cursor = "#84C4FF"
-    t.synKeyword = "#84C4FF"
-    t.synType = "#8CE8CE"
-    t.synFunc = "#8CE8F4"
-    t.synString = "#AAE8AE"
-    t.synNumber = "#F8C89E"
-    t.synProperty = "#B8D8FC"
-    t.synDecorator = "#F7B5C7"
-    t.synOperator = "#9BAEC7"
-    t.synComment = "#7D8FA8"
-    t.synVariable = "#F0F5FC"
-    t.synTag = "#F6A6AC"
-    t.statusError = "#F6A6AC"
-    t.statusWarning = "#F6DB96"
-    t.statusSuccess = "#92E6BE"
-    t.statusInfo = "#84C4FF"
-    t.diffAdded = "#92E6BE"
-    t.diffModified = "#84C4FF"
-    t.diffDeleted = "#F6A6AC"
+    t.tagline = "Deep slate canvas with sky blue keywords and pastel syntax."
+    t.bgChrome = "#0C0E14"
+    t.bgCanvas = "#11141B"
+    t.bgSubtle = "#161A23"
+    t.bgElevated = "#1D222D"
+    t.bgActive = "#262D3B"
+    t.bgSelection = "#20395C"
+    t.borderHairline = "#222836"
+    t.borderFocus = "#445A7D"
+    t.textPrimary = "#F3F6FC"
+    t.textSecondary = "#AEB8C8"
+    t.textMuted = "#808B9E"
+    t.accent = "#7EC2FF"
+    t.accentSoft = "#1B304D"
+    t.cursor = "#7EC2FF"
+    t.synKeyword = "#7EC2FF"
+    t.synType = "#87ECCB"
+    t.synFunc = "#8AEAF6"
+    t.synString = "#B2EDA9"
+    t.synNumber = "#FAD09E"
+    t.synProperty = "#CFE2FC"
+    t.synDecorator = "#F9B4C9"
+    t.synOperator = "#A2AEBF"
+    t.synComment = "#8490A4"
+    t.synVariable = "#F3F6FC"
+    t.synTag = "#F9A3A8"
+    t.statusError = "#F9A3A8"
+    t.statusWarning = "#FAE19B"
+    t.statusSuccess = "#90ECBF"
+    t.statusInfo = "#7EC2FF"
+    t.diffAdded = "#90ECBF"
+    t.diffModified = "#7EC2FF"
+    t.diffDeleted = "#F9A3A8"
     t.ansi = [
-        "#252C3D", "#F6A6AC", "#AAE8AE", "#F6DB96",
-        "#84C4FF", "#F7B5C7", "#8CE8F4", "#E0E9F6",
-        "#61708A", "#FBC2C7", "#C5F2C9", "#FCE8B6",
-        "#ABD8FF", "#FCCEDB", "#B2F1F9", "#F7FAFE"
+        "#202530", "#F9A3A8", "#B2EDA9", "#FAE19B",
+        "#7EC2FF", "#F9B4C9", "#8AEAF6", "#E5ECF6",
+        "#7C879B", "#FCC0C4", "#CCF5C5", "#FDECB8",
+        "#A6D6FF", "#FDD0DF", "#B2F2FA", "#F7FAFE"
     ]
     return t
 }
@@ -359,44 +359,44 @@ func uplightPaper() -> UpLightTheme {
     t = uplightLight()
     t.id = "uplight-paper"
     t.name = "UpLight Paper"
-    t.tagline = "Warm off-white canvas with azure keywords and muted pastel syntax."
-    t.bgChrome = "#F3F1EC"
-    t.bgCanvas = "#FAF9F6"
-    t.bgSubtle = "#F6F4EF"
-    t.bgElevated = "#ECE9E2"
-    t.bgActive = "#E3DFD6"
-    t.bgSelection = "#D9E8FA"
-    t.borderHairline = "#E6E2D9"
-    t.borderFocus = "#9EA8B8"
-    t.textPrimary = "#1C2430"
-    t.textSecondary = "#546275"
-    t.textMuted = "#8590A0"
-    t.accent = "#1E6AD6"
+    t.tagline = "Warm paper canvas with dark ink and sky blue keywords."
+    t.bgChrome = "#EAE7E0"
+    t.bgCanvas = "#FAF8F5"
+    t.bgSubtle = "#F1EFE9"
+    t.bgElevated = "#E6E3DB"
+    t.bgActive = "#DAD6CC"
+    t.bgSelection = "#CFE2FA"
+    t.borderHairline = "#DFDBD2"
+    t.borderFocus = "#8A9AB2"
+    t.textPrimary = "#131820"
+    t.textSecondary = "#414A59"
+    t.textMuted = "#5C6675"
+    t.accent = "#1760C6"
     t.accentSoft = "#E5EFFD"
-    t.cursor = "#1E6AD6"
-    t.synKeyword = "#1E6AD6"
-    t.synType = "#0B7E70"
-    t.synFunc = "#087B94"
-    t.synString = "#227D43"
-    t.synNumber = "#B6541E"
-    t.synProperty = "#3060B2"
-    t.synDecorator = "#B33E68"
-    t.synOperator = "#607085"
-    t.synComment = "#768498"
-    t.synVariable = "#1C2430"
-    t.synTag = "#C23B4B"
-    t.statusError = "#C23B4B"
-    t.statusWarning = "#9E6208"
-    t.statusSuccess = "#177B50"
-    t.statusInfo = "#1E6AD6"
-    t.diffAdded = "#177B50"
-    t.diffModified = "#1E6AD6"
-    t.diffDeleted = "#C23B4B"
+    t.cursor = "#1760C6"
+    t.synKeyword = "#1760C6"
+    t.synType = "#0A7063"
+    t.synFunc = "#076C84"
+    t.synString = "#1C703B"
+    t.synNumber = "#A94A16"
+    t.synProperty = "#2653A4"
+    t.synDecorator = "#A8355E"
+    t.synOperator = "#4E5868"
+    t.synComment = "#5C6675"
+    t.synVariable = "#131820"
+    t.synTag = "#B73242"
+    t.statusError = "#B73242"
+    t.statusWarning = "#945906"
+    t.statusSuccess = "#126E47"
+    t.statusInfo = "#1760C6"
+    t.diffAdded = "#126E47"
+    t.diffModified = "#1760C6"
+    t.diffDeleted = "#B73242"
     t.ansi = [
-        "#242C38", "#C23B4B", "#227D43", "#9E6208",
-        "#1E6AD6", "#B33E68", "#087B94", "#EAE6DE",
-        "#66758A", "#D85263", "#2C9653", "#BA7812",
-        "#3882EC", "#CA5680", "#1294B2", "#151C26"
+        "#1E242E", "#B73242", "#1C703B", "#945906",
+        "#1760C6", "#A8355E", "#076C84", "#E8E4DC",
+        "#5C6675", "#CE4858", "#27884B", "#AE6E0E",
+        "#3178DC", "#BE4D75", "#1185A0", "#131820"
     ]
     return t
 }
@@ -415,10 +415,20 @@ func findUpLightTheme(id: str) -> UpLightTheme {
 
 func auditThemeContrast(t: UpLightTheme) -> List<str> {
     issues: List<str> = []
-    minPrimary = 7.0
+    minPrimary = 12.0
+    minSecondary = 7.0
     minSyntax = 4.5
     if contrastRatio(t.textPrimary, t.bgCanvas) < minPrimary {
-        issues.push(t.id + ": textPrimary contrast below 7.0")
+        issues.push(t.id + ": textPrimary contrast below 12.0")
+    }
+    if contrastRatio(t.textSecondary, t.bgCanvas) < minSecondary {
+        issues.push(t.id + ": textSecondary contrast below 7.0")
+    }
+    if contrastRatio(t.textMuted, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": textMuted contrast below 4.5")
+    }
+    if contrastRatio(t.synComment, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synComment contrast below 4.5")
     }
     if contrastRatio(t.synKeyword, t.bgCanvas) < minSyntax {
         issues.push(t.id + ": synKeyword contrast below 4.5")

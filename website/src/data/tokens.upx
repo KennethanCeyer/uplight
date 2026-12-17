@@ -6,81 +6,81 @@ export const UPLIGHT_DATA = {
       "id": "uplight-dark",
       "name": "UpLight Dark",
       "mode": "dark",
-      "tagline": "Dark slate canvas with sky blue keywords and pastel syntax.",
+      "tagline": "Charcoal dark canvas with sky blue keywords and pastel syntax.",
       "ui": {
-        "bgChrome": "#0D1017",
-        "bgCanvas": "#12161F",
-        "bgSubtle": "#161B26",
-        "bgElevated": "#1E2534",
-        "bgActive": "#273044",
-        "bgSelection": "#243A59",
-        "borderHairline": "#212938",
-        "borderFocus": "#415678",
-        "textPrimary": "#EEF3FA",
-        "textSecondary": "#9AA8BE",
-        "textMuted": "#62728A",
-        "accent": "#6FB8FF",
-        "accentSoft": "#1C304A",
-        "cursor": "#6FB8FF"
+        "bgChrome": "#06070A",
+        "bgCanvas": "#0A0C10",
+        "bgSubtle": "#101217",
+        "bgElevated": "#161920",
+        "bgActive": "#1F242D",
+        "bgSelection": "#1A3252",
+        "borderHairline": "#1C2028",
+        "borderFocus": "#3A4E6E",
+        "textPrimary": "#F2F5FA",
+        "textSecondary": "#AAB4C4",
+        "textMuted": "#7A8496",
+        "accent": "#6EB8FF",
+        "accentSoft": "#162942",
+        "cursor": "#6EB8FF"
       },
       "syntax": {
-        "keyword": "#6FB8FF",
-        "type": "#7AE2C4",
-        "func": "#78E2F0",
-        "string": "#9CE3A2",
-        "number": "#F6BC90",
-        "property": "#A9CEFA",
-        "decorator": "#F4A6BA",
-        "operator": "#8FA3BD",
-        "comment": "#70829B",
-        "variable": "#EEF3FA",
-        "tag": "#F4979E"
+        "keyword": "#6EB8FF",
+        "type": "#7BE5C2",
+        "func": "#7FE5F2",
+        "string": "#A6E89F",
+        "number": "#F9C48C",
+        "property": "#C5DCFA",
+        "decorator": "#F7A6BE",
+        "operator": "#9BA7B8",
+        "comment": "#7D889B",
+        "variable": "#F2F5FA",
+        "tag": "#F7969B"
       },
       "semantic": {
-        "error": "#F4979E",
-        "warning": "#F4D488",
-        "success": "#82DFB4",
-        "info": "#6FB8FF",
-        "diffAdded": "#82DFB4",
-        "diffModified": "#6FB8FF",
-        "diffDeleted": "#F4979E"
+        "error": "#F7969B",
+        "warning": "#F7DA8C",
+        "success": "#82E5B4",
+        "info": "#6EB8FF",
+        "diffAdded": "#82E5B4",
+        "diffModified": "#6EB8FF",
+        "diffDeleted": "#F7969B"
       },
       "ansi": [
-        "#1F2533",
-        "#F4979E",
-        "#9CE3A2",
-        "#F4D488",
-        "#6FB8FF",
-        "#F4A6BA",
-        "#78E2F0",
-        "#DAE4F2",
-        "#56657D",
-        "#F9B4BA",
-        "#BAEFC0",
-        "#FAE3AA",
+        "#1A1E26",
+        "#F7969B",
+        "#A6E89F",
+        "#F7DA8C",
+        "#6EB8FF",
+        "#F7A6BE",
+        "#7FE5F2",
+        "#E2E8F2",
+        "#768092",
+        "#FBB5B9",
+        "#C2F2BC",
+        "#FCE8AD",
         "#99CEFF",
-        "#FAC2D1",
-        "#A2EEF7",
-        "#F4F8FD"
+        "#FBC4D4",
+        "#A8F0F8",
+        "#F7FAFE"
       ],
       "swatches": [
         {
           "group": "ui",
           "token": "bgChrome",
           "label": "Chrome",
-          "hex": "#0D1017",
-          "rgb": "rgb(13, 16, 23)",
-          "hsl": "hsl(222, 28%, 7%)",
+          "hex": "#06070A",
+          "rgb": "rgb(6, 7, 10)",
+          "hsl": "hsl(225, 25%, 3%)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1.1
+          "contrast": 1
         },
         {
           "group": "ui",
           "token": "bgCanvas",
           "label": "Canvas",
-          "hex": "#12161F",
-          "rgb": "rgb(18, 22, 31)",
-          "hsl": "hsl(222, 27%, 10%)",
+          "hex": "#0A0C10",
+          "rgb": "rgb(10, 12, 16)",
+          "hsl": "hsl(220, 23%, 5%)",
           "role": "Editor and terminal background",
           "contrast": 1
         },
@@ -88,229 +88,229 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgSubtle",
           "label": "Subtle",
-          "hex": "#161B26",
-          "rgb": "rgb(22, 27, 38)",
-          "hsl": "hsl(221, 27%, 12%)",
+          "hex": "#101217",
+          "rgb": "rgb(16, 18, 23)",
+          "hsl": "hsl(223, 18%, 8%)",
           "role": "Sidebars and secondary panels",
-          "contrast": 1.1
+          "contrast": 1
         },
         {
           "group": "ui",
           "token": "bgElevated",
           "label": "Elevated",
-          "hex": "#1E2534",
-          "rgb": "rgb(30, 37, 52)",
-          "hsl": "hsl(221, 27%, 16%)",
+          "hex": "#161920",
+          "rgb": "rgb(22, 25, 32)",
+          "hsl": "hsl(222, 19%, 11%)",
           "role": "Active tab, hover states, and popovers",
-          "contrast": 1.2
+          "contrast": 1.1
         },
         {
           "group": "ui",
           "token": "bgActive",
           "label": "Active",
-          "hex": "#273044",
-          "rgb": "rgb(39, 48, 68)",
-          "hsl": "hsl(221, 27%, 21%)",
+          "hex": "#1F242D",
+          "rgb": "rgb(31, 36, 45)",
+          "hsl": "hsl(219, 18%, 15%)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.4
+          "contrast": 1.3
         },
         {
           "group": "ui",
           "token": "bgSelection",
           "label": "Selection",
-          "hex": "#243A59",
-          "rgb": "rgb(36, 58, 89)",
-          "hsl": "hsl(215, 42%, 25%)",
+          "hex": "#1A3252",
+          "rgb": "rgb(26, 50, 82)",
+          "hsl": "hsl(214, 52%, 21%)",
           "role": "Editor and terminal text selection",
-          "contrast": 1.6
+          "contrast": 1.5
         },
         {
           "group": "ui",
           "token": "textPrimary",
           "label": "Primary Ink",
-          "hex": "#EEF3FA",
-          "rgb": "rgb(238, 243, 250)",
-          "hsl": "hsl(215, 55%, 96%)",
+          "hex": "#F2F5FA",
+          "rgb": "rgb(242, 245, 250)",
+          "hsl": "hsl(217, 44%, 96%)",
           "role": "Code identifiers and headings",
-          "contrast": 16.2
+          "contrast": 17.9
         },
         {
           "group": "ui",
           "token": "textSecondary",
           "label": "Secondary Ink",
-          "hex": "#9AA8BE",
-          "rgb": "rgb(154, 168, 190)",
-          "hsl": "hsl(217, 22%, 67%)",
+          "hex": "#AAB4C4",
+          "rgb": "rgb(170, 180, 196)",
+          "hsl": "hsl(217, 18%, 72%)",
           "role": "Labels and breadcrumbs",
-          "contrast": 7.5
+          "contrast": 9.4
         },
         {
           "group": "ui",
           "token": "textMuted",
           "label": "Muted Ink",
-          "hex": "#62728A",
-          "rgb": "rgb(98, 114, 138)",
-          "hsl": "hsl(216, 17%, 46%)",
+          "hex": "#7A8496",
+          "rgb": "rgb(122, 132, 150)",
+          "hsl": "hsl(219, 12%, 53%)",
           "role": "Line numbers and placeholders",
-          "contrast": 3.7
+          "contrast": 5.2
         },
         {
           "group": "ui",
           "token": "accent",
           "label": "Sky Accent",
-          "hex": "#6FB8FF",
-          "rgb": "rgb(111, 184, 255)",
-          "hsl": "hsl(210, 100%, 72%)",
+          "hex": "#6EB8FF",
+          "rgb": "rgb(110, 184, 255)",
+          "hsl": "hsl(209, 100%, 72%)",
           "role": "Focus indicator and cursor",
-          "contrast": 8.6
+          "contrast": 9.3
         },
         {
           "group": "syntax",
           "token": "synKeyword",
           "label": "Keyword",
-          "hex": "#6FB8FF",
-          "rgb": "rgb(111, 184, 255)",
-          "hsl": "hsl(210, 100%, 72%)",
+          "hex": "#6EB8FF",
+          "rgb": "rgb(110, 184, 255)",
+          "hsl": "hsl(209, 100%, 72%)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 8.6
+          "contrast": 9.3
         },
         {
           "group": "syntax",
           "token": "synFunc",
           "label": "Function",
-          "hex": "#78E2F0",
-          "rgb": "rgb(120, 226, 240)",
-          "hsl": "hsl(187, 80%, 71%)",
+          "hex": "#7FE5F2",
+          "rgb": "rgb(127, 229, 242)",
+          "hsl": "hsl(187, 82%, 72%)",
           "role": "Function declarations and calls",
-          "contrast": 12
+          "contrast": 13.4
         },
         {
           "group": "syntax",
           "token": "synType",
           "label": "Type",
-          "hex": "#7AE2C4",
-          "rgb": "rgb(122, 226, 196)",
-          "hsl": "hsl(163, 64%, 68%)",
+          "hex": "#7BE5C2",
+          "rgb": "rgb(123, 229, 194)",
+          "hsl": "hsl(160, 67%, 69%)",
           "role": "Types, classes, and structs",
-          "contrast": 11.6
+          "contrast": 12.9
         },
         {
           "group": "syntax",
           "token": "synString",
           "label": "String",
-          "hex": "#9CE3A2",
-          "rgb": "rgb(156, 227, 162)",
-          "hsl": "hsl(125, 56%, 75%)",
+          "hex": "#A6E89F",
+          "rgb": "rgb(166, 232, 159)",
+          "hsl": "hsl(114, 61%, 77%)",
           "role": "String literals",
-          "contrast": 12
+          "contrast": 13.7
         },
         {
           "group": "syntax",
           "token": "synNumber",
           "label": "Number / Const",
-          "hex": "#F6BC90",
-          "rgb": "rgb(246, 188, 144)",
-          "hsl": "hsl(26, 85%, 76%)",
+          "hex": "#F9C48C",
+          "rgb": "rgb(249, 196, 140)",
+          "hsl": "hsl(31, 90%, 76%)",
           "role": "Numeric literals and constants",
-          "contrast": 10.8
+          "contrast": 12.4
         },
         {
           "group": "syntax",
           "token": "synProperty",
           "label": "Property / Key",
-          "hex": "#A9CEFA",
-          "rgb": "rgb(169, 206, 250)",
-          "hsl": "hsl(213, 89%, 82%)",
+          "hex": "#C5DCFA",
+          "rgb": "rgb(197, 220, 250)",
+          "hsl": "hsl(214, 84%, 88%)",
           "role": "Fields and object keys",
-          "contrast": 11.1
+          "contrast": 14
         },
         {
           "group": "syntax",
           "token": "synDecorator",
           "label": "Decorator",
-          "hex": "#F4A6BA",
-          "rgb": "rgb(244, 166, 186)",
-          "hsl": "hsl(345, 78%, 80%)",
+          "hex": "#F7A6BE",
+          "rgb": "rgb(247, 166, 190)",
+          "hsl": "hsl(342, 84%, 81%)",
           "role": "Attributes and macros",
-          "contrast": 9.5
+          "contrast": 10.4
         },
         {
           "group": "syntax",
           "token": "synOperator",
           "label": "Operator",
-          "hex": "#8FA3BD",
-          "rgb": "rgb(143, 163, 189)",
-          "hsl": "hsl(214, 26%, 65%)",
+          "hex": "#9BA7B8",
+          "rgb": "rgb(155, 167, 184)",
+          "hsl": "hsl(215, 17%, 66%)",
           "role": "Operators and punctuation",
-          "contrast": 7
+          "contrast": 8
         },
         {
           "group": "syntax",
           "token": "synComment",
           "label": "Comment",
-          "hex": "#70829B",
-          "rgb": "rgb(112, 130, 155)",
-          "hsl": "hsl(215, 18%, 52%)",
+          "hex": "#7D889B",
+          "rgb": "rgb(125, 136, 155)",
+          "hsl": "hsl(218, 13%, 55%)",
           "role": "Comments and docstrings",
-          "contrast": 4.6
+          "contrast": 5.5
         },
         {
           "group": "syntax",
           "token": "synTag",
           "label": "Tag / Error",
-          "hex": "#F4979E",
-          "rgb": "rgb(244, 151, 158)",
-          "hsl": "hsl(355, 81%, 77%)",
+          "hex": "#F7969B",
+          "rgb": "rgb(247, 150, 155)",
+          "hsl": "hsl(357, 86%, 78%)",
           "role": "Markup tags and diagnostics",
-          "contrast": 8.4
+          "contrast": 9.1
         },
         {
           "group": "semantic",
           "token": "statusSuccess",
           "label": "Success / Add",
-          "hex": "#82DFB4",
-          "rgb": "rgb(130, 223, 180)",
-          "hsl": "hsl(152, 59%, 69%)",
+          "hex": "#82E5B4",
+          "rgb": "rgb(130, 229, 180)",
+          "hsl": "hsl(150, 66%, 70%)",
           "role": "Passing checks and added diff lines",
-          "contrast": 11.3
+          "contrast": 12.9
         },
         {
           "group": "semantic",
           "token": "statusWarning",
           "label": "Warning",
-          "hex": "#F4D488",
-          "rgb": "rgb(244, 212, 136)",
-          "hsl": "hsl(42, 83%, 75%)",
+          "hex": "#F7DA8C",
+          "rgb": "rgb(247, 218, 140)",
+          "hsl": "hsl(44, 87%, 76%)",
           "role": "Compiler warnings",
-          "contrast": 12.6
+          "contrast": 14.3
         },
         {
           "group": "semantic",
           "token": "statusError",
           "label": "Error / Del",
-          "hex": "#F4979E",
-          "rgb": "rgb(244, 151, 158)",
-          "hsl": "hsl(355, 81%, 77%)",
+          "hex": "#F7969B",
+          "rgb": "rgb(247, 150, 155)",
+          "hsl": "hsl(357, 86%, 78%)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 8.4
+          "contrast": 9.1
         },
         {
           "group": "semantic",
           "token": "statusInfo",
           "label": "Info / Mod",
-          "hex": "#6FB8FF",
-          "rgb": "rgb(111, 184, 255)",
-          "hsl": "hsl(210, 100%, 72%)",
+          "hex": "#6EB8FF",
+          "rgb": "rgb(110, 184, 255)",
+          "hsl": "hsl(209, 100%, 72%)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 8.6
+          "contrast": 9.3
         },
         {
           "group": "ansi",
           "token": "ansi0",
           "label": "ANSI 0 Black",
-          "hex": "#1F2533",
-          "rgb": "rgb(31, 37, 51)",
-          "hsl": "hsl(222, 24%, 16%)",
+          "hex": "#1A1E26",
+          "rgb": "rgb(26, 30, 38)",
+          "hsl": "hsl(220, 19%, 13%)",
           "role": "Terminal color slot 0",
           "contrast": 1.2
         },
@@ -318,111 +318,111 @@ export const UPLIGHT_DATA = {
           "group": "ansi",
           "token": "ansi1",
           "label": "ANSI 1 Red",
-          "hex": "#F4979E",
-          "rgb": "rgb(244, 151, 158)",
-          "hsl": "hsl(355, 81%, 77%)",
+          "hex": "#F7969B",
+          "rgb": "rgb(247, 150, 155)",
+          "hsl": "hsl(357, 86%, 78%)",
           "role": "Terminal color slot 1",
-          "contrast": 8.4
+          "contrast": 9.1
         },
         {
           "group": "ansi",
           "token": "ansi2",
           "label": "ANSI 2 Green",
-          "hex": "#9CE3A2",
-          "rgb": "rgb(156, 227, 162)",
-          "hsl": "hsl(125, 56%, 75%)",
+          "hex": "#A6E89F",
+          "rgb": "rgb(166, 232, 159)",
+          "hsl": "hsl(114, 61%, 77%)",
           "role": "Terminal color slot 2",
-          "contrast": 12
+          "contrast": 13.7
         },
         {
           "group": "ansi",
           "token": "ansi3",
           "label": "ANSI 3 Yellow",
-          "hex": "#F4D488",
-          "rgb": "rgb(244, 212, 136)",
-          "hsl": "hsl(42, 83%, 75%)",
+          "hex": "#F7DA8C",
+          "rgb": "rgb(247, 218, 140)",
+          "hsl": "hsl(44, 87%, 76%)",
           "role": "Terminal color slot 3",
-          "contrast": 12.6
+          "contrast": 14.3
         },
         {
           "group": "ansi",
           "token": "ansi4",
           "label": "ANSI 4 Blue",
-          "hex": "#6FB8FF",
-          "rgb": "rgb(111, 184, 255)",
-          "hsl": "hsl(210, 100%, 72%)",
+          "hex": "#6EB8FF",
+          "rgb": "rgb(110, 184, 255)",
+          "hsl": "hsl(209, 100%, 72%)",
           "role": "Terminal color slot 4",
-          "contrast": 8.6
+          "contrast": 9.3
         },
         {
           "group": "ansi",
           "token": "ansi5",
           "label": "ANSI 5 Rose",
-          "hex": "#F4A6BA",
-          "rgb": "rgb(244, 166, 186)",
-          "hsl": "hsl(345, 78%, 80%)",
+          "hex": "#F7A6BE",
+          "rgb": "rgb(247, 166, 190)",
+          "hsl": "hsl(342, 84%, 81%)",
           "role": "Terminal color slot 5",
-          "contrast": 9.5
+          "contrast": 10.4
         },
         {
           "group": "ansi",
           "token": "ansi6",
           "label": "ANSI 6 Cyan",
-          "hex": "#78E2F0",
-          "rgb": "rgb(120, 226, 240)",
-          "hsl": "hsl(187, 80%, 71%)",
+          "hex": "#7FE5F2",
+          "rgb": "rgb(127, 229, 242)",
+          "hsl": "hsl(187, 82%, 72%)",
           "role": "Terminal color slot 6",
-          "contrast": 12
+          "contrast": 13.4
         },
         {
           "group": "ansi",
           "token": "ansi7",
           "label": "ANSI 7 White",
-          "hex": "#DAE4F2",
-          "rgb": "rgb(218, 228, 242)",
-          "hsl": "hsl(215, 48%, 90%)",
+          "hex": "#E2E8F2",
+          "rgb": "rgb(226, 232, 242)",
+          "hsl": "hsl(217, 38%, 92%)",
           "role": "Terminal color slot 7",
-          "contrast": 14.1
+          "contrast": 15.9
         },
         {
           "group": "ansi",
           "token": "ansi8",
           "label": "ANSI 8 Bright Black",
-          "hex": "#56657D",
-          "rgb": "rgb(86, 101, 125)",
-          "hsl": "hsl(217, 18%, 41%)",
+          "hex": "#768092",
+          "rgb": "rgb(118, 128, 146)",
+          "hsl": "hsl(219, 11%, 52%)",
           "role": "Terminal color slot 8",
-          "contrast": 3.1
+          "contrast": 4.9
         },
         {
           "group": "ansi",
           "token": "ansi9",
           "label": "ANSI 9 Bright Red",
-          "hex": "#F9B4BA",
-          "rgb": "rgb(249, 180, 186)",
-          "hsl": "hsl(355, 85%, 84%)",
+          "hex": "#FBB5B9",
+          "rgb": "rgb(251, 181, 185)",
+          "hsl": "hsl(357, 90%, 85%)",
           "role": "Terminal color slot 9",
-          "contrast": 10.6
+          "contrast": 11.6
         },
         {
           "group": "ansi",
           "token": "ansi10",
           "label": "ANSI 10 Bright Green",
-          "hex": "#BAEFC0",
-          "rgb": "rgb(186, 239, 192)",
-          "hsl": "hsl(127, 62%, 83%)",
+          "hex": "#C2F2BC",
+          "rgb": "rgb(194, 242, 188)",
+          "hsl": "hsl(113, 67%, 84%)",
           "role": "Terminal color slot 10",
-          "contrast": 14
+          "contrast": 15.6
         },
         {
           "group": "ansi",
           "token": "ansi11",
           "label": "ANSI 11 Bright Yellow",
-          "hex": "#FAE3AA",
-          "rgb": "rgb(250, 227, 170)",
-          "hsl": "hsl(43, 89%, 82%)",
+          "hex": "#FCE8AD",
+          "rgb": "rgb(252, 232, 173)",
+          "hsl": "hsl(45, 93%, 83%)",
           "role": "Terminal color slot 11",
-          "contrast": 14.3
+          "contrast": 16.1
         },
         {
           "group": "ansi",
@@ -432,37 +432,37 @@ export const UPLIGHT_DATA = {
           "rgb": "rgb(153, 206, 255)",
           "hsl": "hsl(209, 100%, 80%)",
           "role": "Terminal color slot 12",
-          "contrast": 10.9
+          "contrast": 11.8
         },
         {
           "group": "ansi",
           "token": "ansi13",
           "label": "ANSI 13 Bright Rose",
-          "hex": "#FAC2D1",
-          "rgb": "rgb(250, 194, 209)",
-          "hsl": "hsl(344, 85%, 87%)",
+          "hex": "#FBC4D4",
+          "rgb": "rgb(251, 196, 212)",
+          "hsl": "hsl(343, 87%, 88%)",
           "role": "Terminal color slot 13",
-          "contrast": 11.8
+          "contrast": 13
         },
         {
           "group": "ansi",
           "token": "ansi14",
           "label": "ANSI 14 Bright Cyan",
-          "hex": "#A2EEF7",
-          "rgb": "rgb(162, 238, 247)",
-          "hsl": "hsl(186, 84%, 80%)",
+          "hex": "#A8F0F8",
+          "rgb": "rgb(168, 240, 248)",
+          "hsl": "hsl(186, 85%, 82%)",
           "role": "Terminal color slot 14",
-          "contrast": 13.9
+          "contrast": 15.4
         },
         {
           "group": "ansi",
           "token": "ansi15",
           "label": "ANSI 15 Bright White",
-          "hex": "#F4F8FD",
-          "rgb": "rgb(244, 248, 253)",
-          "hsl": "hsl(213, 69%, 97%)",
+          "hex": "#F7FAFE",
+          "rgb": "rgb(247, 250, 254)",
+          "hsl": "hsl(214, 78%, 98%)",
           "role": "Terminal color slot 15",
-          "contrast": 17
+          "contrast": 18.7
         }
       ]
     },
@@ -470,73 +470,73 @@ export const UPLIGHT_DATA = {
       "id": "uplight-light",
       "name": "UpLight Light",
       "mode": "light",
-      "tagline": "White canvas with azure keywords and readable pastel syntax.",
+      "tagline": "White canvas with neutral panels and sky blue keywords.",
       "ui": {
-        "bgChrome": "#F3F6FA",
+        "bgChrome": "#EAECEF",
         "bgCanvas": "#FFFFFF",
-        "bgSubtle": "#F7FAFD",
-        "bgElevated": "#EDF2F8",
-        "bgActive": "#E2EBF5",
-        "bgSelection": "#D6E8FF",
-        "borderHairline": "#E4EBF3",
-        "borderFocus": "#93B0D4",
-        "textPrimary": "#17202E",
-        "textSecondary": "#516178",
-        "textMuted": "#8594AA",
-        "accent": "#1F6FE0",
-        "accentSoft": "#E6F1FF",
-        "cursor": "#1F6FE0"
+        "bgSubtle": "#F3F4F6",
+        "bgElevated": "#E8EAEE",
+        "bgActive": "#DCE0E6",
+        "bgSelection": "#CCE2FF",
+        "borderHairline": "#DFE2E7",
+        "borderFocus": "#7FA4D4",
+        "textPrimary": "#0E131B",
+        "textSecondary": "#3D4858",
+        "textMuted": "#596577",
+        "accent": "#1864CF",
+        "accentSoft": "#E6F0FF",
+        "cursor": "#1864CF"
       },
       "syntax": {
-        "keyword": "#1F6FE0",
-        "type": "#0C8375",
-        "func": "#087F9A",
-        "string": "#248246",
-        "number": "#BA5720",
-        "property": "#3266BC",
-        "decorator": "#BA416C",
-        "operator": "#60728A",
-        "comment": "#74859C",
-        "variable": "#17202E",
-        "tag": "#C83E4F"
+        "keyword": "#1864CF",
+        "type": "#0A7568",
+        "func": "#07718A",
+        "string": "#1E753E",
+        "number": "#B04E18",
+        "property": "#2858AD",
+        "decorator": "#AE3762",
+        "operator": "#4B5768",
+        "comment": "#5A6678",
+        "variable": "#0E131B",
+        "tag": "#BE3445"
       },
       "semantic": {
-        "error": "#C83E4F",
-        "warning": "#A46608",
-        "success": "#188054",
-        "info": "#1F6FE0",
-        "diffAdded": "#188054",
-        "diffModified": "#1F6FE0",
-        "diffDeleted": "#C83E4F"
+        "error": "#BE3445",
+        "warning": "#9A5D06",
+        "success": "#13734A",
+        "info": "#1864CF",
+        "diffAdded": "#13734A",
+        "diffModified": "#1864CF",
+        "diffDeleted": "#BE3445"
       },
       "ansi": [
-        "#1F2A3A",
-        "#C83E4F",
-        "#248246",
-        "#A46608",
-        "#1F6FE0",
-        "#BA416C",
-        "#087F9A",
-        "#E6ECF4",
-        "#62748C",
-        "#DE5566",
-        "#2E9B56",
-        "#C27D12",
-        "#3B86F2",
-        "#D15B85",
-        "#1299B8",
-        "#101824"
+        "#171D26",
+        "#BE3445",
+        "#1E753E",
+        "#9A5D06",
+        "#1864CF",
+        "#AE3762",
+        "#07718A",
+        "#E6E8EC",
+        "#5B6778",
+        "#D44859",
+        "#288D4E",
+        "#B4710E",
+        "#327BE6",
+        "#C54E78",
+        "#108AA6",
+        "#0E131B"
       ],
       "swatches": [
         {
           "group": "ui",
           "token": "bgChrome",
           "label": "Chrome",
-          "hex": "#F3F6FA",
-          "rgb": "rgb(243, 246, 250)",
-          "hsl": "hsl(214, 41%, 97%)",
+          "hex": "#EAECEF",
+          "rgb": "rgb(234, 236, 239)",
+          "hsl": "hsl(216, 14%, 93%)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1.1
+          "contrast": 1.2
         },
         {
           "group": "ui",
@@ -552,299 +552,299 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgSubtle",
           "label": "Subtle",
-          "hex": "#F7FAFD",
-          "rgb": "rgb(247, 250, 253)",
-          "hsl": "hsl(210, 60%, 98%)",
+          "hex": "#F3F4F6",
+          "rgb": "rgb(243, 244, 246)",
+          "hsl": "hsl(220, 14%, 96%)",
           "role": "Sidebars and secondary panels",
-          "contrast": 1
+          "contrast": 1.1
         },
         {
           "group": "ui",
           "token": "bgElevated",
           "label": "Elevated",
-          "hex": "#EDF2F8",
-          "rgb": "rgb(237, 242, 248)",
-          "hsl": "hsl(213, 44%, 95%)",
+          "hex": "#E8EAEE",
+          "rgb": "rgb(232, 234, 238)",
+          "hsl": "hsl(220, 15%, 92%)",
           "role": "Active tab, hover states, and popovers",
-          "contrast": 1.1
+          "contrast": 1.2
         },
         {
           "group": "ui",
           "token": "bgActive",
           "label": "Active",
-          "hex": "#E2EBF5",
-          "rgb": "rgb(226, 235, 245)",
-          "hsl": "hsl(212, 49%, 92%)",
+          "hex": "#DCE0E6",
+          "rgb": "rgb(220, 224, 230)",
+          "hsl": "hsl(216, 17%, 88%)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.2
+          "contrast": 1.3
         },
         {
           "group": "ui",
           "token": "bgSelection",
           "label": "Selection",
-          "hex": "#D6E8FF",
-          "rgb": "rgb(214, 232, 255)",
-          "hsl": "hsl(214, 100%, 92%)",
+          "hex": "#CCE2FF",
+          "rgb": "rgb(204, 226, 255)",
+          "hsl": "hsl(214, 100%, 90%)",
           "role": "Editor and terminal text selection",
-          "contrast": 1.2
+          "contrast": 1.3
         },
         {
           "group": "ui",
           "token": "textPrimary",
           "label": "Primary Ink",
-          "hex": "#17202E",
-          "rgb": "rgb(23, 32, 46)",
-          "hsl": "hsl(217, 33%, 14%)",
+          "hex": "#0E131B",
+          "rgb": "rgb(14, 19, 27)",
+          "hsl": "hsl(217, 32%, 8%)",
           "role": "Code identifiers and headings",
-          "contrast": 16.4
+          "contrast": 18.6
         },
         {
           "group": "ui",
           "token": "textSecondary",
           "label": "Secondary Ink",
-          "hex": "#516178",
-          "rgb": "rgb(81, 97, 120)",
-          "hsl": "hsl(215, 19%, 39%)",
+          "hex": "#3D4858",
+          "rgb": "rgb(61, 72, 88)",
+          "hsl": "hsl(216, 18%, 29%)",
           "role": "Labels and breadcrumbs",
-          "contrast": 6.3
+          "contrast": 9.3
         },
         {
           "group": "ui",
           "token": "textMuted",
           "label": "Muted Ink",
-          "hex": "#8594AA",
-          "rgb": "rgb(133, 148, 170)",
-          "hsl": "hsl(216, 18%, 59%)",
+          "hex": "#596577",
+          "rgb": "rgb(89, 101, 119)",
+          "hsl": "hsl(216, 14%, 41%)",
           "role": "Line numbers and placeholders",
-          "contrast": 3.1
+          "contrast": 5.9
         },
         {
           "group": "ui",
           "token": "accent",
           "label": "Sky Accent",
-          "hex": "#1F6FE0",
-          "rgb": "rgb(31, 111, 224)",
-          "hsl": "hsl(215, 76%, 50%)",
+          "hex": "#1864CF",
+          "rgb": "rgb(24, 100, 207)",
+          "hsl": "hsl(215, 79%, 45%)",
           "role": "Focus indicator and cursor",
-          "contrast": 4.8
+          "contrast": 5.6
         },
         {
           "group": "syntax",
           "token": "synKeyword",
           "label": "Keyword",
-          "hex": "#1F6FE0",
-          "rgb": "rgb(31, 111, 224)",
-          "hsl": "hsl(215, 76%, 50%)",
+          "hex": "#1864CF",
+          "rgb": "rgb(24, 100, 207)",
+          "hsl": "hsl(215, 79%, 45%)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 4.8
+          "contrast": 5.6
         },
         {
           "group": "syntax",
           "token": "synFunc",
           "label": "Function",
-          "hex": "#087F9A",
-          "rgb": "rgb(8, 127, 154)",
-          "hsl": "hsl(191, 90%, 32%)",
+          "hex": "#07718A",
+          "rgb": "rgb(7, 113, 138)",
+          "hsl": "hsl(191, 90%, 28%)",
           "role": "Function declarations and calls",
-          "contrast": 4.7
+          "contrast": 5.6
         },
         {
           "group": "syntax",
           "token": "synType",
           "label": "Type",
-          "hex": "#0C8375",
-          "rgb": "rgb(12, 131, 117)",
-          "hsl": "hsl(173, 83%, 28%)",
+          "hex": "#0A7568",
+          "rgb": "rgb(10, 117, 104)",
+          "hsl": "hsl(173, 84%, 25%)",
           "role": "Types, classes, and structs",
-          "contrast": 4.6
+          "contrast": 5.6
         },
         {
           "group": "syntax",
           "token": "synString",
           "label": "String",
-          "hex": "#248246",
-          "rgb": "rgb(36, 130, 70)",
-          "hsl": "hsl(142, 57%, 33%)",
+          "hex": "#1E753E",
+          "rgb": "rgb(30, 117, 62)",
+          "hsl": "hsl(142, 59%, 29%)",
           "role": "String literals",
-          "contrast": 4.8
+          "contrast": 5.7
         },
         {
           "group": "syntax",
           "token": "synNumber",
           "label": "Number / Const",
-          "hex": "#BA5720",
-          "rgb": "rgb(186, 87, 32)",
-          "hsl": "hsl(21, 71%, 43%)",
+          "hex": "#B04E18",
+          "rgb": "rgb(176, 78, 24)",
+          "hsl": "hsl(21, 76%, 39%)",
           "role": "Numeric literals and constants",
-          "contrast": 4.7
+          "contrast": 5.3
         },
         {
           "group": "syntax",
           "token": "synProperty",
           "label": "Property / Key",
-          "hex": "#3266BC",
-          "rgb": "rgb(50, 102, 188)",
-          "hsl": "hsl(217, 58%, 47%)",
+          "hex": "#2858AD",
+          "rgb": "rgb(40, 88, 173)",
+          "hsl": "hsl(218, 62%, 42%)",
           "role": "Fields and object keys",
-          "contrast": 5.6
+          "contrast": 6.8
         },
         {
           "group": "syntax",
           "token": "synDecorator",
           "label": "Decorator",
-          "hex": "#BA416C",
-          "rgb": "rgb(186, 65, 108)",
-          "hsl": "hsl(339, 48%, 49%)",
+          "hex": "#AE3762",
+          "rgb": "rgb(174, 55, 98)",
+          "hsl": "hsl(338, 52%, 45%)",
           "role": "Attributes and macros",
-          "contrast": 5.2
+          "contrast": 6
         },
         {
           "group": "syntax",
           "token": "synOperator",
           "label": "Operator",
-          "hex": "#60728A",
-          "rgb": "rgb(96, 114, 138)",
-          "hsl": "hsl(214, 18%, 46%)",
+          "hex": "#4B5768",
+          "rgb": "rgb(75, 87, 104)",
+          "hsl": "hsl(215, 16%, 35%)",
           "role": "Operators and punctuation",
-          "contrast": 4.9
+          "contrast": 7.3
         },
         {
           "group": "syntax",
           "token": "synComment",
           "label": "Comment",
-          "hex": "#74859C",
-          "rgb": "rgb(116, 133, 156)",
-          "hsl": "hsl(214, 17%, 53%)",
+          "hex": "#5A6678",
+          "rgb": "rgb(90, 102, 120)",
+          "hsl": "hsl(216, 14%, 41%)",
           "role": "Comments and docstrings",
-          "contrast": 3.8
+          "contrast": 5.8
         },
         {
           "group": "syntax",
           "token": "synTag",
           "label": "Tag / Error",
-          "hex": "#C83E4F",
-          "rgb": "rgb(200, 62, 79)",
-          "hsl": "hsl(353, 56%, 51%)",
+          "hex": "#BE3445",
+          "rgb": "rgb(190, 52, 69)",
+          "hsl": "hsl(353, 57%, 47%)",
           "role": "Markup tags and diagnostics",
-          "contrast": 4.9
+          "contrast": 5.6
         },
         {
           "group": "semantic",
           "token": "statusSuccess",
           "label": "Success / Add",
-          "hex": "#188054",
-          "rgb": "rgb(24, 128, 84)",
-          "hsl": "hsl(155, 68%, 30%)",
+          "hex": "#13734A",
+          "rgb": "rgb(19, 115, 74)",
+          "hsl": "hsl(154, 72%, 26%)",
           "role": "Passing checks and added diff lines",
-          "contrast": 4.9
+          "contrast": 5.9
         },
         {
           "group": "semantic",
           "token": "statusWarning",
           "label": "Warning",
-          "hex": "#A46608",
-          "rgb": "rgb(164, 102, 8)",
-          "hsl": "hsl(36, 91%, 34%)",
+          "hex": "#9A5D06",
+          "rgb": "rgb(154, 93, 6)",
+          "hsl": "hsl(35, 93%, 31%)",
           "role": "Compiler warnings",
-          "contrast": 4.7
+          "contrast": 5.3
         },
         {
           "group": "semantic",
           "token": "statusError",
           "label": "Error / Del",
-          "hex": "#C83E4F",
-          "rgb": "rgb(200, 62, 79)",
-          "hsl": "hsl(353, 56%, 51%)",
+          "hex": "#BE3445",
+          "rgb": "rgb(190, 52, 69)",
+          "hsl": "hsl(353, 57%, 47%)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 4.9
+          "contrast": 5.6
         },
         {
           "group": "semantic",
           "token": "statusInfo",
           "label": "Info / Mod",
-          "hex": "#1F6FE0",
-          "rgb": "rgb(31, 111, 224)",
-          "hsl": "hsl(215, 76%, 50%)",
+          "hex": "#1864CF",
+          "rgb": "rgb(24, 100, 207)",
+          "hsl": "hsl(215, 79%, 45%)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 4.8
+          "contrast": 5.6
         },
         {
           "group": "ansi",
           "token": "ansi0",
           "label": "ANSI 0 Black",
-          "hex": "#1F2A3A",
-          "rgb": "rgb(31, 42, 58)",
-          "hsl": "hsl(216, 30%, 17%)",
+          "hex": "#171D26",
+          "rgb": "rgb(23, 29, 38)",
+          "hsl": "hsl(216, 25%, 12%)",
           "role": "Terminal color slot 0",
-          "contrast": 14.5
+          "contrast": 16.9
         },
         {
           "group": "ansi",
           "token": "ansi1",
           "label": "ANSI 1 Red",
-          "hex": "#C83E4F",
-          "rgb": "rgb(200, 62, 79)",
-          "hsl": "hsl(353, 56%, 51%)",
+          "hex": "#BE3445",
+          "rgb": "rgb(190, 52, 69)",
+          "hsl": "hsl(353, 57%, 47%)",
           "role": "Terminal color slot 1",
-          "contrast": 4.9
+          "contrast": 5.6
         },
         {
           "group": "ansi",
           "token": "ansi2",
           "label": "ANSI 2 Green",
-          "hex": "#248246",
-          "rgb": "rgb(36, 130, 70)",
-          "hsl": "hsl(142, 57%, 33%)",
+          "hex": "#1E753E",
+          "rgb": "rgb(30, 117, 62)",
+          "hsl": "hsl(142, 59%, 29%)",
           "role": "Terminal color slot 2",
-          "contrast": 4.8
+          "contrast": 5.7
         },
         {
           "group": "ansi",
           "token": "ansi3",
           "label": "ANSI 3 Yellow",
-          "hex": "#A46608",
-          "rgb": "rgb(164, 102, 8)",
-          "hsl": "hsl(36, 91%, 34%)",
+          "hex": "#9A5D06",
+          "rgb": "rgb(154, 93, 6)",
+          "hsl": "hsl(35, 93%, 31%)",
           "role": "Terminal color slot 3",
-          "contrast": 4.7
+          "contrast": 5.3
         },
         {
           "group": "ansi",
           "token": "ansi4",
           "label": "ANSI 4 Blue",
-          "hex": "#1F6FE0",
-          "rgb": "rgb(31, 111, 224)",
-          "hsl": "hsl(215, 76%, 50%)",
+          "hex": "#1864CF",
+          "rgb": "rgb(24, 100, 207)",
+          "hsl": "hsl(215, 79%, 45%)",
           "role": "Terminal color slot 4",
-          "contrast": 4.8
+          "contrast": 5.6
         },
         {
           "group": "ansi",
           "token": "ansi5",
           "label": "ANSI 5 Rose",
-          "hex": "#BA416C",
-          "rgb": "rgb(186, 65, 108)",
-          "hsl": "hsl(339, 48%, 49%)",
+          "hex": "#AE3762",
+          "rgb": "rgb(174, 55, 98)",
+          "hsl": "hsl(338, 52%, 45%)",
           "role": "Terminal color slot 5",
-          "contrast": 5.2
+          "contrast": 6
         },
         {
           "group": "ansi",
           "token": "ansi6",
           "label": "ANSI 6 Cyan",
-          "hex": "#087F9A",
-          "rgb": "rgb(8, 127, 154)",
-          "hsl": "hsl(191, 90%, 32%)",
+          "hex": "#07718A",
+          "rgb": "rgb(7, 113, 138)",
+          "hsl": "hsl(191, 90%, 28%)",
           "role": "Terminal color slot 6",
-          "contrast": 4.7
+          "contrast": 5.6
         },
         {
           "group": "ansi",
           "token": "ansi7",
           "label": "ANSI 7 White",
-          "hex": "#E6ECF4",
-          "rgb": "rgb(230, 236, 244)",
-          "hsl": "hsl(214, 39%, 93%)",
+          "hex": "#E6E8EC",
+          "rgb": "rgb(230, 232, 236)",
+          "hsl": "hsl(220, 14%, 91%)",
           "role": "Terminal color slot 7",
           "contrast": 1.2
         },
@@ -852,81 +852,81 @@ export const UPLIGHT_DATA = {
           "group": "ansi",
           "token": "ansi8",
           "label": "ANSI 8 Bright Black",
-          "hex": "#62748C",
-          "rgb": "rgb(98, 116, 140)",
-          "hsl": "hsl(214, 18%, 47%)",
+          "hex": "#5B6778",
+          "rgb": "rgb(91, 103, 120)",
+          "hsl": "hsl(215, 14%, 41%)",
           "role": "Terminal color slot 8",
-          "contrast": 4.8
+          "contrast": 5.7
         },
         {
           "group": "ansi",
           "token": "ansi9",
           "label": "ANSI 9 Bright Red",
-          "hex": "#DE5566",
-          "rgb": "rgb(222, 85, 102)",
-          "hsl": "hsl(353, 67%, 60%)",
+          "hex": "#D44859",
+          "rgb": "rgb(212, 72, 89)",
+          "hsl": "hsl(353, 62%, 56%)",
           "role": "Terminal color slot 9",
-          "contrast": 3.8
+          "contrast": 4.3
         },
         {
           "group": "ansi",
           "token": "ansi10",
           "label": "ANSI 10 Bright Green",
-          "hex": "#2E9B56",
-          "rgb": "rgb(46, 155, 86)",
-          "hsl": "hsl(142, 54%, 39%)",
+          "hex": "#288D4E",
+          "rgb": "rgb(40, 141, 78)",
+          "hsl": "hsl(143, 56%, 35%)",
           "role": "Terminal color slot 10",
-          "contrast": 3.5
+          "contrast": 4.2
         },
         {
           "group": "ansi",
           "token": "ansi11",
           "label": "ANSI 11 Bright Yellow",
-          "hex": "#C27D12",
-          "rgb": "rgb(194, 125, 18)",
-          "hsl": "hsl(36, 83%, 42%)",
+          "hex": "#B4710E",
+          "rgb": "rgb(180, 113, 14)",
+          "hsl": "hsl(36, 86%, 38%)",
           "role": "Terminal color slot 11",
-          "contrast": 3.4
+          "contrast": 4
         },
         {
           "group": "ansi",
           "token": "ansi12",
           "label": "ANSI 12 Bright Blue",
-          "hex": "#3B86F2",
-          "rgb": "rgb(59, 134, 242)",
-          "hsl": "hsl(215, 88%, 59%)",
+          "hex": "#327BE6",
+          "rgb": "rgb(50, 123, 230)",
+          "hsl": "hsl(216, 78%, 55%)",
           "role": "Terminal color slot 12",
-          "contrast": 3.6
+          "contrast": 4.1
         },
         {
           "group": "ansi",
           "token": "ansi13",
           "label": "ANSI 13 Bright Rose",
-          "hex": "#D15B85",
-          "rgb": "rgb(209, 91, 133)",
-          "hsl": "hsl(339, 56%, 59%)",
+          "hex": "#C54E78",
+          "rgb": "rgb(197, 78, 120)",
+          "hsl": "hsl(339, 51%, 54%)",
           "role": "Terminal color slot 13",
-          "contrast": 3.8
+          "contrast": 4.4
         },
         {
           "group": "ansi",
           "token": "ansi14",
           "label": "ANSI 14 Bright Cyan",
-          "hex": "#1299B8",
-          "rgb": "rgb(18, 153, 184)",
-          "hsl": "hsl(191, 82%, 40%)",
+          "hex": "#108AA6",
+          "rgb": "rgb(16, 138, 166)",
+          "hsl": "hsl(191, 82%, 36%)",
           "role": "Terminal color slot 14",
-          "contrast": 3.3
+          "contrast": 4
         },
         {
           "group": "ansi",
           "token": "ansi15",
           "label": "ANSI 15 Bright White",
-          "hex": "#101824",
-          "rgb": "rgb(16, 24, 36)",
-          "hsl": "hsl(216, 38%, 10%)",
+          "hex": "#0E131B",
+          "rgb": "rgb(14, 19, 27)",
+          "hsl": "hsl(217, 32%, 8%)",
           "role": "Terminal color slot 15",
-          "contrast": 17.8
+          "contrast": 18.6
         }
       ]
     },
@@ -934,61 +934,61 @@ export const UPLIGHT_DATA = {
       "id": "uplight-dusk",
       "name": "UpLight Dusk",
       "mode": "dark",
-      "tagline": "Soft navy canvas with sky blue keywords and light pastel syntax.",
+      "tagline": "Deep slate canvas with sky blue keywords and pastel syntax.",
       "ui": {
-        "bgChrome": "#121722",
-        "bgCanvas": "#171D29",
-        "bgSubtle": "#1C2332",
-        "bgElevated": "#252E40",
-        "bgActive": "#2F3A52",
-        "bgSelection": "#2B4368",
-        "borderHairline": "#273145",
-        "borderFocus": "#4D648C",
-        "textPrimary": "#F0F5FC",
-        "textSecondary": "#A1B0C6",
-        "textMuted": "#6B7B94",
-        "accent": "#84C4FF",
-        "accentSoft": "#213654",
-        "cursor": "#84C4FF"
+        "bgChrome": "#0C0E14",
+        "bgCanvas": "#11141B",
+        "bgSubtle": "#161A23",
+        "bgElevated": "#1D222D",
+        "bgActive": "#262D3B",
+        "bgSelection": "#20395C",
+        "borderHairline": "#222836",
+        "borderFocus": "#445A7D",
+        "textPrimary": "#F3F6FC",
+        "textSecondary": "#AEB8C8",
+        "textMuted": "#808B9E",
+        "accent": "#7EC2FF",
+        "accentSoft": "#1B304D",
+        "cursor": "#7EC2FF"
       },
       "syntax": {
-        "keyword": "#84C4FF",
-        "type": "#8CE8CE",
-        "func": "#8CE8F4",
-        "string": "#AAE8AE",
-        "number": "#F8C89E",
-        "property": "#B8D8FC",
-        "decorator": "#F7B5C7",
-        "operator": "#9BAEC7",
-        "comment": "#7D8FA8",
-        "variable": "#F0F5FC",
-        "tag": "#F6A6AC"
+        "keyword": "#7EC2FF",
+        "type": "#87ECCB",
+        "func": "#8AEAF6",
+        "string": "#B2EDA9",
+        "number": "#FAD09E",
+        "property": "#CFE2FC",
+        "decorator": "#F9B4C9",
+        "operator": "#A2AEBF",
+        "comment": "#8490A4",
+        "variable": "#F3F6FC",
+        "tag": "#F9A3A8"
       },
       "semantic": {
-        "error": "#F6A6AC",
-        "warning": "#F6DB96",
-        "success": "#92E6BE",
-        "info": "#84C4FF",
-        "diffAdded": "#92E6BE",
-        "diffModified": "#84C4FF",
-        "diffDeleted": "#F6A6AC"
+        "error": "#F9A3A8",
+        "warning": "#FAE19B",
+        "success": "#90ECBF",
+        "info": "#7EC2FF",
+        "diffAdded": "#90ECBF",
+        "diffModified": "#7EC2FF",
+        "diffDeleted": "#F9A3A8"
       },
       "ansi": [
-        "#252C3D",
-        "#F6A6AC",
-        "#AAE8AE",
-        "#F6DB96",
-        "#84C4FF",
-        "#F7B5C7",
-        "#8CE8F4",
-        "#E0E9F6",
-        "#61708A",
-        "#FBC2C7",
-        "#C5F2C9",
-        "#FCE8B6",
-        "#ABD8FF",
-        "#FCCEDB",
-        "#B2F1F9",
+        "#202530",
+        "#F9A3A8",
+        "#B2EDA9",
+        "#FAE19B",
+        "#7EC2FF",
+        "#F9B4C9",
+        "#8AEAF6",
+        "#E5ECF6",
+        "#7C879B",
+        "#FCC0C4",
+        "#CCF5C5",
+        "#FDECB8",
+        "#A6D6FF",
+        "#FDD0DF",
+        "#B2F2FA",
         "#F7FAFE"
       ],
       "swatches": [
@@ -996,19 +996,19 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgChrome",
           "label": "Chrome",
-          "hex": "#121722",
-          "rgb": "rgb(18, 23, 34)",
-          "hsl": "hsl(221, 31%, 10%)",
+          "hex": "#0C0E14",
+          "rgb": "rgb(12, 14, 20)",
+          "hsl": "hsl(225, 25%, 6%)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1.1
+          "contrast": 1
         },
         {
           "group": "ui",
           "token": "bgCanvas",
           "label": "Canvas",
-          "hex": "#171D29",
-          "rgb": "rgb(23, 29, 41)",
-          "hsl": "hsl(220, 28%, 13%)",
+          "hex": "#11141B",
+          "rgb": "rgb(17, 20, 27)",
+          "hsl": "hsl(222, 23%, 9%)",
           "role": "Editor and terminal background",
           "contrast": 1
         },
@@ -1016,9 +1016,9 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgSubtle",
           "label": "Subtle",
-          "hex": "#1C2332",
-          "rgb": "rgb(28, 35, 50)",
-          "hsl": "hsl(221, 28%, 15%)",
+          "hex": "#161A23",
+          "rgb": "rgb(22, 26, 35)",
+          "hsl": "hsl(222, 23%, 11%)",
           "role": "Sidebars and secondary panels",
           "contrast": 1.1
         },
@@ -1026,9 +1026,9 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgElevated",
           "label": "Elevated",
-          "hex": "#252E40",
-          "rgb": "rgb(37, 46, 64)",
-          "hsl": "hsl(220, 27%, 20%)",
+          "hex": "#1D222D",
+          "rgb": "rgb(29, 34, 45)",
+          "hsl": "hsl(221, 22%, 15%)",
           "role": "Active tab, hover states, and popovers",
           "contrast": 1.2
         },
@@ -1036,209 +1036,209 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgActive",
           "label": "Active",
-          "hex": "#2F3A52",
-          "rgb": "rgb(47, 58, 82)",
-          "hsl": "hsl(221, 27%, 25%)",
+          "hex": "#262D3B",
+          "rgb": "rgb(38, 45, 59)",
+          "hsl": "hsl(220, 22%, 19%)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.5
+          "contrast": 1.3
         },
         {
           "group": "ui",
           "token": "bgSelection",
           "label": "Selection",
-          "hex": "#2B4368",
-          "rgb": "rgb(43, 67, 104)",
-          "hsl": "hsl(216, 41%, 29%)",
+          "hex": "#20395C",
+          "rgb": "rgb(32, 57, 92)",
+          "hsl": "hsl(215, 48%, 24%)",
           "role": "Editor and terminal text selection",
-          "contrast": 1.7
+          "contrast": 1.6
         },
         {
           "group": "ui",
           "token": "textPrimary",
           "label": "Primary Ink",
-          "hex": "#F0F5FC",
-          "rgb": "rgb(240, 245, 252)",
-          "hsl": "hsl(215, 67%, 96%)",
+          "hex": "#F3F6FC",
+          "rgb": "rgb(243, 246, 252)",
+          "hsl": "hsl(220, 60%, 97%)",
           "role": "Code identifiers and headings",
-          "contrast": 15.4
+          "contrast": 17
         },
         {
           "group": "ui",
           "token": "textSecondary",
           "label": "Secondary Ink",
-          "hex": "#A1B0C6",
-          "rgb": "rgb(161, 176, 198)",
-          "hsl": "hsl(216, 25%, 70%)",
+          "hex": "#AEB8C8",
+          "rgb": "rgb(174, 184, 200)",
+          "hsl": "hsl(217, 19%, 73%)",
           "role": "Labels and breadcrumbs",
-          "contrast": 7.7
+          "contrast": 9.2
         },
         {
           "group": "ui",
           "token": "textMuted",
           "label": "Muted Ink",
-          "hex": "#6B7B94",
-          "rgb": "rgb(107, 123, 148)",
-          "hsl": "hsl(217, 16%, 50%)",
+          "hex": "#808B9E",
+          "rgb": "rgb(128, 139, 158)",
+          "hsl": "hsl(218, 13%, 56%)",
           "role": "Line numbers and placeholders",
-          "contrast": 3.9
+          "contrast": 5.4
         },
         {
           "group": "ui",
           "token": "accent",
           "label": "Sky Accent",
-          "hex": "#84C4FF",
-          "rgb": "rgb(132, 196, 255)",
-          "hsl": "hsl(209, 100%, 76%)",
+          "hex": "#7EC2FF",
+          "rgb": "rgb(126, 194, 255)",
+          "hsl": "hsl(208, 100%, 75%)",
           "role": "Focus indicator and cursor",
-          "contrast": 9.1
+          "contrast": 9.7
         },
         {
           "group": "syntax",
           "token": "synKeyword",
           "label": "Keyword",
-          "hex": "#84C4FF",
-          "rgb": "rgb(132, 196, 255)",
-          "hsl": "hsl(209, 100%, 76%)",
+          "hex": "#7EC2FF",
+          "rgb": "rgb(126, 194, 255)",
+          "hsl": "hsl(208, 100%, 75%)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 9.1
+          "contrast": 9.7
         },
         {
           "group": "syntax",
           "token": "synFunc",
           "label": "Function",
-          "hex": "#8CE8F4",
-          "rgb": "rgb(140, 232, 244)",
-          "hsl": "hsl(187, 83%, 75%)",
+          "hex": "#8AEAF6",
+          "rgb": "rgb(138, 234, 246)",
+          "hsl": "hsl(187, 86%, 75%)",
           "role": "Function declarations and calls",
-          "contrast": 12
+          "contrast": 13.3
         },
         {
           "group": "syntax",
           "token": "synType",
           "label": "Type",
-          "hex": "#8CE8CE",
-          "rgb": "rgb(140, 232, 206)",
-          "hsl": "hsl(163, 67%, 73%)",
+          "hex": "#87ECCB",
+          "rgb": "rgb(135, 236, 203)",
+          "hsl": "hsl(160, 73%, 73%)",
           "role": "Types, classes, and structs",
-          "contrast": 11.7
+          "contrast": 13.1
         },
         {
           "group": "syntax",
           "token": "synString",
           "label": "String",
-          "hex": "#AAE8AE",
-          "rgb": "rgb(170, 232, 174)",
-          "hsl": "hsl(124, 57%, 79%)",
+          "hex": "#B2EDA9",
+          "rgb": "rgb(178, 237, 169)",
+          "hsl": "hsl(112, 65%, 80%)",
           "role": "String literals",
-          "contrast": 11.9
+          "contrast": 13.7
         },
         {
           "group": "syntax",
           "token": "synNumber",
           "label": "Number / Const",
-          "hex": "#F8C89E",
-          "rgb": "rgb(248, 200, 158)",
-          "hsl": "hsl(28, 87%, 80%)",
+          "hex": "#FAD09E",
+          "rgb": "rgb(250, 208, 158)",
+          "hsl": "hsl(33, 90%, 80%)",
           "role": "Numeric literals and constants",
-          "contrast": 11
+          "contrast": 12.8
         },
         {
           "group": "syntax",
           "token": "synProperty",
           "label": "Property / Key",
-          "hex": "#B8D8FC",
-          "rgb": "rgb(184, 216, 252)",
-          "hsl": "hsl(212, 92%, 85%)",
+          "hex": "#CFE2FC",
+          "rgb": "rgb(207, 226, 252)",
+          "hsl": "hsl(215, 88%, 90%)",
           "role": "Fields and object keys",
-          "contrast": 11.5
+          "contrast": 14
         },
         {
           "group": "syntax",
           "token": "synDecorator",
           "label": "Decorator",
-          "hex": "#F7B5C7",
-          "rgb": "rgb(247, 181, 199)",
-          "hsl": "hsl(344, 80%, 84%)",
+          "hex": "#F9B4C9",
+          "rgb": "rgb(249, 180, 201)",
+          "hsl": "hsl(342, 85%, 84%)",
           "role": "Attributes and macros",
-          "contrast": 10
+          "contrast": 10.9
         },
         {
           "group": "syntax",
           "token": "synOperator",
           "label": "Operator",
-          "hex": "#9BAEC7",
-          "rgb": "rgb(155, 174, 199)",
-          "hsl": "hsl(214, 28%, 69%)",
+          "hex": "#A2AEBF",
+          "rgb": "rgb(162, 174, 191)",
+          "hsl": "hsl(215, 18%, 69%)",
           "role": "Operators and punctuation",
-          "contrast": 7.5
+          "contrast": 8.2
         },
         {
           "group": "syntax",
           "token": "synComment",
           "label": "Comment",
-          "hex": "#7D8FA8",
-          "rgb": "rgb(125, 143, 168)",
-          "hsl": "hsl(215, 20%, 57%)",
+          "hex": "#8490A4",
+          "rgb": "rgb(132, 144, 164)",
+          "hsl": "hsl(218, 15%, 58%)",
           "role": "Comments and docstrings",
-          "contrast": 5.1
+          "contrast": 5.7
         },
         {
           "group": "syntax",
           "token": "synTag",
           "label": "Tag / Error",
-          "hex": "#F6A6AC",
-          "rgb": "rgb(246, 166, 172)",
-          "hsl": "hsl(356, 82%, 81%)",
+          "hex": "#F9A3A8",
+          "rgb": "rgb(249, 163, 168)",
+          "hsl": "hsl(357, 88%, 81%)",
           "role": "Markup tags and diagnostics",
-          "contrast": 8.8
+          "contrast": 9.5
         },
         {
           "group": "semantic",
           "token": "statusSuccess",
           "label": "Success / Add",
-          "hex": "#92E6BE",
-          "rgb": "rgb(146, 230, 190)",
-          "hsl": "hsl(151, 63%, 74%)",
+          "hex": "#90ECBF",
+          "rgb": "rgb(144, 236, 191)",
+          "hsl": "hsl(151, 71%, 75%)",
           "role": "Passing checks and added diff lines",
-          "contrast": 11.5
+          "contrast": 13.1
         },
         {
           "group": "semantic",
           "token": "statusWarning",
           "label": "Warning",
-          "hex": "#F6DB96",
-          "rgb": "rgb(246, 219, 150)",
-          "hsl": "hsl(43, 84%, 78%)",
+          "hex": "#FAE19B",
+          "rgb": "rgb(250, 225, 155)",
+          "hsl": "hsl(44, 90%, 79%)",
           "role": "Compiler warnings",
-          "contrast": 12.5
+          "contrast": 14.3
         },
         {
           "group": "semantic",
           "token": "statusError",
           "label": "Error / Del",
-          "hex": "#F6A6AC",
-          "rgb": "rgb(246, 166, 172)",
-          "hsl": "hsl(356, 82%, 81%)",
+          "hex": "#F9A3A8",
+          "rgb": "rgb(249, 163, 168)",
+          "hsl": "hsl(357, 88%, 81%)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 8.8
+          "contrast": 9.5
         },
         {
           "group": "semantic",
           "token": "statusInfo",
           "label": "Info / Mod",
-          "hex": "#84C4FF",
-          "rgb": "rgb(132, 196, 255)",
-          "hsl": "hsl(209, 100%, 76%)",
+          "hex": "#7EC2FF",
+          "rgb": "rgb(126, 194, 255)",
+          "hsl": "hsl(208, 100%, 75%)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 9.1
+          "contrast": 9.7
         },
         {
           "group": "ansi",
           "token": "ansi0",
           "label": "ANSI 0 Black",
-          "hex": "#252C3D",
-          "rgb": "rgb(37, 44, 61)",
-          "hsl": "hsl(223, 24%, 19%)",
+          "hex": "#202530",
+          "rgb": "rgb(32, 37, 48)",
+          "hsl": "hsl(221, 20%, 16%)",
           "role": "Terminal color slot 0",
           "contrast": 1.2
         },
@@ -1246,141 +1246,141 @@ export const UPLIGHT_DATA = {
           "group": "ansi",
           "token": "ansi1",
           "label": "ANSI 1 Red",
-          "hex": "#F6A6AC",
-          "rgb": "rgb(246, 166, 172)",
-          "hsl": "hsl(356, 82%, 81%)",
+          "hex": "#F9A3A8",
+          "rgb": "rgb(249, 163, 168)",
+          "hsl": "hsl(357, 88%, 81%)",
           "role": "Terminal color slot 1",
-          "contrast": 8.8
+          "contrast": 9.5
         },
         {
           "group": "ansi",
           "token": "ansi2",
           "label": "ANSI 2 Green",
-          "hex": "#AAE8AE",
-          "rgb": "rgb(170, 232, 174)",
-          "hsl": "hsl(124, 57%, 79%)",
+          "hex": "#B2EDA9",
+          "rgb": "rgb(178, 237, 169)",
+          "hsl": "hsl(112, 65%, 80%)",
           "role": "Terminal color slot 2",
-          "contrast": 11.9
+          "contrast": 13.7
         },
         {
           "group": "ansi",
           "token": "ansi3",
           "label": "ANSI 3 Yellow",
-          "hex": "#F6DB96",
-          "rgb": "rgb(246, 219, 150)",
-          "hsl": "hsl(43, 84%, 78%)",
+          "hex": "#FAE19B",
+          "rgb": "rgb(250, 225, 155)",
+          "hsl": "hsl(44, 90%, 79%)",
           "role": "Terminal color slot 3",
-          "contrast": 12.5
+          "contrast": 14.3
         },
         {
           "group": "ansi",
           "token": "ansi4",
           "label": "ANSI 4 Blue",
-          "hex": "#84C4FF",
-          "rgb": "rgb(132, 196, 255)",
-          "hsl": "hsl(209, 100%, 76%)",
+          "hex": "#7EC2FF",
+          "rgb": "rgb(126, 194, 255)",
+          "hsl": "hsl(208, 100%, 75%)",
           "role": "Terminal color slot 4",
-          "contrast": 9.1
+          "contrast": 9.7
         },
         {
           "group": "ansi",
           "token": "ansi5",
           "label": "ANSI 5 Rose",
-          "hex": "#F7B5C7",
-          "rgb": "rgb(247, 181, 199)",
-          "hsl": "hsl(344, 80%, 84%)",
+          "hex": "#F9B4C9",
+          "rgb": "rgb(249, 180, 201)",
+          "hsl": "hsl(342, 85%, 84%)",
           "role": "Terminal color slot 5",
-          "contrast": 10
+          "contrast": 10.9
         },
         {
           "group": "ansi",
           "token": "ansi6",
           "label": "ANSI 6 Cyan",
-          "hex": "#8CE8F4",
-          "rgb": "rgb(140, 232, 244)",
-          "hsl": "hsl(187, 83%, 75%)",
+          "hex": "#8AEAF6",
+          "rgb": "rgb(138, 234, 246)",
+          "hsl": "hsl(187, 86%, 75%)",
           "role": "Terminal color slot 6",
-          "contrast": 12
+          "contrast": 13.3
         },
         {
           "group": "ansi",
           "token": "ansi7",
           "label": "ANSI 7 White",
-          "hex": "#E0E9F6",
-          "rgb": "rgb(224, 233, 246)",
-          "hsl": "hsl(215, 55%, 92%)",
+          "hex": "#E5ECF6",
+          "rgb": "rgb(229, 236, 246)",
+          "hsl": "hsl(215, 49%, 93%)",
           "role": "Terminal color slot 7",
-          "contrast": 13.8
+          "contrast": 15.5
         },
         {
           "group": "ansi",
           "token": "ansi8",
           "label": "ANSI 8 Bright Black",
-          "hex": "#61708A",
-          "rgb": "rgb(97, 112, 138)",
-          "hsl": "hsl(218, 17%, 46%)",
+          "hex": "#7C879B",
+          "rgb": "rgb(124, 135, 155)",
+          "hsl": "hsl(219, 13%, 55%)",
           "role": "Terminal color slot 8",
-          "contrast": 3.4
+          "contrast": 5.1
         },
         {
           "group": "ansi",
           "token": "ansi9",
           "label": "ANSI 9 Bright Red",
-          "hex": "#FBC2C7",
-          "rgb": "rgb(251, 194, 199)",
-          "hsl": "hsl(355, 88%, 87%)",
+          "hex": "#FCC0C4",
+          "rgb": "rgb(252, 192, 196)",
+          "hsl": "hsl(356, 91%, 87%)",
           "role": "Terminal color slot 9",
-          "contrast": 11
+          "contrast": 11.8
         },
         {
           "group": "ansi",
           "token": "ansi10",
           "label": "ANSI 10 Bright Green",
-          "hex": "#C5F2C9",
-          "rgb": "rgb(197, 242, 201)",
-          "hsl": "hsl(125, 63%, 86%)",
+          "hex": "#CCF5C5",
+          "rgb": "rgb(204, 245, 197)",
+          "hsl": "hsl(111, 71%, 87%)",
           "role": "Terminal color slot 10",
-          "contrast": 13.6
+          "contrast": 15.3
         },
         {
           "group": "ansi",
           "token": "ansi11",
           "label": "ANSI 11 Bright Yellow",
-          "hex": "#FCE8B6",
-          "rgb": "rgb(252, 232, 182)",
-          "hsl": "hsl(43, 92%, 85%)",
+          "hex": "#FDECB8",
+          "rgb": "rgb(253, 236, 184)",
+          "hsl": "hsl(45, 95%, 86%)",
           "role": "Terminal color slot 11",
-          "contrast": 14
+          "contrast": 15.7
         },
         {
           "group": "ansi",
           "token": "ansi12",
           "label": "ANSI 12 Bright Blue",
-          "hex": "#ABD8FF",
-          "rgb": "rgb(171, 216, 255)",
-          "hsl": "hsl(208, 100%, 84%)",
+          "hex": "#A6D6FF",
+          "rgb": "rgb(166, 214, 255)",
+          "hsl": "hsl(208, 100%, 83%)",
           "role": "Terminal color slot 12",
-          "contrast": 11.3
+          "contrast": 12
         },
         {
           "group": "ansi",
           "token": "ansi13",
           "label": "ANSI 13 Bright Rose",
-          "hex": "#FCCEDB",
-          "rgb": "rgb(252, 206, 219)",
-          "hsl": "hsl(343, 88%, 90%)",
+          "hex": "#FDD0DF",
+          "rgb": "rgb(253, 208, 223)",
+          "hsl": "hsl(340, 92%, 90%)",
           "role": "Terminal color slot 13",
-          "contrast": 12
+          "contrast": 13.4
         },
         {
           "group": "ansi",
           "token": "ansi14",
           "label": "ANSI 14 Bright Cyan",
-          "hex": "#B2F1F9",
-          "rgb": "rgb(178, 241, 249)",
-          "hsl": "hsl(187, 86%, 84%)",
+          "hex": "#B2F2FA",
+          "rgb": "rgb(178, 242, 250)",
+          "hsl": "hsl(187, 88%, 84%)",
           "role": "Terminal color slot 14",
-          "contrast": 13.5
+          "contrast": 14.9
         },
         {
           "group": "ansi",
@@ -1390,7 +1390,7 @@ export const UPLIGHT_DATA = {
           "rgb": "rgb(247, 250, 254)",
           "hsl": "hsl(214, 78%, 98%)",
           "role": "Terminal color slot 15",
-          "contrast": 16.1
+          "contrast": 17.6
         }
       ]
     },
@@ -1398,81 +1398,81 @@ export const UPLIGHT_DATA = {
       "id": "uplight-paper",
       "name": "UpLight Paper",
       "mode": "light",
-      "tagline": "Warm off-white canvas with azure keywords and muted pastel syntax.",
+      "tagline": "Warm paper canvas with dark ink and sky blue keywords.",
       "ui": {
-        "bgChrome": "#F3F1EC",
-        "bgCanvas": "#FAF9F6",
-        "bgSubtle": "#F6F4EF",
-        "bgElevated": "#ECE9E2",
-        "bgActive": "#E3DFD6",
-        "bgSelection": "#D9E8FA",
-        "borderHairline": "#E6E2D9",
-        "borderFocus": "#9EA8B8",
-        "textPrimary": "#1C2430",
-        "textSecondary": "#546275",
-        "textMuted": "#8590A0",
-        "accent": "#1E6AD6",
+        "bgChrome": "#EAE7E0",
+        "bgCanvas": "#FAF8F5",
+        "bgSubtle": "#F1EFE9",
+        "bgElevated": "#E6E3DB",
+        "bgActive": "#DAD6CC",
+        "bgSelection": "#CFE2FA",
+        "borderHairline": "#DFDBD2",
+        "borderFocus": "#8A9AB2",
+        "textPrimary": "#131820",
+        "textSecondary": "#414A59",
+        "textMuted": "#5C6675",
+        "accent": "#1760C6",
         "accentSoft": "#E5EFFD",
-        "cursor": "#1E6AD6"
+        "cursor": "#1760C6"
       },
       "syntax": {
-        "keyword": "#1E6AD6",
-        "type": "#0B7E70",
-        "func": "#087B94",
-        "string": "#227D43",
-        "number": "#B6541E",
-        "property": "#3060B2",
-        "decorator": "#B33E68",
-        "operator": "#607085",
-        "comment": "#768498",
-        "variable": "#1C2430",
-        "tag": "#C23B4B"
+        "keyword": "#1760C6",
+        "type": "#0A7063",
+        "func": "#076C84",
+        "string": "#1C703B",
+        "number": "#A94A16",
+        "property": "#2653A4",
+        "decorator": "#A8355E",
+        "operator": "#4E5868",
+        "comment": "#5C6675",
+        "variable": "#131820",
+        "tag": "#B73242"
       },
       "semantic": {
-        "error": "#C23B4B",
-        "warning": "#9E6208",
-        "success": "#177B50",
-        "info": "#1E6AD6",
-        "diffAdded": "#177B50",
-        "diffModified": "#1E6AD6",
-        "diffDeleted": "#C23B4B"
+        "error": "#B73242",
+        "warning": "#945906",
+        "success": "#126E47",
+        "info": "#1760C6",
+        "diffAdded": "#126E47",
+        "diffModified": "#1760C6",
+        "diffDeleted": "#B73242"
       },
       "ansi": [
-        "#242C38",
-        "#C23B4B",
-        "#227D43",
-        "#9E6208",
-        "#1E6AD6",
-        "#B33E68",
-        "#087B94",
-        "#EAE6DE",
-        "#66758A",
-        "#D85263",
-        "#2C9653",
-        "#BA7812",
-        "#3882EC",
-        "#CA5680",
-        "#1294B2",
-        "#151C26"
+        "#1E242E",
+        "#B73242",
+        "#1C703B",
+        "#945906",
+        "#1760C6",
+        "#A8355E",
+        "#076C84",
+        "#E8E4DC",
+        "#5C6675",
+        "#CE4858",
+        "#27884B",
+        "#AE6E0E",
+        "#3178DC",
+        "#BE4D75",
+        "#1185A0",
+        "#131820"
       ],
       "swatches": [
         {
           "group": "ui",
           "token": "bgChrome",
           "label": "Chrome",
-          "hex": "#F3F1EC",
-          "rgb": "rgb(243, 241, 236)",
-          "hsl": "hsl(43, 23%, 94%)",
+          "hex": "#EAE7E0",
+          "rgb": "rgb(234, 231, 224)",
+          "hsl": "hsl(42, 19%, 90%)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1.1
+          "contrast": 1.2
         },
         {
           "group": "ui",
           "token": "bgCanvas",
           "label": "Canvas",
-          "hex": "#FAF9F6",
-          "rgb": "rgb(250, 249, 246)",
-          "hsl": "hsl(45, 29%, 97%)",
+          "hex": "#FAF8F5",
+          "rgb": "rgb(250, 248, 245)",
+          "hsl": "hsl(36, 33%, 97%)",
           "role": "Editor and terminal background",
           "contrast": 1
         },
@@ -1480,19 +1480,19 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgSubtle",
           "label": "Subtle",
-          "hex": "#F6F4EF",
-          "rgb": "rgb(246, 244, 239)",
-          "hsl": "hsl(43, 28%, 95%)",
+          "hex": "#F1EFE9",
+          "rgb": "rgb(241, 239, 233)",
+          "hsl": "hsl(45, 22%, 93%)",
           "role": "Sidebars and secondary panels",
-          "contrast": 1
+          "contrast": 1.1
         },
         {
           "group": "ui",
           "token": "bgElevated",
           "label": "Elevated",
-          "hex": "#ECE9E2",
-          "rgb": "rgb(236, 233, 226)",
-          "hsl": "hsl(42, 21%, 91%)",
+          "hex": "#E6E3DB",
+          "rgb": "rgb(230, 227, 219)",
+          "hsl": "hsl(44, 18%, 88%)",
           "role": "Active tab, hover states, and popovers",
           "contrast": 1.2
         },
@@ -1500,19 +1500,19 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "bgActive",
           "label": "Active",
-          "hex": "#E3DFD6",
-          "rgb": "rgb(227, 223, 214)",
-          "hsl": "hsl(42, 19%, 86%)",
+          "hex": "#DAD6CC",
+          "rgb": "rgb(218, 214, 204)",
+          "hsl": "hsl(43, 16%, 83%)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.3
+          "contrast": 1.4
         },
         {
           "group": "ui",
           "token": "bgSelection",
           "label": "Selection",
-          "hex": "#D9E8FA",
-          "rgb": "rgb(217, 232, 250)",
-          "hsl": "hsl(213, 77%, 92%)",
+          "hex": "#CFE2FA",
+          "rgb": "rgb(207, 226, 250)",
+          "hsl": "hsl(213, 81%, 90%)",
           "role": "Editor and terminal text selection",
           "contrast": 1.2
         },
@@ -1520,259 +1520,259 @@ export const UPLIGHT_DATA = {
           "group": "ui",
           "token": "textPrimary",
           "label": "Primary Ink",
-          "hex": "#1C2430",
-          "rgb": "rgb(28, 36, 48)",
-          "hsl": "hsl(216, 26%, 15%)",
+          "hex": "#131820",
+          "rgb": "rgb(19, 24, 32)",
+          "hsl": "hsl(217, 25%, 10%)",
           "role": "Code identifiers and headings",
-          "contrast": 14.8
+          "contrast": 16.8
         },
         {
           "group": "ui",
           "token": "textSecondary",
           "label": "Secondary Ink",
-          "hex": "#546275",
-          "rgb": "rgb(84, 98, 117)",
-          "hsl": "hsl(215, 16%, 39%)",
+          "hex": "#414A59",
+          "rgb": "rgb(65, 74, 89)",
+          "hsl": "hsl(217, 16%, 30%)",
           "role": "Labels and breadcrumbs",
-          "contrast": 5.9
+          "contrast": 8.4
         },
         {
           "group": "ui",
           "token": "textMuted",
           "label": "Muted Ink",
-          "hex": "#8590A0",
-          "rgb": "rgb(133, 144, 160)",
-          "hsl": "hsl(216, 12%, 57%)",
+          "hex": "#5C6675",
+          "rgb": "rgb(92, 102, 117)",
+          "hsl": "hsl(216, 12%, 41%)",
           "role": "Line numbers and placeholders",
-          "contrast": 3.1
+          "contrast": 5.5
         },
         {
           "group": "ui",
           "token": "accent",
           "label": "Sky Accent",
-          "hex": "#1E6AD6",
-          "rgb": "rgb(30, 106, 214)",
-          "hsl": "hsl(215, 75%, 48%)",
+          "hex": "#1760C6",
+          "rgb": "rgb(23, 96, 198)",
+          "hsl": "hsl(215, 79%, 43%)",
           "role": "Focus indicator and cursor",
-          "contrast": 4.9
+          "contrast": 5.6
         },
         {
           "group": "syntax",
           "token": "synKeyword",
           "label": "Keyword",
-          "hex": "#1E6AD6",
-          "rgb": "rgb(30, 106, 214)",
-          "hsl": "hsl(215, 75%, 48%)",
+          "hex": "#1760C6",
+          "rgb": "rgb(23, 96, 198)",
+          "hsl": "hsl(215, 79%, 43%)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 4.9
+          "contrast": 5.6
         },
         {
           "group": "syntax",
           "token": "synFunc",
           "label": "Function",
-          "hex": "#087B94",
-          "rgb": "rgb(8, 123, 148)",
-          "hsl": "hsl(191, 90%, 31%)",
+          "hex": "#076C84",
+          "rgb": "rgb(7, 108, 132)",
+          "hsl": "hsl(192, 90%, 27%)",
           "role": "Function declarations and calls",
-          "contrast": 4.7
+          "contrast": 5.7
         },
         {
           "group": "syntax",
           "token": "synType",
           "label": "Type",
-          "hex": "#0B7E70",
-          "rgb": "rgb(11, 126, 112)",
-          "hsl": "hsl(173, 84%, 27%)",
+          "hex": "#0A7063",
+          "rgb": "rgb(10, 112, 99)",
+          "hsl": "hsl(172, 84%, 24%)",
           "role": "Types, classes, and structs",
-          "contrast": 4.7
+          "contrast": 5.6
         },
         {
           "group": "syntax",
           "token": "synString",
           "label": "String",
-          "hex": "#227D43",
-          "rgb": "rgb(34, 125, 67)",
-          "hsl": "hsl(142, 57%, 31%)",
+          "hex": "#1C703B",
+          "rgb": "rgb(28, 112, 59)",
+          "hsl": "hsl(142, 60%, 27%)",
           "role": "String literals",
-          "contrast": 4.9
+          "contrast": 5.8
         },
         {
           "group": "syntax",
           "token": "synNumber",
           "label": "Number / Const",
-          "hex": "#B6541E",
-          "rgb": "rgb(182, 84, 30)",
-          "hsl": "hsl(21, 72%, 42%)",
+          "hex": "#A94A16",
+          "rgb": "rgb(169, 74, 22)",
+          "hsl": "hsl(21, 77%, 37%)",
           "role": "Numeric literals and constants",
-          "contrast": 4.7
+          "contrast": 5.4
         },
         {
           "group": "syntax",
           "token": "synProperty",
           "label": "Property / Key",
-          "hex": "#3060B2",
-          "rgb": "rgb(48, 96, 178)",
-          "hsl": "hsl(218, 58%, 44%)",
+          "hex": "#2653A4",
+          "rgb": "rgb(38, 83, 164)",
+          "hsl": "hsl(219, 62%, 40%)",
           "role": "Fields and object keys",
-          "contrast": 5.8
+          "contrast": 6.9
         },
         {
           "group": "syntax",
           "token": "synDecorator",
           "label": "Decorator",
-          "hex": "#B33E68",
-          "rgb": "rgb(179, 62, 104)",
-          "hsl": "hsl(338, 49%, 47%)",
+          "hex": "#A8355E",
+          "rgb": "rgb(168, 53, 94)",
+          "hsl": "hsl(339, 52%, 43%)",
           "role": "Attributes and macros",
-          "contrast": 5.2
+          "contrast": 5.9
         },
         {
           "group": "syntax",
           "token": "synOperator",
           "label": "Operator",
-          "hex": "#607085",
-          "rgb": "rgb(96, 112, 133)",
-          "hsl": "hsl(214, 16%, 45%)",
+          "hex": "#4E5868",
+          "rgb": "rgb(78, 88, 104)",
+          "hsl": "hsl(217, 14%, 36%)",
           "role": "Operators and punctuation",
-          "contrast": 4.8
+          "contrast": 6.8
         },
         {
           "group": "syntax",
           "token": "synComment",
           "label": "Comment",
-          "hex": "#768498",
-          "rgb": "rgb(118, 132, 152)",
-          "hsl": "hsl(215, 14%, 53%)",
+          "hex": "#5C6675",
+          "rgb": "rgb(92, 102, 117)",
+          "hsl": "hsl(216, 12%, 41%)",
           "role": "Comments and docstrings",
-          "contrast": 3.6
+          "contrast": 5.5
         },
         {
           "group": "syntax",
           "token": "synTag",
           "label": "Tag / Error",
-          "hex": "#C23B4B",
-          "rgb": "rgb(194, 59, 75)",
-          "hsl": "hsl(353, 53%, 50%)",
+          "hex": "#B73242",
+          "rgb": "rgb(183, 50, 66)",
+          "hsl": "hsl(353, 57%, 46%)",
           "role": "Markup tags and diagnostics",
-          "contrast": 5
+          "contrast": 5.6
         },
         {
           "group": "semantic",
           "token": "statusSuccess",
           "label": "Success / Add",
-          "hex": "#177B50",
-          "rgb": "rgb(23, 123, 80)",
-          "hsl": "hsl(154, 68%, 29%)",
+          "hex": "#126E47",
+          "rgb": "rgb(18, 110, 71)",
+          "hsl": "hsl(155, 72%, 25%)",
           "role": "Passing checks and added diff lines",
-          "contrast": 5
+          "contrast": 5.9
         },
         {
           "group": "semantic",
           "token": "statusWarning",
           "label": "Warning",
-          "hex": "#9E6208",
-          "rgb": "rgb(158, 98, 8)",
-          "hsl": "hsl(36, 90%, 33%)",
+          "hex": "#945906",
+          "rgb": "rgb(148, 89, 6)",
+          "hsl": "hsl(35, 92%, 30%)",
           "role": "Compiler warnings",
-          "contrast": 4.7
+          "contrast": 5.4
         },
         {
           "group": "semantic",
           "token": "statusError",
           "label": "Error / Del",
-          "hex": "#C23B4B",
-          "rgb": "rgb(194, 59, 75)",
-          "hsl": "hsl(353, 53%, 50%)",
+          "hex": "#B73242",
+          "rgb": "rgb(183, 50, 66)",
+          "hsl": "hsl(353, 57%, 46%)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 5
+          "contrast": 5.6
         },
         {
           "group": "semantic",
           "token": "statusInfo",
           "label": "Info / Mod",
-          "hex": "#1E6AD6",
-          "rgb": "rgb(30, 106, 214)",
-          "hsl": "hsl(215, 75%, 48%)",
+          "hex": "#1760C6",
+          "rgb": "rgb(23, 96, 198)",
+          "hsl": "hsl(215, 79%, 43%)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 4.9
+          "contrast": 5.6
         },
         {
           "group": "ansi",
           "token": "ansi0",
           "label": "ANSI 0 Black",
-          "hex": "#242C38",
-          "rgb": "rgb(36, 44, 56)",
-          "hsl": "hsl(216, 22%, 18%)",
+          "hex": "#1E242E",
+          "rgb": "rgb(30, 36, 46)",
+          "hsl": "hsl(218, 21%, 15%)",
           "role": "Terminal color slot 0",
-          "contrast": 13.4
+          "contrast": 14.7
         },
         {
           "group": "ansi",
           "token": "ansi1",
           "label": "ANSI 1 Red",
-          "hex": "#C23B4B",
-          "rgb": "rgb(194, 59, 75)",
-          "hsl": "hsl(353, 53%, 50%)",
+          "hex": "#B73242",
+          "rgb": "rgb(183, 50, 66)",
+          "hsl": "hsl(353, 57%, 46%)",
           "role": "Terminal color slot 1",
-          "contrast": 5
+          "contrast": 5.6
         },
         {
           "group": "ansi",
           "token": "ansi2",
           "label": "ANSI 2 Green",
-          "hex": "#227D43",
-          "rgb": "rgb(34, 125, 67)",
-          "hsl": "hsl(142, 57%, 31%)",
+          "hex": "#1C703B",
+          "rgb": "rgb(28, 112, 59)",
+          "hsl": "hsl(142, 60%, 27%)",
           "role": "Terminal color slot 2",
-          "contrast": 4.9
+          "contrast": 5.8
         },
         {
           "group": "ansi",
           "token": "ansi3",
           "label": "ANSI 3 Yellow",
-          "hex": "#9E6208",
-          "rgb": "rgb(158, 98, 8)",
-          "hsl": "hsl(36, 90%, 33%)",
+          "hex": "#945906",
+          "rgb": "rgb(148, 89, 6)",
+          "hsl": "hsl(35, 92%, 30%)",
           "role": "Terminal color slot 3",
-          "contrast": 4.7
+          "contrast": 5.4
         },
         {
           "group": "ansi",
           "token": "ansi4",
           "label": "ANSI 4 Blue",
-          "hex": "#1E6AD6",
-          "rgb": "rgb(30, 106, 214)",
-          "hsl": "hsl(215, 75%, 48%)",
+          "hex": "#1760C6",
+          "rgb": "rgb(23, 96, 198)",
+          "hsl": "hsl(215, 79%, 43%)",
           "role": "Terminal color slot 4",
-          "contrast": 4.9
+          "contrast": 5.6
         },
         {
           "group": "ansi",
           "token": "ansi5",
           "label": "ANSI 5 Rose",
-          "hex": "#B33E68",
-          "rgb": "rgb(179, 62, 104)",
-          "hsl": "hsl(338, 49%, 47%)",
+          "hex": "#A8355E",
+          "rgb": "rgb(168, 53, 94)",
+          "hsl": "hsl(339, 52%, 43%)",
           "role": "Terminal color slot 5",
-          "contrast": 5.2
+          "contrast": 5.9
         },
         {
           "group": "ansi",
           "token": "ansi6",
           "label": "ANSI 6 Cyan",
-          "hex": "#087B94",
-          "rgb": "rgb(8, 123, 148)",
-          "hsl": "hsl(191, 90%, 31%)",
+          "hex": "#076C84",
+          "rgb": "rgb(7, 108, 132)",
+          "hsl": "hsl(192, 90%, 27%)",
           "role": "Terminal color slot 6",
-          "contrast": 4.7
+          "contrast": 5.7
         },
         {
           "group": "ansi",
           "token": "ansi7",
           "label": "ANSI 7 White",
-          "hex": "#EAE6DE",
-          "rgb": "rgb(234, 230, 222)",
-          "hsl": "hsl(40, 22%, 89%)",
+          "hex": "#E8E4DC",
+          "rgb": "rgb(232, 228, 220)",
+          "hsl": "hsl(40, 21%, 89%)",
           "role": "Terminal color slot 7",
           "contrast": 1.2
         },
@@ -1780,81 +1780,81 @@ export const UPLIGHT_DATA = {
           "group": "ansi",
           "token": "ansi8",
           "label": "ANSI 8 Bright Black",
-          "hex": "#66758A",
-          "rgb": "rgb(102, 117, 138)",
-          "hsl": "hsl(215, 15%, 47%)",
+          "hex": "#5C6675",
+          "rgb": "rgb(92, 102, 117)",
+          "hsl": "hsl(216, 12%, 41%)",
           "role": "Terminal color slot 8",
-          "contrast": 4.5
+          "contrast": 5.5
         },
         {
           "group": "ansi",
           "token": "ansi9",
           "label": "ANSI 9 Bright Red",
-          "hex": "#D85263",
-          "rgb": "rgb(216, 82, 99)",
-          "hsl": "hsl(352, 63%, 58%)",
+          "hex": "#CE4858",
+          "rgb": "rgb(206, 72, 88)",
+          "hsl": "hsl(353, 58%, 55%)",
           "role": "Terminal color slot 9",
-          "contrast": 3.8
+          "contrast": 4.2
         },
         {
           "group": "ansi",
           "token": "ansi10",
           "label": "ANSI 10 Bright Green",
-          "hex": "#2C9653",
-          "rgb": "rgb(44, 150, 83)",
-          "hsl": "hsl(142, 55%, 38%)",
+          "hex": "#27884B",
+          "rgb": "rgb(39, 136, 75)",
+          "hsl": "hsl(142, 55%, 34%)",
           "role": "Terminal color slot 10",
-          "contrast": 3.6
+          "contrast": 4.2
         },
         {
           "group": "ansi",
           "token": "ansi11",
           "label": "ANSI 11 Bright Yellow",
-          "hex": "#BA7812",
-          "rgb": "rgb(186, 120, 18)",
-          "hsl": "hsl(36, 82%, 40%)",
+          "hex": "#AE6E0E",
+          "rgb": "rgb(174, 110, 14)",
+          "hsl": "hsl(36, 85%, 37%)",
           "role": "Terminal color slot 11",
-          "contrast": 3.4
+          "contrast": 3.9
         },
         {
           "group": "ansi",
           "token": "ansi12",
           "label": "ANSI 12 Bright Blue",
-          "hex": "#3882EC",
-          "rgb": "rgb(56, 130, 236)",
-          "hsl": "hsl(215, 83%, 57%)",
+          "hex": "#3178DC",
+          "rgb": "rgb(49, 120, 220)",
+          "hsl": "hsl(215, 71%, 53%)",
           "role": "Terminal color slot 12",
-          "contrast": 3.6
+          "contrast": 4.1
         },
         {
           "group": "ansi",
           "token": "ansi13",
           "label": "ANSI 13 Bright Rose",
-          "hex": "#CA5680",
-          "rgb": "rgb(202, 86, 128)",
-          "hsl": "hsl(338, 52%, 56%)",
+          "hex": "#BE4D75",
+          "rgb": "rgb(190, 77, 117)",
+          "hsl": "hsl(339, 47%, 52%)",
           "role": "Terminal color slot 13",
-          "contrast": 3.9
+          "contrast": 4.4
         },
         {
           "group": "ansi",
           "token": "ansi14",
           "label": "ANSI 14 Bright Cyan",
-          "hex": "#1294B2",
-          "rgb": "rgb(18, 148, 178)",
-          "hsl": "hsl(191, 82%, 38%)",
+          "hex": "#1185A0",
+          "rgb": "rgb(17, 133, 160)",
+          "hsl": "hsl(191, 81%, 35%)",
           "role": "Terminal color slot 14",
-          "contrast": 3.4
+          "contrast": 4.1
         },
         {
           "group": "ansi",
           "token": "ansi15",
           "label": "ANSI 15 Bright White",
-          "hex": "#151C26",
-          "rgb": "rgb(21, 28, 38)",
-          "hsl": "hsl(215, 29%, 12%)",
+          "hex": "#131820",
+          "rgb": "rgb(19, 24, 32)",
+          "hsl": "hsl(217, 25%, 10%)",
           "role": "Terminal color slot 15",
-          "contrast": 16.3
+          "contrast": 16.8
         }
       ]
     }

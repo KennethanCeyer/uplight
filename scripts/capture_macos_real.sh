@@ -28,7 +28,7 @@ if [ -z "$INPUT_PNG" ]; then
     exit 1
   fi
   INPUT_PNG="$(mktemp /tmp/uplight_capture_XXXXXX.png)"
-  echo "Click the running ${APP_ID} window to capture (without macOS hard shadow — subtle round + soft shadow will be applied cleanly)..."
+  echo "Click the running ${APP_ID} window to capture without macOS window shadow."
   screencapture -i -W -o "$INPUT_PNG"
 fi
 

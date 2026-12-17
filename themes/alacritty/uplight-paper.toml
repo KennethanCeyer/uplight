@@ -1,28 +1,28 @@
 # UpLight Paper for Alacritty
 [colors.primary]
-background = "#FAF9F6"
-foreground = "#1C2430"
+background = "#FAF8F5"
+foreground = "#131820"
 
 [colors.cursor]
-cursor = "#1E6AD6"
-text = "#FAF9F6"
+cursor = "#1760C6"
+text = "#FAF8F5"
 
 [colors.normal]
-black = "#242C38"
-red = "#C23B4B"
-green = "#227D43"
-yellow = "#9E6208"
-blue = "#1E6AD6"
-magenta = "#B33E68"
-cyan = "#087B94"
-white = "#EAE6DE"
+black = "#1E242E"
+red = "#B73242"
+green = "#1C703B"
+yellow = "#945906"
+blue = "#1760C6"
+magenta = "#A8355E"
+cyan = "#076C84"
+white = "#E8E4DC"
 
 [colors.bright]
-black = "#66758A"
-red = "#D85263"
-green = "#2C9653"
-yellow = "#BA7812"
-blue = "#3882EC"
-magenta = "#CA5680"
-cyan = "#1294B2"
-white = "#151C26"
+black = "#5C6675"
+red = "#CE4858"
+green = "#27884B"
+yellow = "#AE6E0E"
+blue = "#3178DC"
+magenta = "#BE4D75"
+cyan = "#1185A0"
+white = "#131820"

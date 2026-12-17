@@ -29,10 +29,10 @@ Interactive preview and downloads are available at [uplight.uplang.dev](https://
 
 | Variant | Mode | Canvas | Ink | Keyword (`func`) | Function | Type | String | Number | Property |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UpLight Dark | Dark | `#12161F` | `#EEF3FA` | `#6FB8FF` | `#78E2F0` | `#7AE2C4` | `#9CE3A2` | `#F6BC90` | `#A9CEFA` |
-| UpLight Light | Light | `#FFFFFF` | `#17202E` | `#1F6FE0` | `#087F9A` | `#0C8375` | `#248246` | `#BA5720` | `#3266BC` |
-| UpLight Dusk | Dark | `#171D29` | `#F0F5FC` | `#84C4FF` | `#8CE8F4` | `#8CE8CE` | `#AAE8AE` | `#F8C89E` | `#B8D8FC` |
-| UpLight Paper | Light | `#FAF9F6` | `#1C2430` | `#1E6AD6` | `#087B94` | `#0B7E70` | `#227D43` | `#B6541E` | `#3060B2` |
+| UpLight Dark | Dark | `#0A0C10` | `#F2F5FA` | `#6EB8FF` | `#7FE5F2` | `#7BE5C2` | `#A6E89F` | `#F9C48C` | `#C5DCFA` |
+| UpLight Light | Light | `#FFFFFF` | `#0E131B` | `#1864CF` | `#07718A` | `#0A7568` | `#1E753E` | `#B04E18` | `#2858AD` |
+| UpLight Dusk | Dark | `#11141B` | `#F3F6FC` | `#7EC2FF` | `#8AEAF6` | `#87ECCB` | `#B2EDA9` | `#FAD09E` | `#CFE2FC` |
+| UpLight Paper | Light | `#FAF8F5` | `#131820` | `#1760C6` | `#076C84` | `#0A7063` | `#1C703B` | `#A94A16` | `#2653A4` |
 
 ## Install
 
@@ -103,14 +103,14 @@ Open Terminal Settings (`Cmd + ,`) > Profiles, create a new profile, and enter t
 
 | Slot | UpLight Dark | UpLight Light |
 | --- | --- | --- |
-| Background | `#12161F` | `#FFFFFF` |
-| Text | `#EEF3FA` | `#17202E` |
-| Cursor | `#6FB8FF` | `#1F6FE0` |
-| Selection | `#243A59` | `#D6E8FF` |
-| ANSI 0 to 3 (Black, Red, Green, Yellow) | `#1F2533` `#F4979E` `#9CE3A2` `#F4D488` | `#1F2A3A` `#C83E4F` `#248246` `#A46608` |
-| ANSI 4 to 7 (Blue, Rose, Cyan, White) | `#6FB8FF` `#F4A6BA` `#78E2F0` `#DAE4F2` | `#1F6FE0` `#BA416C` `#087F9A` `#E6ECF4` |
-| ANSI 8 to 11 (Bright Black to Yellow) | `#56657D` `#F9B4BA` `#BAEFC0` `#FAE3AA` | `#62748C` `#DE5566` `#2E9B56` `#C27D12` |
-| ANSI 12 to 15 (Bright Blue to White) | `#99CEFF` `#FAC2D1` `#A2EEF7` `#F4F8FD` | `#3B86F2` `#D15B85` `#1299B8` `#101824` |
+| Background | `#0A0C10` | `#FFFFFF` |
+| Text | `#F2F5FA` | `#0E131B` |
+| Cursor | `#6EB8FF` | `#1864CF` |
+| Selection | `#1A3252` | `#CCE2FF` |
+| ANSI 0 to 3 (Black, Red, Green, Yellow) | `#1A1E26` `#F7969B` `#A6E89F` `#F7DA8C` | `#171D26` `#BE3445` `#1E753E` `#9A5D06` |
+| ANSI 4 to 7 (Blue, Rose, Cyan, White) | `#6EB8FF` `#F7A6BE` `#7FE5F2` `#E2E8F2` | `#1864CF` `#AE3762` `#07718A` `#E6E8EC` |
+| ANSI 8 to 11 (Bright Black to Yellow) | `#768092` `#FBB5B9` `#C2F2BC` `#FCE8AD` | `#5B6778` `#D44859` `#288D4E` `#B4710E` |
+| ANSI 12 to 15 (Bright Blue to White) | `#99CEFF` `#FBC4D4` `#A8F0F8` `#F7FAFE` | `#327BE6` `#C54E78` `#108AA6` `#0E131B` |
 
 ### Microsoft Terminal (Windows)
 
