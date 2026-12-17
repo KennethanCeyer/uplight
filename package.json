@@ -1,0 +1,42 @@
+{
+  "name": "@kennethanceyer/uplight",
+  "version": "0.1.0",
+  "description": "Official UpLight standard color theme tokens, CSS custom properties, and Termrec/editor palettes generated from uplight/src/palette.up.",
+  "type": "module",
+  "main": "./themes/js/uplight.mjs",
+  "module": "./themes/js/uplight.mjs",
+  "types": "./themes/js/uplight.d.ts",
+  "exports": {
+    ".": {
+      "types": "./themes/js/uplight.d.ts",
+      "import": "./themes/js/uplight.mjs",
+      "default": "./themes/js/uplight.mjs"
+    },
+    "./css": "./themes/css/uplight.css",
+    "./uplight.css": "./themes/css/uplight.css",
+    "./tokens.json": "./themes/tokens/uplight.json",
+    "./termrec.json": "./themes/termrec/uplight.json"
+  },
+  "files": [
+    "themes/js",
+    "themes/css",
+    "themes/tokens",
+    "themes/termrec",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://light.uplang.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KennethanCeyer/uplight.git"
+  },
+  "keywords": [
+    "uplight",
+    "up",
+    "color-theme",
+    "syntax-highlighting",
+    "termrec",
+    "wrapup"
+  ]
+}

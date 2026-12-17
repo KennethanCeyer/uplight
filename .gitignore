@@ -7,3 +7,4 @@ website/node_modules/
 __pycache__/
 *.pyc
 *.png.tmp
+*.tgz

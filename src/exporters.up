@@ -403,45 +403,217 @@ func exportKittyConf(t: UpLightTheme) -> str {
     return lines.join("\n") + "\n"
 }
 
+func cssVarBody(t: UpLightTheme, indent: str) -> str {
+    lines = [
+        indent + "--ul-bg-chrome: " + t.bgChrome + ";",
+        indent + "--ul-bg-canvas: " + t.bgCanvas + ";",
+        indent + "--ul-bg-subtle: " + t.bgSubtle + ";",
+        indent + "--ul-bg-elevated: " + t.bgElevated + ";",
+        indent + "--ul-bg-active: " + t.bgActive + ";",
+        indent + "--ul-bg-selection: " + t.bgSelection + ";",
+        indent + "--ul-border-hairline: " + t.borderHairline + ";",
+        indent + "--ul-border-focus: " + t.borderFocus + ";",
+        indent + "--ul-text-primary: " + t.textPrimary + ";",
+        indent + "--ul-text-secondary: " + t.textSecondary + ";",
+        indent + "--ul-text-muted: " + t.textMuted + ";",
+        indent + "--ul-accent: " + t.accent + ";",
+        indent + "--ul-accent-soft: " + t.accentSoft + ";",
+        indent + "--ul-cursor: " + t.cursor + ";",
+        indent + "--ul-syn-keyword: " + t.synKeyword + ";",
+        indent + "--ul-syn-type: " + t.synType + ";",
+        indent + "--ul-syn-func: " + t.synFunc + ";",
+        indent + "--ul-syn-string: " + t.synString + ";",
+        indent + "--ul-syn-number: " + t.synNumber + ";",
+        indent + "--ul-syn-property: " + t.synProperty + ";",
+        indent + "--ul-syn-decorator: " + t.synDecorator + ";",
+        indent + "--ul-syn-operator: " + t.synOperator + ";",
+        indent + "--ul-syn-comment: " + t.synComment + ";",
+        indent + "--ul-syn-variable: " + t.synVariable + ";",
+        indent + "--ul-syn-tag: " + t.synTag + ";",
+        indent + "--ul-status-error: " + t.statusError + ";",
+        indent + "--ul-status-warning: " + t.statusWarning + ";",
+        indent + "--ul-status-success: " + t.statusSuccess + ";",
+        indent + "--ul-status-info: " + t.statusInfo + ";"
+    ]
+    for i in range(len(t.ansi)) {
+        lines.push(indent + "--ul-ansi-" + str(i) + ": " + t.ansi[i] + ";")
+    }
+    return lines.join("\n")
+}
+
 func exportCssVariablesAll() -> str {
-    blocks = ["/* UpLight Standard Color Theme CSS Variables */"]
+    blocks = ["/* UpLight Standard Color Theme CSS Variables (generated from uplight/src/palette.up) */"]
+    all = allUpLightThemes()
+    darkTheme = all[0]
+    lightTheme = all[1]
+    blocks.push(":root {\n" + cssVarBody(lightTheme, "  ") + "\n}")
+    blocks.push("@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=\"light\"]):not([data-uplight]) {\n" + cssVarBody(darkTheme, "    ") + "\n  }\n}")
+    for i in range(len(all)) {
+        t = all[i]
+        sel = ":root[data-uplight=\"" + t.id + "\"],\n[data-uplight=\"" + t.id + "\"]"
+        if t.id == "uplight-light" {
+            sel = "html[data-theme=\"light\"],\n[data-theme=\"light\"],\n" + sel
+        } else if t.id == "uplight-dark" {
+            sel = "html[data-theme=\"dark\"],\n[data-theme=\"dark\"],\n" + sel
+        }
+        blocks.push(sel + " {\n" + cssVarBody(t, "  ") + "\n}")
+    }
+    return blocks.join("\n\n") + "\n"
+}
+
+func exportTermrecThemeObj(t: UpLightTheme) -> Json {
+    obj = json.object()
+    obj.setStr("name", t.id)
+    obj.setStr("mode", t.mode)
+    obj.setStr("bg", t.bgCanvas)
+    obj.setStr("fg", t.textPrimary)
+    obj.setStr("cursor", t.cursor)
+    obj.setStr("border", t.borderHairline)
+    obj.setStr("chromeBg", t.bgSubtle)
+    obj.setStr("muted", t.textMuted)
+    obj.setStr("fontFamily", "'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace")
+    obj.setInt("fontSize", 14)
+    pal = json.array()
+    for i in range(len(t.ansi)) {
+        pal.pushStr(t.ansi[i])
+    }
+    obj.set("palette", pal)
+    return obj
+}
+
+func exportTermrecBundleJson() -> str {
+    root = json.object()
+    root.setStr("version", "0.1.0")
     all = allUpLightThemes()
     for i in range(len(all)) {
         t = all[i]
-        lines = [
-            ":root[data-uplight=\"" + t.id + "\"] {",
-            "  --ul-bg-chrome: " + t.bgChrome + ";",
-            "  --ul-bg-canvas: " + t.bgCanvas + ";",
-            "  --ul-bg-subtle: " + t.bgSubtle + ";",
-            "  --ul-bg-elevated: " + t.bgElevated + ";",
-            "  --ul-bg-active: " + t.bgActive + ";",
-            "  --ul-bg-selection: " + t.bgSelection + ";",
-            "  --ul-border-hairline: " + t.borderHairline + ";",
-            "  --ul-border-focus: " + t.borderFocus + ";",
-            "  --ul-text-primary: " + t.textPrimary + ";",
-            "  --ul-text-secondary: " + t.textSecondary + ";",
-            "  --ul-text-muted: " + t.textMuted + ";",
-            "  --ul-accent: " + t.accent + ";",
-            "  --ul-accent-soft: " + t.accentSoft + ";",
-            "  --ul-syn-keyword: " + t.synKeyword + ";",
-            "  --ul-syn-type: " + t.synType + ";",
-            "  --ul-syn-func: " + t.synFunc + ";",
-            "  --ul-syn-string: " + t.synString + ";",
-            "  --ul-syn-number: " + t.synNumber + ";",
-            "  --ul-syn-property: " + t.synProperty + ";",
-            "  --ul-syn-decorator: " + t.synDecorator + ";",
-            "  --ul-syn-operator: " + t.synOperator + ";",
-            "  --ul-syn-comment: " + t.synComment + ";",
-            "  --ul-syn-tag: " + t.synTag + ";",
-            "  --ul-status-error: " + t.statusError + ";",
-            "  --ul-status-warning: " + t.statusWarning + ";",
-            "  --ul-status-success: " + t.statusSuccess + ";",
-            "  --ul-status-info: " + t.statusInfo + ";",
-            "}"
-        ]
-        blocks.push(lines.join("\n"))
+        root.set(t.id, exportTermrecThemeObj(t))
     }
-    return blocks.join("\n\n") + "\n"
+    return root.stringify()
+}
+
+func exportJsModule() -> str {
+    all = allUpLightThemes()
+    dkJson = exportUpStudioJson(all[0])
+    ltJson = exportUpStudioJson(all[1])
+    duJson = exportUpStudioJson(all[2])
+    paJson = exportUpStudioJson(all[3])
+    lines = [
+        "// Auto-generated from uplight/src/palette.up by uplight --export",
+        "// Single source of truth for UpLight syntax, UI, and ANSI terminal themes.",
+        "",
+        "export const UPLIGHT_DARK = Object.freeze(" + dkJson + ");",
+        "export const UPLIGHT_LIGHT = Object.freeze(" + ltJson + ");",
+        "export const UPLIGHT_DUSK = Object.freeze(" + duJson + ");",
+        "export const UPLIGHT_PAPER = Object.freeze(" + paJson + ");",
+        "",
+        "export const UPLIGHT_THEMES = Object.freeze({",
+        "  \"uplight-dark\": UPLIGHT_DARK,",
+        "  \"uplight-light\": UPLIGHT_LIGHT,",
+        "  \"uplight-dusk\": UPLIGHT_DUSK,",
+        "  \"uplight-paper\": UPLIGHT_PAPER,",
+        "});",
+        "",
+        "export function getUpLightTheme(idOrMode) {",
+        "  const q = String(idOrMode || \"\").trim().toLowerCase();",
+        "  if (q === \"light\" || q === \"uplight-light\" || q === \"minimal-light\") return UPLIGHT_LIGHT;",
+        "  if (q === \"dusk\" || q === \"uplight-dusk\") return UPLIGHT_DUSK;",
+        "  if (q === \"paper\" || q === \"uplight-paper\") return UPLIGHT_PAPER;",
+        "  return UPLIGHT_DARK;",
+        "}",
+        "",
+        "export function toTermrecTheme(idOrMode, overrides) {",
+        "  const t = typeof idOrMode === \"object\" && idOrMode && idOrMode.ui ? idOrMode : getUpLightTheme(idOrMode);",
+        "  const base = {",
+        "    name: t.id,",
+        "    mode: t.mode,",
+        "    bg: t.ui.bgCanvas,",
+        "    fg: t.ui.textPrimary,",
+        "    cursor: t.ui.cursor,",
+        "    border: t.ui.borderHairline,",
+        "    chromeBg: t.ui.bgSubtle,",
+        "    muted: t.ui.textMuted,",
+        "    fontFamily: \"'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace\",",
+        "    fontSize: 14,",
+        "    palette: [...t.ansi],",
+        "  };",
+        "  return overrides && typeof overrides === \"object\" ? Object.assign(base, overrides) : base;",
+        "}"
+    ]
+    return lines.join("\n") + "\n"
+}
+
+func exportJsTypes() -> str {
+    lines = [
+        "export interface UpLightThemeSpec {",
+        "  readonly id: \"uplight-dark\" | \"uplight-light\" | \"uplight-dusk\" | \"uplight-paper\";",
+        "  readonly name: string;",
+        "  readonly mode: \"dark\" | \"light\";",
+        "  readonly tagline: string;",
+        "  readonly ui: {",
+        "    readonly bgChrome: string;",
+        "    readonly bgCanvas: string;",
+        "    readonly bgSubtle: string;",
+        "    readonly bgElevated: string;",
+        "    readonly bgActive: string;",
+        "    readonly bgSelection: string;",
+        "    readonly borderHairline: string;",
+        "    readonly borderFocus: string;",
+        "    readonly textPrimary: string;",
+        "    readonly textSecondary: string;",
+        "    readonly textMuted: string;",
+        "    readonly accent: string;",
+        "    readonly accentSoft: string;",
+        "    readonly cursor: string;",
+        "  };",
+        "  readonly syntax: {",
+        "    readonly keyword: string;",
+        "    readonly type: string;",
+        "    readonly func: string;",
+        "    readonly string: string;",
+        "    readonly number: string;",
+        "    readonly property: string;",
+        "    readonly decorator: string;",
+        "    readonly operator: string;",
+        "    readonly comment: string;",
+        "    readonly variable: string;",
+        "    readonly tag: string;",
+        "  };",
+        "  readonly semantic: {",
+        "    readonly error: string;",
+        "    readonly warning: string;",
+        "    readonly success: string;",
+        "    readonly info: string;",
+        "    readonly diffAdded: string;",
+        "    readonly diffModified: string;",
+        "    readonly diffDeleted: string;",
+        "  };",
+        "  readonly ansi: readonly string[];",
+        "}",
+        "",
+        "export interface TermrecThemeSpec {",
+        "  name: string;",
+        "  mode: \"dark\" | \"light\";",
+        "  bg: string;",
+        "  fg: string;",
+        "  cursor: string;",
+        "  border: string;",
+        "  chromeBg: string;",
+        "  muted: string;",
+        "  fontFamily: string;",
+        "  fontSize: number;",
+        "  palette: string[];",
+        "}",
+        "",
+        "export declare const UPLIGHT_DARK: UpLightThemeSpec;",
+        "export declare const UPLIGHT_LIGHT: UpLightThemeSpec;",
+        "export declare const UPLIGHT_DUSK: UpLightThemeSpec;",
+        "export declare const UPLIGHT_PAPER: UpLightThemeSpec;",
+        "export declare const UPLIGHT_THEMES: Readonly<Record<UpLightThemeSpec[\"id\"], UpLightThemeSpec>>;",
+        "export declare function getUpLightTheme(idOrMode?: string | null): UpLightThemeSpec;",
+        "export declare function toTermrecTheme(idOrMode?: string | UpLightThemeSpec | null, overrides?: Partial<TermrecThemeSpec>): TermrecThemeSpec;"
+    ]
+    return lines.join("\n") + "\n"
 }
 
 func exportDesignTokensJson() -> str {
@@ -504,5 +676,8 @@ func exportAllThemesToDir(outDir: str) -> int {
     if writeExportFile(outDir, "windows-terminal/uplight.json", exportWindowsTerminalBundle()) { count += 1 }
     if writeExportFile(outDir, "css/uplight.css", exportCssVariablesAll()) { count += 1 }
     if writeExportFile(outDir, "tokens/uplight.json", exportDesignTokensJson()) { count += 1 }
+    if writeExportFile(outDir, "termrec/uplight.json", exportTermrecBundleJson()) { count += 1 }
+    if writeExportFile(outDir, "js/uplight.mjs", exportJsModule()) { count += 1 }
+    if writeExportFile(outDir, "js/uplight.d.ts", exportJsTypes()) { count += 1 }
     return count
 }

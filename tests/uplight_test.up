@@ -4,7 +4,7 @@ import file
 import path
 import json
 import allUpLightThemes, findUpLightTheme, auditThemeContrast, parseHexColor, contrastRatio, rgbToHslString, hexWithoutHash from palette
-import exportUptermColorTheme, exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportITerm2Colors, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportCssVariablesAll, exportDesignTokensJson, exportAllThemesToDir from exporters
+import exportUptermColorTheme, exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportITerm2Colors, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportCssVariablesAll, exportDesignTokensJson, exportTermrecBundleJson, exportJsModule, exportJsTypes, exportAllThemesToDir from exporters
 
 test "all 4 UpLight variants pass WCAG AA+ contrast and 16 color ANSI checks" {
     themes = allUpLightThemes()
@@ -91,16 +91,28 @@ test "all target exporters emit valid syntax and required keys" {
     assert exportAlacrittyToml(dk).contains("[colors.bright]")
     assert exportKittyConf(dk).contains("color15 ")
     assert exportCssVariablesAll().contains(":root[data-uplight=\"uplight-dark\"]")
+    assert exportCssVariablesAll().contains("--ul-ansi-15:")
+    assert exportCssVariablesAll().contains("[data-theme=\"dark\"]")
 
     tok = json.parse(exportDesignTokensJson())
     assert tok.isValid()
     assert tok.get("themes").len() == 4
+
+    tr = json.parse(exportTermrecBundleJson())
+    assert tr.isValid()
+    assert tr.get("uplight-dark").get("palette").len() == 16
+    assert tr.get("uplight-light").get("mode").asStr() == "light"
+
+    jsMod = exportJsModule()
+    assert jsMod.contains("export const UPLIGHT_DARK")
+    assert jsMod.contains("export function toTermrecTheme")
+    assert exportJsTypes().contains("export interface UpLightThemeSpec")
 }
 
-test "exportAllThemesToDir writes all 36 theme files cleanly to temp dir" {
+test "exportAllThemesToDir writes all 39 theme files cleanly to temp dir" {
     outDir = path.join(file.tempDir(), "uplight_export_test")
     n = exportAllThemesToDir(outDir)
-    assert n == 36
+    assert n == 39
     assert file.exists(path.join(outDir, "upterm/uplight-dark.colortheme"))
     assert file.exists(path.join(outDir, "upterm/uplight-light.colortheme"))
     assert file.exists(path.join(outDir, "iterm2/UpLight-Dark.itermcolors"))
@@ -110,4 +122,7 @@ test "exportAllThemesToDir writes all 36 theme files cleanly to temp dir" {
     assert file.exists(path.join(outDir, "jetbrains/UpLight-Dark.icls"))
     assert file.exists(path.join(outDir, "css/uplight.css"))
     assert file.exists(path.join(outDir, "tokens/uplight.json"))
+    assert file.exists(path.join(outDir, "termrec/uplight.json"))
+    assert file.exists(path.join(outDir, "js/uplight.mjs"))
+    assert file.exists(path.join(outDir, "js/uplight.d.ts"))
 }

@@ -1,36 +1,6 @@
-/* UpLight Standard Color Theme CSS Variables */
+/* UpLight Standard Color Theme CSS Variables (generated from uplight/src/palette.up) */
 
-:root[data-uplight="uplight-dark"] {
-  --ul-bg-chrome: #06070A;
-  --ul-bg-canvas: #0A0C10;
-  --ul-bg-subtle: #101217;
-  --ul-bg-elevated: #161920;
-  --ul-bg-active: #1F242D;
-  --ul-bg-selection: #1A3252;
-  --ul-border-hairline: #1C2028;
-  --ul-border-focus: #3A4E6E;
-  --ul-text-primary: #F2F5FA;
-  --ul-text-secondary: #AAB4C4;
-  --ul-text-muted: #7A8496;
-  --ul-accent: #6EB8FF;
-  --ul-accent-soft: #162942;
-  --ul-syn-keyword: #6EB8FF;
-  --ul-syn-type: #7BE5C2;
-  --ul-syn-func: #7FE5F2;
-  --ul-syn-string: #A6E89F;
-  --ul-syn-number: #F9C48C;
-  --ul-syn-property: #C5DCFA;
-  --ul-syn-decorator: #F7A6BE;
-  --ul-syn-operator: #9BA7B8;
-  --ul-syn-comment: #7D889B;
-  --ul-syn-tag: #F7969B;
-  --ul-status-error: #F7969B;
-  --ul-status-warning: #F7DA8C;
-  --ul-status-success: #82E5B4;
-  --ul-status-info: #6EB8FF;
-}
-
-:root[data-uplight="uplight-light"] {
+:root {
   --ul-bg-chrome: #EAECEF;
   --ul-bg-canvas: #FFFFFF;
   --ul-bg-subtle: #F3F4F6;
@@ -44,6 +14,7 @@
   --ul-text-muted: #596577;
   --ul-accent: #1864CF;
   --ul-accent-soft: #E6F0FF;
+  --ul-cursor: #1864CF;
   --ul-syn-keyword: #1864CF;
   --ul-syn-type: #0A7568;
   --ul-syn-func: #07718A;
@@ -53,14 +24,184 @@
   --ul-syn-decorator: #AE3762;
   --ul-syn-operator: #4B5768;
   --ul-syn-comment: #5A6678;
+  --ul-syn-variable: #0E131B;
   --ul-syn-tag: #BE3445;
   --ul-status-error: #BE3445;
   --ul-status-warning: #9A5D06;
   --ul-status-success: #13734A;
   --ul-status-info: #1864CF;
+  --ul-ansi-0: #171D26;
+  --ul-ansi-1: #BE3445;
+  --ul-ansi-2: #1E753E;
+  --ul-ansi-3: #9A5D06;
+  --ul-ansi-4: #1864CF;
+  --ul-ansi-5: #AE3762;
+  --ul-ansi-6: #07718A;
+  --ul-ansi-7: #E6E8EC;
+  --ul-ansi-8: #5B6778;
+  --ul-ansi-9: #D44859;
+  --ul-ansi-10: #288D4E;
+  --ul-ansi-11: #B4710E;
+  --ul-ansi-12: #327BE6;
+  --ul-ansi-13: #C54E78;
+  --ul-ansi-14: #108AA6;
+  --ul-ansi-15: #0E131B;
 }
 
-:root[data-uplight="uplight-dusk"] {
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-uplight]) {
+    --ul-bg-chrome: #06070A;
+    --ul-bg-canvas: #0A0C10;
+    --ul-bg-subtle: #101217;
+    --ul-bg-elevated: #161920;
+    --ul-bg-active: #1F242D;
+    --ul-bg-selection: #1A3252;
+    --ul-border-hairline: #1C2028;
+    --ul-border-focus: #3A4E6E;
+    --ul-text-primary: #F2F5FA;
+    --ul-text-secondary: #AAB4C4;
+    --ul-text-muted: #7A8496;
+    --ul-accent: #6EB8FF;
+    --ul-accent-soft: #162942;
+    --ul-cursor: #6EB8FF;
+    --ul-syn-keyword: #6EB8FF;
+    --ul-syn-type: #7BE5C2;
+    --ul-syn-func: #7FE5F2;
+    --ul-syn-string: #A6E89F;
+    --ul-syn-number: #F9C48C;
+    --ul-syn-property: #C5DCFA;
+    --ul-syn-decorator: #F7A6BE;
+    --ul-syn-operator: #9BA7B8;
+    --ul-syn-comment: #7D889B;
+    --ul-syn-variable: #F2F5FA;
+    --ul-syn-tag: #F7969B;
+    --ul-status-error: #F7969B;
+    --ul-status-warning: #F7DA8C;
+    --ul-status-success: #82E5B4;
+    --ul-status-info: #6EB8FF;
+    --ul-ansi-0: #1A1E26;
+    --ul-ansi-1: #F7969B;
+    --ul-ansi-2: #A6E89F;
+    --ul-ansi-3: #F7DA8C;
+    --ul-ansi-4: #6EB8FF;
+    --ul-ansi-5: #F7A6BE;
+    --ul-ansi-6: #7FE5F2;
+    --ul-ansi-7: #E2E8F2;
+    --ul-ansi-8: #768092;
+    --ul-ansi-9: #FBB5B9;
+    --ul-ansi-10: #C2F2BC;
+    --ul-ansi-11: #FCE8AD;
+    --ul-ansi-12: #99CEFF;
+    --ul-ansi-13: #FBC4D4;
+    --ul-ansi-14: #A8F0F8;
+    --ul-ansi-15: #F7FAFE;
+  }
+}
+
+html[data-theme="dark"],
+[data-theme="dark"],
+:root[data-uplight="uplight-dark"],
+[data-uplight="uplight-dark"] {
+  --ul-bg-chrome: #06070A;
+  --ul-bg-canvas: #0A0C10;
+  --ul-bg-subtle: #101217;
+  --ul-bg-elevated: #161920;
+  --ul-bg-active: #1F242D;
+  --ul-bg-selection: #1A3252;
+  --ul-border-hairline: #1C2028;
+  --ul-border-focus: #3A4E6E;
+  --ul-text-primary: #F2F5FA;
+  --ul-text-secondary: #AAB4C4;
+  --ul-text-muted: #7A8496;
+  --ul-accent: #6EB8FF;
+  --ul-accent-soft: #162942;
+  --ul-cursor: #6EB8FF;
+  --ul-syn-keyword: #6EB8FF;
+  --ul-syn-type: #7BE5C2;
+  --ul-syn-func: #7FE5F2;
+  --ul-syn-string: #A6E89F;
+  --ul-syn-number: #F9C48C;
+  --ul-syn-property: #C5DCFA;
+  --ul-syn-decorator: #F7A6BE;
+  --ul-syn-operator: #9BA7B8;
+  --ul-syn-comment: #7D889B;
+  --ul-syn-variable: #F2F5FA;
+  --ul-syn-tag: #F7969B;
+  --ul-status-error: #F7969B;
+  --ul-status-warning: #F7DA8C;
+  --ul-status-success: #82E5B4;
+  --ul-status-info: #6EB8FF;
+  --ul-ansi-0: #1A1E26;
+  --ul-ansi-1: #F7969B;
+  --ul-ansi-2: #A6E89F;
+  --ul-ansi-3: #F7DA8C;
+  --ul-ansi-4: #6EB8FF;
+  --ul-ansi-5: #F7A6BE;
+  --ul-ansi-6: #7FE5F2;
+  --ul-ansi-7: #E2E8F2;
+  --ul-ansi-8: #768092;
+  --ul-ansi-9: #FBB5B9;
+  --ul-ansi-10: #C2F2BC;
+  --ul-ansi-11: #FCE8AD;
+  --ul-ansi-12: #99CEFF;
+  --ul-ansi-13: #FBC4D4;
+  --ul-ansi-14: #A8F0F8;
+  --ul-ansi-15: #F7FAFE;
+}
+
+html[data-theme="light"],
+[data-theme="light"],
+:root[data-uplight="uplight-light"],
+[data-uplight="uplight-light"] {
+  --ul-bg-chrome: #EAECEF;
+  --ul-bg-canvas: #FFFFFF;
+  --ul-bg-subtle: #F3F4F6;
+  --ul-bg-elevated: #E8EAEE;
+  --ul-bg-active: #DCE0E6;
+  --ul-bg-selection: #CCE2FF;
+  --ul-border-hairline: #DFE2E7;
+  --ul-border-focus: #7FA4D4;
+  --ul-text-primary: #0E131B;
+  --ul-text-secondary: #3D4858;
+  --ul-text-muted: #596577;
+  --ul-accent: #1864CF;
+  --ul-accent-soft: #E6F0FF;
+  --ul-cursor: #1864CF;
+  --ul-syn-keyword: #1864CF;
+  --ul-syn-type: #0A7568;
+  --ul-syn-func: #07718A;
+  --ul-syn-string: #1E753E;
+  --ul-syn-number: #B04E18;
+  --ul-syn-property: #2858AD;
+  --ul-syn-decorator: #AE3762;
+  --ul-syn-operator: #4B5768;
+  --ul-syn-comment: #5A6678;
+  --ul-syn-variable: #0E131B;
+  --ul-syn-tag: #BE3445;
+  --ul-status-error: #BE3445;
+  --ul-status-warning: #9A5D06;
+  --ul-status-success: #13734A;
+  --ul-status-info: #1864CF;
+  --ul-ansi-0: #171D26;
+  --ul-ansi-1: #BE3445;
+  --ul-ansi-2: #1E753E;
+  --ul-ansi-3: #9A5D06;
+  --ul-ansi-4: #1864CF;
+  --ul-ansi-5: #AE3762;
+  --ul-ansi-6: #07718A;
+  --ul-ansi-7: #E6E8EC;
+  --ul-ansi-8: #5B6778;
+  --ul-ansi-9: #D44859;
+  --ul-ansi-10: #288D4E;
+  --ul-ansi-11: #B4710E;
+  --ul-ansi-12: #327BE6;
+  --ul-ansi-13: #C54E78;
+  --ul-ansi-14: #108AA6;
+  --ul-ansi-15: #0E131B;
+}
+
+:root[data-uplight="uplight-dusk"],
+[data-uplight="uplight-dusk"] {
   --ul-bg-chrome: #0C0E14;
   --ul-bg-canvas: #11141B;
   --ul-bg-subtle: #161A23;
@@ -74,6 +215,7 @@
   --ul-text-muted: #808B9E;
   --ul-accent: #7EC2FF;
   --ul-accent-soft: #1B304D;
+  --ul-cursor: #7EC2FF;
   --ul-syn-keyword: #7EC2FF;
   --ul-syn-type: #87ECCB;
   --ul-syn-func: #8AEAF6;
@@ -83,14 +225,32 @@
   --ul-syn-decorator: #F9B4C9;
   --ul-syn-operator: #A2AEBF;
   --ul-syn-comment: #8490A4;
+  --ul-syn-variable: #F3F6FC;
   --ul-syn-tag: #F9A3A8;
   --ul-status-error: #F9A3A8;
   --ul-status-warning: #FAE19B;
   --ul-status-success: #90ECBF;
   --ul-status-info: #7EC2FF;
+  --ul-ansi-0: #202530;
+  --ul-ansi-1: #F9A3A8;
+  --ul-ansi-2: #B2EDA9;
+  --ul-ansi-3: #FAE19B;
+  --ul-ansi-4: #7EC2FF;
+  --ul-ansi-5: #F9B4C9;
+  --ul-ansi-6: #8AEAF6;
+  --ul-ansi-7: #E5ECF6;
+  --ul-ansi-8: #7C879B;
+  --ul-ansi-9: #FCC0C4;
+  --ul-ansi-10: #CCF5C5;
+  --ul-ansi-11: #FDECB8;
+  --ul-ansi-12: #A6D6FF;
+  --ul-ansi-13: #FDD0DF;
+  --ul-ansi-14: #B2F2FA;
+  --ul-ansi-15: #F7FAFE;
 }
 
-:root[data-uplight="uplight-paper"] {
+:root[data-uplight="uplight-paper"],
+[data-uplight="uplight-paper"] {
   --ul-bg-chrome: #EAE7E0;
   --ul-bg-canvas: #FAF8F5;
   --ul-bg-subtle: #F1EFE9;
@@ -104,6 +264,7 @@
   --ul-text-muted: #5C6675;
   --ul-accent: #1760C6;
   --ul-accent-soft: #E5EFFD;
+  --ul-cursor: #1760C6;
   --ul-syn-keyword: #1760C6;
   --ul-syn-type: #0A7063;
   --ul-syn-func: #076C84;
@@ -113,9 +274,26 @@
   --ul-syn-decorator: #A8355E;
   --ul-syn-operator: #4E5868;
   --ul-syn-comment: #5C6675;
+  --ul-syn-variable: #131820;
   --ul-syn-tag: #B73242;
   --ul-status-error: #B73242;
   --ul-status-warning: #945906;
   --ul-status-success: #126E47;
   --ul-status-info: #1760C6;
+  --ul-ansi-0: #1E242E;
+  --ul-ansi-1: #B73242;
+  --ul-ansi-2: #1C703B;
+  --ul-ansi-3: #945906;
+  --ul-ansi-4: #1760C6;
+  --ul-ansi-5: #A8355E;
+  --ul-ansi-6: #076C84;
+  --ul-ansi-7: #E8E4DC;
+  --ul-ansi-8: #5C6675;
+  --ul-ansi-9: #CE4858;
+  --ul-ansi-10: #27884B;
+  --ul-ansi-11: #AE6E0E;
+  --ul-ansi-12: #3178DC;
+  --ul-ansi-13: #BE4D75;
+  --ul-ansi-14: #1185A0;
+  --ul-ansi-15: #131820;
 }
