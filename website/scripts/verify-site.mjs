@@ -17,6 +17,10 @@ const checks = [
   ["downloadable Windows Terminal bundle present", fs.existsSync(path.join(distDir, "themes/windows-terminal/uplight.json"))],
   ["downloadable JetBrains icls present", fs.existsSync(path.join(distDir, "themes/jetbrains/UpLight-Dark.icls"))],
   ["downloadable UpTerm colortheme present", fs.existsSync(path.join(distDir, "themes/upterm/uplight-dark.colortheme"))],
+  ["OG image present", fs.existsSync(path.join(distDir, "og-image.png"))],
+  ...["iterm2", "vscode", "wt", "upstudio", "jetbrains", "terminal"].flatMap((id) =>
+    ["dark", "light"].map((m) => [`guide_${id}_${m}.webp present`, fs.existsSync(path.join(distDir, `images/guide_${id}_${m}.webp`))])
+  ),
 ];
 
 const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
