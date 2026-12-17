@@ -12,12 +12,30 @@ Usage:
 """
 import argparse
 import ctypes
+import ctypes.util
 import math
 import subprocess
 import tempfile
 from pathlib import Path
 
-cairo = ctypes.CDLL("libcairo.so.2")
+
+def _load_cairo():
+    for candidate in (
+        "libcairo.so.2",
+        "/opt/homebrew/lib/libcairo.2.dylib",
+        "/usr/local/lib/libcairo.2.dylib",
+        ctypes.util.find_library("cairo"),
+    ):
+        if not candidate:
+            continue
+        try:
+            return ctypes.CDLL(candidate)
+        except OSError:
+            continue
+    raise OSError("Could not locate libcairo (install cairo via apt or brew)")
+
+
+cairo = _load_cairo()
 
 c_void_p = ctypes.c_void_p
 c_double = ctypes.c_double
@@ -66,6 +84,24 @@ def round_rect_path(cr, x: float, y: float, w: float, h: float, r: float):
     cairo.cairo_close_path(cr)
 
 
+def _probe_stream_info(src_path: Path) -> tuple[int, int, str]:
+    """Return (width, height, color_primaries) via ffprobe."""
+    out = subprocess.check_output(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,color_primaries",
+            "-of", "csv=p=0",
+            str(src_path),
+        ],
+        text=True,
+    ).strip()
+    parts = [p.strip() for p in out.split(",")]
+    w = int(parts[0])
+    h = int(parts[1])
+    primaries = parts[2] if len(parts) > 2 else ""
+    return w, h, primaries
+
+
 def frame_png_with_transparent_shadow(
     src_path: Path,
     out_webp: Path,
@@ -80,23 +116,39 @@ def frame_png_with_transparent_shadow(
     """Composite src image with subtle corner rounding + soft drop shadow on transparent RGBA."""
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        if src_path.suffix.lower() != ".png":
-            conv_png = tmp / "src.png"
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src_path), str(conv_png)], check=True)
-            png_in = conv_png
-        else:
-            png_in = src_path
+        sw, sh, primaries = _probe_stream_info(src_path)
+        if sw <= 0 or sh <= 0:
+            raise RuntimeError(f"Invalid source image: {src_path}")
 
-        src = cairo.cairo_image_surface_create_from_png(str(png_in).encode("utf-8"))
+        iw = target_inner_w
+        ih = int(round(sh * (target_inner_w / float(sw))))
+
+        # Normalize Display P3 (macOS Retina captures) to sRGB and downscale with Lanczos
+        vf_steps: list[str] = []
+        if primaries == "smpte432":
+            vf_steps.append("zscale=pin=smpte432:tin=iec61966-2-1:rin=full:p=bt709:t=iec61966-2-1:r=full")
+        if sw != iw or sh != ih:
+            vf_steps.append(f"scale={iw}:{ih}:flags=lanczos")
+        vf_steps.append("format=rgba")
+
+        prep_png = tmp / "src_prepared.png"
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(src_path),
+                "-vf", ",".join(vf_steps),
+                str(prep_png),
+            ],
+            check=True,
+        )
+
+        src = cairo.cairo_image_surface_create_from_png(str(prep_png).encode("utf-8"))
         sw = cairo.cairo_image_surface_get_width(src)
         sh = cairo.cairo_image_surface_get_height(src)
         if sw <= 0 or sh <= 0:
             cairo.cairo_surface_destroy(src)
-            raise RuntimeError(f"Invalid source image: {src_path}")
+            raise RuntimeError(f"Invalid prepared source image: {src_path}")
 
-        scale = target_inner_w / float(sw)
-        iw = target_inner_w
-        ih = int(round(sh * scale))
         # Ensure even dimensions for yuva420p WebP compatibility
         W = iw + pad_x * 2
         H = ih + pad_top + pad_bottom
@@ -112,7 +164,6 @@ def frame_png_with_transparent_shadow(
         round_rect_path(fg_cr, pad_x, pad_top, iw, ih, radius)
         cairo.cairo_clip(fg_cr)
         cairo.cairo_translate(fg_cr, pad_x, pad_top)
-        cairo.cairo_scale(fg_cr, iw / float(sw), ih / float(sh))
         cairo.cairo_set_source_surface(fg_cr, src, 0.0, 0.0)
         cairo.cairo_paint(fg_cr)
         cairo.cairo_restore(fg_cr)
