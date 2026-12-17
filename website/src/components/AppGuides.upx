@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HeadingAnchor } from "wrapup";
 import { UPLIGHT_DATA } from "../data/tokens.upx";
 
 const RAW_BASE = "https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes";
@@ -445,7 +446,7 @@ export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
     <section id="guides" className="ul-section">
       <div className="ul-section-head">
         <div>
-          <h2>Install</h2>
+          <HeadingAnchor id="install-heading" as="h2">Install</HeadingAnchor>
           <p className="ul-lead">
             Choose an app, OS, and variant to copy setup commands or download theme files.
           </p>

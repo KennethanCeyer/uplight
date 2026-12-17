@@ -1,8 +1,38 @@
 import { useState, useEffect } from "react";
+import { SiteHeader, SiteFooter, scrollToElementById } from "wrapup";
 import { UPLIGHT_DATA, UP_LOGO_PATH } from "./data/tokens.upx";
 import { StudioPlayground } from "./components/StudioPlayground.upx";
 import { PaletteCards } from "./components/PaletteCards.upx";
 import { AppGuides } from "./components/AppGuides.upx";
+
+const UPLIGHT_DOCS_COLUMNS = [
+  {
+    heading: "Theme System",
+    wide: false,
+    items: [
+      { slug: "playground", title: "Live Playground", subtitle: "Editable UpStudio & UpTerm preview", href: "/#playground" },
+      { slug: "palette", title: "Color Palette & ANSI 16", subtitle: "Dark, Light, Dusk, and Paper tokens", href: "/#palette" },
+      { slug: "tokens-json", title: "Canonical Tokens JSON", subtitle: "Download uplight.json", href: "/themes/tokens/uplight.json", external: true }
+    ]
+  },
+  {
+    heading: "Editor & Terminal Guides",
+    wide: false,
+    items: [
+      { slug: "guides", title: "Install Guides", subtitle: "UpStudio, UpTerm, VS Code, JetBrains, iTerm2, Windows Terminal", href: "/#guides" },
+      { slug: "vscode-theme", title: "VS Code Theme JSON", subtitle: "Download UpLight Dark theme", href: "/themes/vscode/uplight-dark-color-theme.json", external: true },
+      { slug: "iterm2-theme", title: "iTerm2 Color Preset", subtitle: "Download UpLight-Dark.itermcolors", href: "/themes/iterm2/UpLight-Dark.itermcolors", external: true }
+    ]
+  }
+];
+
+function UpLightLogo() {
+  return (
+    <svg viewBox="0 0 160 112" width="22" height="16" aria-hidden="true">
+      <path fill="currentColor" d={UP_LOGO_PATH} />
+    </svg>
+  );
+}
 
 export function App() {
   const allThemes = UPLIGHT_DATA.themes || [];
@@ -29,47 +59,39 @@ export function App() {
     }
   };
 
+  const navigate = (href) => {
+    if (typeof window === "undefined") return;
+    if (href && href.indexOf("#") >= 0) {
+      const id = href.slice(href.indexOf("#") + 1);
+      if (window.history && window.history.pushState) {
+        window.history.pushState(null, "", "#" + id);
+      }
+      scrollToElementById(id, 88);
+    } else if (href === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   const activeTheme = allThemes.find((t) => t.id === selectedThemeId) || allThemes[0];
 
   return (
     <div className="ul-app">
-      <header className="ul-header">
-        <div className="ul-wrap ul-header-inner">
-          <a href="/" className="ul-brand">
-            <svg viewBox="0 0 160 112" width="22" height="16" aria-hidden="true">
-              <path fill="currentColor" d={UP_LOGO_PATH} />
-            </svg>
-            <span>UpLight</span>
-          </a>
-
-          <nav className="ul-nav" aria-label="Primary">
-            <a href="#playground">Playground</a>
-            <a href="#palette">Palette</a>
-            <a href="#guides">Install</a>
-          </nav>
-
-          <div className="ul-header-right">
-            <button
-              type="button"
-              className="ul-icon-pill"
-              onClick={toggleSiteMode}
-              aria-label="Toggle site dark or light theme"
-            >
-              <i className={siteMode === "dark" ? "ri-sun-line" : "ri-moon-line"} />
-              <span>{siteMode === "dark" ? "Light" : "Dark"}</span>
-            </button>
-            <a
-              href="https://github.com/KennethanCeyer/uplight"
-              className="ul-icon-pill"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <i className="ri-github-fill" />
-              <span>GitHub</span>
-            </a>
-          </div>
-        </div>
-      </header>
+      <SiteHeader
+        brand={{ name: "UpLight", href: "/", logoNode: <UpLightLogo /> }}
+        navItems={[
+          { label: "Docs", href: "/#guides", isDocs: true },
+          { label: "Playground", href: "/#playground" },
+          { label: "Palette", href: "/#palette" },
+          { label: "Install", href: "/#guides" }
+        ]}
+        docsColumns={UPLIGHT_DOCS_COLUMNS}
+        route="/"
+        navigate={navigate}
+        theme={siteMode}
+        toggleTheme={toggleSiteMode}
+        repoUrl="https://github.com/KennethanCeyer/uplight"
+        repoTitle="GitHub: KennethanCeyer/uplight"
+      />
 
       <main className="ul-wrap">
         <section id="playground" className="ul-hero">
@@ -110,17 +132,18 @@ export function App() {
         />
       </main>
 
-      <footer className="ul-footer">
-        <div className="ul-wrap ul-footer-inner">
-          <span className="ul-brand">
-            <svg viewBox="0 0 160 112" width="18" height="13" aria-hidden="true">
-              <path fill="currentColor" d={UP_LOGO_PATH} />
-            </svg>
-            <span>UpLight 0.1.0, Apache-2.0</span>
-          </span>
-          <span>Built with up and upx</span>
-        </div>
-      </footer>
+      <SiteFooter
+        brandName="UpLight"
+        metaText="0.1.0, Apache-2.0. Built with up and upx."
+        links={[
+          { label: "Playground", href: "/#playground" },
+          { label: "Palette", href: "/#palette" },
+          { label: "Install", href: "/#guides" },
+          { label: "GitHub", href: "https://github.com/KennethanCeyer/uplight", external: true }
+        ]}
+        ecosystemCurrent="uplight"
+        navigate={navigate}
+      />
     </div>
   );
 }

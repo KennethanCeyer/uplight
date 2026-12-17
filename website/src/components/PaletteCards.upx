@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HeadingAnchor } from "wrapup";
 
 const GROUPS = [
   { id: "all", label: "All", icon: "ri-layout-grid-line" },
@@ -84,7 +85,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
     <section id="palette" className="ul-section">
       <div className="ul-section-head">
         <div>
-          <h2>Palette</h2>
+          <HeadingAnchor id="palette-heading" as="h2">Palette</HeadingAnchor>
           <p className="ul-lead">
             Click any swatch to copy as {fmt.toUpperCase()}.
           </p>
