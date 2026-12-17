@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://uplight.uplang.dev"><img src="https://img.shields.io/badge/website-uplight.uplang.dev-555555?style=flat&labelColor=222222" alt="Website" /></a>
   <a href="https://github.com/KennethanCeyer/uplight/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/KennethanCeyer/uplight/ci.yml?branch=main&style=flat&label=CI&labelColor=222222" alt="CI" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/KennethanCeyer/uplight?style=flat&label=license&labelColor=222222&color=555555" alt="License" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555?style=flat&labelColor=222222" alt="License" /></a>
   <a href="https://github.com/KennethanCeyer/up"><img src="https://img.shields.io/badge/built%20with-up-555555?style=flat&labelColor=222222" alt="Built with up" /></a>
 </p>
 
