@@ -1,0 +1,16 @@
+{
+  "name": "uplight-uplang-dev",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UpLight — Official standard color theme system for up, UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify-site.mjs",
+    "test": "node scripts/verify-site.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

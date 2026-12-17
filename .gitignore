@@ -1,0 +1,7 @@
+dist/
+.upcache/
+website/dist/
+website/.ssr/
+website/.cache/
+website/node_modules/
+*.png.tmp

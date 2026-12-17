@@ -1,0 +1,398 @@
+# uplight/src/palette.up - Standard UpLight color theme system, color math, and WCAG contrast verification
+
+import math
+
+class RgbColor {
+    r: int
+    g: int
+    b: int
+
+    func init(r: int, g: int, b: int) {
+        this.r = clamp(r, 0, 255)
+        this.g = clamp(g, 0, 255)
+        this.b = clamp(b, 0, 255)
+    }
+
+    func toRgbString() -> str {
+        return "rgb(" + str(this.r) + ", " + str(this.g) + ", " + str(this.b) + ")"
+    }
+
+    func toFloatR() -> float { return float(this.r) / 255.0 }
+    func toFloatG() -> float { return float(this.g) / 255.0 }
+    func toFloatB() -> float { return float(this.b) / 255.0 }
+}
+
+class PaletteSwatch {
+    group: str
+    token: str
+    label: str
+    hex: str
+    role: str
+
+    func init(group: str, token: str, label: str, hex: str, role: str) {
+        this.group = group
+        this.token = token
+        this.label = label
+        this.hex = hex
+        this.role = role
+    }
+}
+
+class UpLightTheme {
+    id: str
+    name: str
+    mode: str
+    tagline: str
+
+    # UI Surface hierarchy (tonal separation, minimal borders)
+    bgChrome: str
+    bgCanvas: str
+    bgSubtle: str
+    bgElevated: str
+    bgActive: str
+    bgSelection: str
+    borderHairline: str
+    borderFocus: str
+    textPrimary: str
+    textSecondary: str
+    textMuted: str
+    accent: str
+    accentSoft: str
+    cursor: str
+
+    # Vivid, harmonious syntax tokens
+    synKeyword: str
+    synType: str
+    synFunc: str
+    synString: str
+    synNumber: str
+    synProperty: str
+    synDecorator: str
+    synOperator: str
+    synComment: str
+    synVariable: str
+    synTag: str
+
+    # Semantic status & Git / Debug tokens
+    statusError: str
+    statusWarning: str
+    statusSuccess: str
+    statusInfo: str
+    diffAdded: str
+    diffModified: str
+    diffDeleted: str
+
+    # 16-color ANSI palette (0..15) aligned with UpTerm / iTerm2 / Windows Terminal
+    ansi: List<str>
+
+    func init(id: str, name: str, mode: str, tagline: str) {
+        this.id = id
+        this.name = name
+        this.mode = mode
+        this.tagline = tagline
+        this.bgChrome = "#0C0D10"
+        this.bgCanvas = "#111318"
+        this.bgSubtle = "#151820"
+        this.bgElevated = "#1C202B"
+        this.bgActive = "#252B39"
+        this.bgSelection = "#26344E"
+        this.borderHairline = "#1F2430"
+        this.borderFocus = "#3B4760"
+        this.textPrimary = "#ECEFF4"
+        this.textSecondary = "#9BA4B5"
+        this.textMuted = "#5D677A"
+        this.accent = "#60A5FA"
+        this.accentSoft = "#1D2C44"
+        this.cursor = "#60A5FA"
+        this.synKeyword = "#C084FC"
+        this.synType = "#38BDF8"
+        this.synFunc = "#60A5FA"
+        this.synString = "#4ADE80"
+        this.synNumber = "#FB923C"
+        this.synProperty = "#2DD4BF"
+        this.synDecorator = "#F472B6"
+        this.synOperator = "#94A3B8"
+        this.synComment = "#64748B"
+        this.synVariable = "#ECEFF4"
+        this.synTag = "#F87171"
+        this.statusError = "#F87171"
+        this.statusWarning = "#FBBF24"
+        this.statusSuccess = "#34D399"
+        this.statusInfo = "#60A5FA"
+        this.diffAdded = "#34D399"
+        this.diffModified = "#60A5FA"
+        this.diffDeleted = "#F87171"
+        this.ansi = [
+            "#1C202B", "#F87171", "#4ADE80", "#FBBF24",
+            "#60A5FA", "#C084FC", "#38BDF8", "#D8DEE9",
+            "#4C566A", "#FCA5A5", "#86EFAC", "#FDE047",
+            "#93C5FD", "#D8B4FE", "#7DD3FC", "#F8FAFC"
+        ]
+    }
+
+    func swatches() -> List<PaletteSwatch> {
+        out: List<PaletteSwatch> = []
+        out.push(PaletteSwatch("ui", "bgChrome", "Chrome", this.bgChrome, "Outer rail, titlebar, and statusbar surface"))
+        out.push(PaletteSwatch("ui", "bgCanvas", "Canvas", this.bgCanvas, "Primary editor and terminal canvas"))
+        out.push(PaletteSwatch("ui", "bgSubtle", "Subtle", this.bgSubtle, "Sidebars, tool docks, and quiet panels"))
+        out.push(PaletteSwatch("ui", "bgElevated", "Elevated", this.bgElevated, "Active tab, hover pills, and popovers"))
+        out.push(PaletteSwatch("ui", "bgActive", "Active", this.bgActive, "Selected list rows and active controls"))
+        out.push(PaletteSwatch("ui", "bgSelection", "Selection", this.bgSelection, "Editor and terminal text selection"))
+        out.push(PaletteSwatch("ui", "textPrimary", "Primary Ink", this.textPrimary, "Main code identifiers and UI headings"))
+        out.push(PaletteSwatch("ui", "textSecondary", "Secondary Ink", this.textSecondary, "Labels, breadcrumbs, and secondary UI"))
+        out.push(PaletteSwatch("ui", "textMuted", "Muted Ink", this.textMuted, "Line numbers, hints, and placeholders"))
+        out.push(PaletteSwatch("ui", "accent", "Accent", this.accent, "Active focus, links, and primary cursor"))
+
+        out.push(PaletteSwatch("syntax", "synKeyword", "Keyword", this.synKeyword, "Control flow, declarations, imports"))
+        out.push(PaletteSwatch("syntax", "synType", "Type", this.synType, "Classes, structs, enums, primitives"))
+        out.push(PaletteSwatch("syntax", "synFunc", "Function", this.synFunc, "Functions, methods, and calls"))
+        out.push(PaletteSwatch("syntax", "synString", "String", this.synString, "String literals and template paths"))
+        out.push(PaletteSwatch("syntax", "synNumber", "Number / Const", this.synNumber, "Numeric literals, booleans, constants"))
+        out.push(PaletteSwatch("syntax", "synProperty", "Property / Key", this.synProperty, "Fields, object keys, JSON properties"))
+        out.push(PaletteSwatch("syntax", "synDecorator", "Decorator", this.synDecorator, "Attributes, macros, annotations"))
+        out.push(PaletteSwatch("syntax", "synOperator", "Operator", this.synOperator, "Operators, arrows, punctuation"))
+        out.push(PaletteSwatch("syntax", "synComment", "Comment", this.synComment, "Line and block documentation comments"))
+        out.push(PaletteSwatch("syntax", "synTag", "Tag / Error", this.synTag, "Markup tags and invalid tokens"))
+
+        out.push(PaletteSwatch("semantic", "statusSuccess", "Success / Add", this.statusSuccess, "Passed checks and added Git lines"))
+        out.push(PaletteSwatch("semantic", "statusWarning", "Warning", this.statusWarning, "Compiler warnings and hotspots"))
+        out.push(PaletteSwatch("semantic", "statusError", "Error / Del", this.statusError, "Errors, breakpoints, deleted lines"))
+        out.push(PaletteSwatch("semantic", "statusInfo", "Info / Mod", this.statusInfo, "LSP info hints and modified lines"))
+
+        ansiNames = [
+            "ANSI 0 Black", "ANSI 1 Red", "ANSI 2 Green", "ANSI 3 Yellow",
+            "ANSI 4 Blue", "ANSI 5 Magenta", "ANSI 6 Cyan", "ANSI 7 White",
+            "ANSI 8 Bright Black", "ANSI 9 Bright Red", "ANSI 10 Bright Green", "ANSI 11 Bright Yellow",
+            "ANSI 12 Bright Blue", "ANSI 13 Bright Magenta", "ANSI 14 Bright Cyan", "ANSI 15 Bright White"
+        ]
+        for i in range(min(len(this.ansi), len(ansiNames))) {
+            out.push(PaletteSwatch("ansi", "ansi" + str(i), ansiNames[i], this.ansi[i], "Terminal color slot " + str(i)))
+        }
+        return out
+    }
+}
+
+func hexDigitVal(b: int) -> int {
+    if b >= 48 && b <= 57 { return b - 48 }
+    if b >= 65 && b <= 70 { return b - 55 }
+    if b >= 97 && b <= 102 { return b - 87 }
+    return 0
+}
+
+func parseHexColor(hexStr: str) -> RgbColor {
+    s = hexStr.trim()
+    if s.startsWith("#") {
+        s = s.readN(1, len(s) - 1).toStr()
+    }
+    if len(s) < 6 { return RgbColor(0, 0, 0) }
+    r = hexDigitVal(s.byteAt(0)) * 16 + hexDigitVal(s.byteAt(1))
+    g = hexDigitVal(s.byteAt(2)) * 16 + hexDigitVal(s.byteAt(3))
+    b = hexDigitVal(s.byteAt(4)) * 16 + hexDigitVal(s.byteAt(5))
+    return RgbColor(r, g, b)
+}
+
+func hexWithoutHash(hexStr: str) -> str {
+    s = hexStr.trim()
+    if s.startsWith("#") { return s.readN(1, len(s) - 1).toStr().toLower() }
+    return s.toLower()
+}
+
+func srgbChannelLinear(v: float) -> float {
+    if v <= 0.04045 { return v / 12.92 }
+    return math.pow((v + 0.055) / 1.055, 2.4)
+}
+
+func relativeLuminance(hexStr: str) -> float {
+    c = parseHexColor(hexStr)
+    r = srgbChannelLinear(c.toFloatR())
+    g = srgbChannelLinear(c.toFloatG())
+    b = srgbChannelLinear(c.toFloatB())
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+func contrastRatio(hexA: str, hexB: str) -> float {
+    la = relativeLuminance(hexA)
+    lb = relativeLuminance(hexB)
+    hi = la
+    lo = lb
+    if lb > la {
+        hi = lb
+        lo = la
+    }
+    return (hi + 0.05) / (lo + 0.05)
+}
+
+func rgbToHslString(hexStr: str) -> str {
+    c = parseHexColor(hexStr)
+    rf = c.toFloatR()
+    gf = c.toFloatG()
+    bf = c.toFloatB()
+    mx = max(rf, max(gf, bf))
+    mn = min(rf, min(gf, bf))
+    l = (mx + mn) * 0.5
+    h = 0.0
+    s = 0.0
+    d = mx - mn
+    if d > 0.0001 {
+        if l > 0.5 { s = d / (2.0 - mx - mn) }
+        else { s = d / (mx + mn) }
+        if mx == rf {
+            h = (gf - bf) / d
+            if gf < bf { h += 6.0 }
+        } else if mx == gf {
+            h = (bf - rf) / d + 2.0
+        } else {
+            h = (rf - gf) / d + 4.0
+        }
+        h = h * 60.0
+    }
+    hi = int(h + 0.5)
+    si = int(s * 100.0 + 0.5)
+    li = int(l * 100.0 + 0.5)
+    return "hsl(" + str(hi) + ", " + str(si) + "%, " + str(li) + "%)"
+}
+
+func uplightDark() -> UpLightTheme {
+    return UpLightTheme(
+        "uplight-dark",
+        "UpLight Dark",
+        "dark",
+        "Deep obsidian surfaces with crisp, vivid, high-legibility syntax and ANSI colors."
+    )
+}
+
+func uplightLight() -> UpLightTheme {
+    t = UpLightTheme(
+        "uplight-light",
+        "UpLight Light",
+        "light",
+        "Daylight studio surfaces with refined mineral tonal layers and rich, ink-sharp syntax."
+    )
+    t.bgChrome = "#F2F4F7"
+    t.bgCanvas = "#FFFFFF"
+    t.bgSubtle = "#F7F8FA"
+    t.bgElevated = "#ECEFF4"
+    t.bgActive = "#E2E6EE"
+    t.bgSelection = "#D6E4FF"
+    t.borderHairline = "#E5E8EF"
+    t.borderFocus = "#94A3B8"
+    t.textPrimary = "#12161F"
+    t.textSecondary = "#525C6E"
+    t.textMuted = "#8A94A6"
+    t.accent = "#2563EB"
+    t.accentSoft = "#E8F0FE"
+    t.cursor = "#2563EB"
+    t.synKeyword = "#7C3AED"
+    t.synType = "#0369A1"
+    t.synFunc = "#1D4ED8"
+    t.synString = "#15803D"
+    t.synNumber = "#C2410C"
+    t.synProperty = "#0F766E"
+    t.synDecorator = "#BE185D"
+    t.synOperator = "#64748B"
+    t.synComment = "#7A869A"
+    t.synVariable = "#12161F"
+    t.synTag = "#DC2626"
+    t.statusError = "#DC2626"
+    t.statusWarning = "#B45309"
+    t.statusSuccess = "#059669"
+    t.statusInfo = "#2563EB"
+    t.diffAdded = "#059669"
+    t.diffModified = "#2563EB"
+    t.diffDeleted = "#DC2626"
+    t.ansi = [
+        "#1E2430", "#DC2626", "#15803D", "#B45309",
+        "#1D4ED8", "#7C3AED", "#0369A1", "#E2E8F0",
+        "#64748B", "#EF4444", "#16A34A", "#D97706",
+        "#2563EB", "#9333EA", "#0284C7", "#0F172A"
+    ]
+    return t
+}
+
+func uplightDusk() -> UpLightTheme {
+    t = uplightDark()
+    t.id = "uplight-dusk"
+    t.name = "UpLight Dusk"
+    t.tagline = "Soft twilight indigo surfaces tuned for low-glare late-night coding sessions."
+    t.bgChrome = "#11131C"
+    t.bgCanvas = "#161925"
+    t.bgSubtle = "#1B1F2E"
+    t.bgElevated = "#23283B"
+    t.bgActive = "#2D344C"
+    t.bgSelection = "#314166"
+    t.borderHairline = "#262C40"
+    t.borderFocus = "#4B587C"
+    t.synKeyword = "#D8B4FE"
+    t.synType = "#67E8F9"
+    t.synFunc = "#7DD3FC"
+    t.synString = "#6EE7B7"
+    t.synNumber = "#FDBA74"
+    t.synProperty = "#5EEAD4"
+    t.synDecorator = "#F9A8D4"
+    t.synComment = "#7A86A6"
+    return t
+}
+
+func uplightPaper() -> UpLightTheme {
+    t = uplightLight()
+    t.id = "uplight-paper"
+    t.name = "UpLight Paper"
+    t.tagline = "Warm alabaster paper canvas crafted for long-form reading and daytime comfort."
+    t.bgChrome = "#F3F0EA"
+    t.bgCanvas = "#FAF8F5"
+    t.bgSubtle = "#F6F3EE"
+    t.bgElevated = "#ECE7DF"
+    t.bgActive = "#E2DCD2"
+    t.bgSelection = "#DCE7F9"
+    t.borderHairline = "#E6E0D6"
+    t.borderFocus = "#A89F91"
+    t.textPrimary = "#1C1917"
+    t.textSecondary = "#57534E"
+    t.textMuted = "#8A8279"
+    t.synComment = "#8A8279"
+    t.synVariable = "#1C1917"
+    return t
+}
+
+func allUpLightThemes() -> List<UpLightTheme> {
+    return [uplightDark(), uplightLight(), uplightDusk(), uplightPaper()]
+}
+
+func findUpLightTheme(id: str) -> UpLightTheme {
+    low = id.trim().toLower()
+    if low == "uplight-light" || low == "light" { return uplightLight() }
+    if low == "uplight-dusk" || low == "dusk" { return uplightDusk() }
+    if low == "uplight-paper" || low == "paper" { return uplightPaper() }
+    return uplightDark()
+}
+
+func auditThemeContrast(t: UpLightTheme) -> List<str> {
+    issues: List<str> = []
+    minPrimary = 7.0
+    minSyntax = 4.5
+    if contrastRatio(t.textPrimary, t.bgCanvas) < minPrimary {
+        issues.push(t.id + ": textPrimary contrast below 7.0")
+    }
+    if contrastRatio(t.synKeyword, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synKeyword contrast below 4.5")
+    }
+    if contrastRatio(t.synType, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synType contrast below 4.5")
+    }
+    if contrastRatio(t.synFunc, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synFunc contrast below 4.5")
+    }
+    if contrastRatio(t.synString, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synString contrast below 4.5")
+    }
+    if contrastRatio(t.synNumber, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synNumber contrast below 4.5")
+    }
+    if contrastRatio(t.synProperty, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synProperty contrast below 4.5")
+    }
+    if len(t.ansi) != 16 {
+        issues.push(t.id + ": ansi palette must have 16 entries")
+    }
+    return issues
+}

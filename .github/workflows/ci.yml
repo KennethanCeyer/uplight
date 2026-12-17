@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux x86_64
+            os: ubuntu-latest
+          - label: macOS arm64
+            os: macos-15
+          - label: Windows x86_64
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install up toolchain (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          VER_OUT="$(up version --verbose)"
+          printf '%s\n' "$VER_OUT"
+          if printf '%s\n' "$VER_OUT" | grep -q "libLLVM 18 in-process"; then
+            echo "UP_BACKEND=embedded" >> "$GITHUB_ENV"
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            mkdir -p "$HOME/.local/opt" "$HOME/.local/bin"
+            curl -fsSL "https://ziglang.org/download/0.13.0/zig-macos-aarch64-0.13.0.tar.xz" | tar -xJ -C "$HOME/.local/opt"
+            ln -sf "$HOME/.local/opt/zig-macos-aarch64-0.13.0/zig" "$HOME/.local/bin/zig"
+          fi
+
+      - name: Install up toolchain (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $Script = Join-Path $env:RUNNER_TEMP "install-up.ps1"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KennethanCeyer/up/main/install.ps1" -OutFile $Script -UseBasicParsing
+          pwsh -NoProfile -File $Script
+          $UpBinDir = Join-Path $env:LOCALAPPDATA "up\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $UpBinDir
+          & (Join-Path $UpBinDir "up.exe") version --verbose
+
+      - name: Check, lint, test (>=95% coverage) & audit (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          up check src/main.up
+          up lint src/ tests/
+          up test --coverage --min-coverage 95 --no-cache tests/
+          mkdir -p dist
+          up build -O2 -o dist/uplight src/main.up
+          ./dist/uplight --audit
+
+      - name: Check, lint & test (>=95% coverage) (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:UP_BACKEND = "embedded"
+          & up.exe check src/main.up
+          if ($LASTEXITCODE -ne 0) { throw "up check failed" }
+          & up.exe lint src/ tests/
+          if ($LASTEXITCODE -ne 0) { throw "up lint failed" }
+          & up.exe test --coverage --min-coverage 95 --no-cache tests/
+          if ($LASTEXITCODE -ne 0) { throw "up test failed" }
+
+  website-verify:
+    name: Website SSR Build & Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install uptrans & dependencies
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v0.1.0/uptrans-linux-x86_64" -o "$HOME/.local/bin/uptrans"
+          chmod +x "$HOME/.local/bin/uptrans"
+          echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
+          echo "UPX_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
+          cd website && npm install --no-audit --no-fund
+      - name: Build and verify SSR site
+        working-directory: website
+        run: |
+          npm run build
+          npm run verify

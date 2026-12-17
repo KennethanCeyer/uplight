@@ -1,0 +1,145 @@
+import { useState } from "react";
+
+const GROUPS = [
+  { id: "all", label: "All Tokens", icon: "ri-apps-2-line" },
+  { id: "ui", label: "UI Surfaces", icon: "ri-layout-masonry-line" },
+  { id: "syntax", label: "Syntax", icon: "ri-code-s-slash-line" },
+  { id: "semantic", label: "Semantic", icon: "ri-shield-check-line" },
+  { id: "ansi", label: "16 ANSI", icon: "ri-terminal-box-line" }
+];
+
+const FORMATS = [
+  { id: "hex", label: "HEX" },
+  { id: "rgb", label: "RGB" },
+  { id: "hsl", label: "HSL" },
+  { id: "css", label: "CSS Var" }
+];
+
+function formatSwatchValue(sw, fmt) {
+  if (fmt === "rgb") return sw.rgb;
+  if (fmt === "hsl") return sw.hsl;
+  if (fmt === "css") return `var(--ul-${sw.token.replace(/([A-Z])/g, "-$1").toLowerCase()})`;
+  return sw.hex.toUpperCase();
+}
+
+function contrastGrade(ratio) {
+  if (ratio >= 7.0) return "AAA";
+  if (ratio >= 4.5) return "AA";
+  if (ratio >= 3.0) return "AA18";
+  return "UI";
+}
+
+export function PaletteCards({ theme, allThemes, onSelectTheme }) {
+  const [group, setGroup] = useState("all");
+  const [fmt, setFmt] = useState("hex");
+  const [copiedKey, setCopiedKey] = useState("");
+
+  const swatches = (theme.swatches || []).filter((sw) => group === "all" || sw.group === group);
+
+  const copySwatch = (sw) => {
+    const val = formatSwatchValue(sw, fmt);
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(val);
+    }
+    setCopiedKey(sw.token);
+    setTimeout(() => {
+      setCopiedKey((cur) => (cur === sw.token ? "" : cur));
+    }, 1500);
+  };
+
+  return (
+    <section id="palette" className="ul-section">
+      <div className="ul-section-head">
+        <div>
+          <span className="ul-eyebrow"><i className="ri-palette-line" /> COLOR PALETTE</span>
+          <h2>Every token, verified and copy-ready.</h2>
+          <p className="ul-lead">
+            Click any color card to copy in HEX, RGB, HSL, or CSS variable syntax. All syntax tokens meet WCAG AA+ contrast against the editor canvas.
+          </p>
+        </div>
+
+        <div className="ul-palette-controls">
+          <div className="ul-segmented" role="group" aria-label="Theme variant">
+            {allThemes.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`ul-seg-btn ${t.id === theme.id ? "is-active" : ""}`}
+                onClick={() => onSelectTheme(t.id)}
+              >
+                {t.name.replace("UpLight ", "")}
+              </button>
+            ))}
+          </div>
+
+          <div className="ul-segmented" role="group" aria-label="Color copy format">
+            {FORMATS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`ul-seg-btn ${fmt === f.id ? "is-active" : ""}`}
+                onClick={() => setFmt(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Category Filter Pills */}
+      <div className="ul-filter-row" role="tablist" aria-label="Token groups">
+        {GROUPS.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            role="tab"
+            aria-selected={group === g.id}
+            className={`ul-filter-pill ${group === g.id ? "is-active" : ""}`}
+            onClick={() => setGroup(g.id)}
+          >
+            <i className={g.icon} />
+            <span>{g.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Color Cards Grid */}
+      <div className="ul-swatch-grid">
+        {swatches.map((sw) => {
+          const val = formatSwatchValue(sw, fmt);
+          const isCopied = copiedKey === sw.token;
+          const grade = contrastGrade(sw.contrast);
+          return (
+            <button
+              key={sw.token}
+              type="button"
+              className={`ul-swatch-card ${isCopied ? "is-copied" : ""}`}
+              onClick={() => copySwatch(sw)}
+              title={`Copy ${val}`}
+            >
+              <div className="ul-swatch-chip" style={{ background: sw.hex }}>
+                <span className="ul-swatch-grade" style={{
+                  background: theme.ui.bgCanvas,
+                  color: sw.group === "ui" ? theme.ui.textPrimary : sw.hex
+                }}>
+                  {grade} {sw.contrast}:1
+                </span>
+                <span className="ul-swatch-copy-icon">
+                  <i className={isCopied ? "ri-check-line" : "ri-file-copy-line"} />
+                </span>
+              </div>
+              <div className="ul-swatch-meta">
+                <div className="ul-swatch-top">
+                  <strong>{sw.label}</strong>
+                  <code className="ul-swatch-code">{isCopied ? "Copied!" : val}</code>
+                </div>
+                <span className="ul-swatch-role">{sw.role}</span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

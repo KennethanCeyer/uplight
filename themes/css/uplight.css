@@ -1,0 +1,121 @@
+/* UpLight Standard Color Theme CSS Variables */
+
+:root[data-uplight="uplight-dark"] {
+  --ul-bg-chrome: #0C0D10;
+  --ul-bg-canvas: #111318;
+  --ul-bg-subtle: #151820;
+  --ul-bg-elevated: #1C202B;
+  --ul-bg-active: #252B39;
+  --ul-bg-selection: #26344E;
+  --ul-border-hairline: #1F2430;
+  --ul-border-focus: #3B4760;
+  --ul-text-primary: #ECEFF4;
+  --ul-text-secondary: #9BA4B5;
+  --ul-text-muted: #5D677A;
+  --ul-accent: #60A5FA;
+  --ul-accent-soft: #1D2C44;
+  --ul-syn-keyword: #C084FC;
+  --ul-syn-type: #38BDF8;
+  --ul-syn-func: #60A5FA;
+  --ul-syn-string: #4ADE80;
+  --ul-syn-number: #FB923C;
+  --ul-syn-property: #2DD4BF;
+  --ul-syn-decorator: #F472B6;
+  --ul-syn-operator: #94A3B8;
+  --ul-syn-comment: #64748B;
+  --ul-syn-tag: #F87171;
+  --ul-status-error: #F87171;
+  --ul-status-warning: #FBBF24;
+  --ul-status-success: #34D399;
+  --ul-status-info: #60A5FA;
+}
+
+:root[data-uplight="uplight-light"] {
+  --ul-bg-chrome: #F2F4F7;
+  --ul-bg-canvas: #FFFFFF;
+  --ul-bg-subtle: #F7F8FA;
+  --ul-bg-elevated: #ECEFF4;
+  --ul-bg-active: #E2E6EE;
+  --ul-bg-selection: #D6E4FF;
+  --ul-border-hairline: #E5E8EF;
+  --ul-border-focus: #94A3B8;
+  --ul-text-primary: #12161F;
+  --ul-text-secondary: #525C6E;
+  --ul-text-muted: #8A94A6;
+  --ul-accent: #2563EB;
+  --ul-accent-soft: #E8F0FE;
+  --ul-syn-keyword: #7C3AED;
+  --ul-syn-type: #0369A1;
+  --ul-syn-func: #1D4ED8;
+  --ul-syn-string: #15803D;
+  --ul-syn-number: #C2410C;
+  --ul-syn-property: #0F766E;
+  --ul-syn-decorator: #BE185D;
+  --ul-syn-operator: #64748B;
+  --ul-syn-comment: #7A869A;
+  --ul-syn-tag: #DC2626;
+  --ul-status-error: #DC2626;
+  --ul-status-warning: #B45309;
+  --ul-status-success: #059669;
+  --ul-status-info: #2563EB;
+}
+
+:root[data-uplight="uplight-dusk"] {
+  --ul-bg-chrome: #11131C;
+  --ul-bg-canvas: #161925;
+  --ul-bg-subtle: #1B1F2E;
+  --ul-bg-elevated: #23283B;
+  --ul-bg-active: #2D344C;
+  --ul-bg-selection: #314166;
+  --ul-border-hairline: #262C40;
+  --ul-border-focus: #4B587C;
+  --ul-text-primary: #ECEFF4;
+  --ul-text-secondary: #9BA4B5;
+  --ul-text-muted: #5D677A;
+  --ul-accent: #60A5FA;
+  --ul-accent-soft: #1D2C44;
+  --ul-syn-keyword: #D8B4FE;
+  --ul-syn-type: #67E8F9;
+  --ul-syn-func: #7DD3FC;
+  --ul-syn-string: #6EE7B7;
+  --ul-syn-number: #FDBA74;
+  --ul-syn-property: #5EEAD4;
+  --ul-syn-decorator: #F9A8D4;
+  --ul-syn-operator: #94A3B8;
+  --ul-syn-comment: #7A86A6;
+  --ul-syn-tag: #F87171;
+  --ul-status-error: #F87171;
+  --ul-status-warning: #FBBF24;
+  --ul-status-success: #34D399;
+  --ul-status-info: #60A5FA;
+}
+
+:root[data-uplight="uplight-paper"] {
+  --ul-bg-chrome: #F3F0EA;
+  --ul-bg-canvas: #FAF8F5;
+  --ul-bg-subtle: #F6F3EE;
+  --ul-bg-elevated: #ECE7DF;
+  --ul-bg-active: #E2DCD2;
+  --ul-bg-selection: #DCE7F9;
+  --ul-border-hairline: #E6E0D6;
+  --ul-border-focus: #A89F91;
+  --ul-text-primary: #1C1917;
+  --ul-text-secondary: #57534E;
+  --ul-text-muted: #8A8279;
+  --ul-accent: #2563EB;
+  --ul-accent-soft: #E8F0FE;
+  --ul-syn-keyword: #7C3AED;
+  --ul-syn-type: #0369A1;
+  --ul-syn-func: #1D4ED8;
+  --ul-syn-string: #15803D;
+  --ul-syn-number: #C2410C;
+  --ul-syn-property: #0F766E;
+  --ul-syn-decorator: #BE185D;
+  --ul-syn-operator: #64748B;
+  --ul-syn-comment: #8A8279;
+  --ul-syn-tag: #DC2626;
+  --ul-status-error: #DC2626;
+  --ul-status-warning: #B45309;
+  --ul-status-success: #059669;
+  --ul-status-info: #2563EB;
+}

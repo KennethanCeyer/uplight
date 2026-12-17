@@ -1,0 +1,11 @@
+[package]
+name = "uplight"
+version = "0.1.0"
+edition = "2026"
+description = "UpLight — The official standard color theme system for up, UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal."
+license = "Apache-2.0"
+repository = "https://github.com/KennethanCeyer/uplight"
+
+[bin]
+name = "uplight"
+path = "src/main.up"

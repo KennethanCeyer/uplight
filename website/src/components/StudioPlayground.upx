@@ -1,0 +1,387 @@
+import { useState, useRef } from "react";
+import { LANGUAGE_SAMPLES, tokenizeCodeLine } from "../data/samples.upx";
+import { UP_LOGO_PATH } from "../data/tokens.upx";
+
+export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
+  const [activeLang, setActiveLang] = useState("up");
+  const [buffers, setBuffers] = useState(() => {
+    const map = {};
+    for (const s of LANGUAGE_SAMPLES) map[s.id] = s.code;
+    return map;
+  });
+  const [breakpoints, setBreakpoints] = useState({ up: [13, 20] });
+  const [cursorInfo, setCursorInfo] = useState({ line: 13, col: 9 });
+  const [copied, setCopied] = useState(false);
+  const [activeRail, setActiveRail] = useState("explorer");
+  const preRef = useRef(null);
+
+  const sample = LANGUAGE_SAMPLES.find((s) => s.id === activeLang) || LANGUAGE_SAMPLES[0];
+  const code = buffers[activeLang] ?? sample.code;
+  const lines = code.split("\n");
+  const bps = breakpoints[activeLang] || [];
+
+  const updateCode = (next) => {
+    setBuffers((prev) => ({ ...prev, [activeLang]: next }));
+  };
+
+  const resetCode = () => {
+    setBuffers((prev) => ({ ...prev, [activeLang]: sample.code }));
+  };
+
+  const handleCopy = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }
+  };
+
+  const toggleBreakpoint = (lineNo) => {
+    setBreakpoints((prev) => {
+      const cur = prev[activeLang] || [];
+      const next = cur.includes(lineNo) ? cur.filter((x) => x !== lineNo) : [...cur, lineNo];
+      return { ...prev, [activeLang]: next };
+    });
+  };
+
+  const handleCursor = (el) => {
+    if (!el) return;
+    const pos = el.selectionStart || 0;
+    const before = el.value.slice(0, pos).split("\n");
+    setCursorInfo({ line: before.length, col: before[before.length - 1].length + 1 });
+  };
+
+  const handleScroll = (el) => {
+    if (preRef.current) {
+      preRef.current.scrollTop = el.scrollTop;
+      preRef.current.scrollLeft = el.scrollLeft;
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const next = code.slice(0, start) + "    " + code.slice(end);
+      updateCode(next);
+      requestAnimationFrame(() => {
+        el.selectionStart = el.selectionEnd = start + 4;
+        handleCursor(el);
+      });
+    }
+  };
+
+  const tokenColor = (kind) => {
+    const syn = theme.syntax;
+    if (kind === "keyword") return syn.keyword;
+    if (kind === "type") return syn.type;
+    if (kind === "func") return syn.func;
+    if (kind === "string") return syn.string;
+    if (kind === "number") return syn.number;
+    if (kind === "property") return syn.property;
+    if (kind === "decorator") return syn.decorator;
+    if (kind === "operator") return syn.operator;
+    if (kind === "comment") return syn.comment;
+    if (kind === "tag") return syn.tag;
+    return theme.ui.textPrimary;
+  };
+
+  const ui = theme.ui;
+  const sem = theme.semantic;
+
+  return (
+    <div
+      className="ul-ide-shell"
+      style={{
+        background: ui.bgChrome,
+        color: ui.textPrimary,
+        "--ide-selection": ui.bgSelection,
+        "--ide-cursor": ui.cursor
+      }}
+    >
+      {/* Top seamless bar — icon-first, minimal text, zero heavy borders */}
+      <div className="ul-ide-topbar" style={{ background: ui.bgChrome }}>
+        <div className="ul-ide-topbar-left">
+          <span className="ul-mac-dots" aria-hidden="true">
+            <i style={{ background: "#FF5F56" }} />
+            <i style={{ background: "#FFBD2E" }} />
+            <i style={{ background: "#27C93F" }} />
+          </span>
+          <span className="ul-ide-brand">
+            <svg viewBox="0 0 160 112" width="18" height="13" aria-hidden="true">
+              <path fill={ui.textPrimary} d={UP_LOGO_PATH} />
+            </svg>
+            <span>UpStudio</span>
+          </span>
+          <span className="ul-ide-crumb" style={{ color: ui.textMuted }}>
+            <span>uplight</span>
+            <i className="ri-arrow-right-s-line" />
+            <span style={{ color: ui.textSecondary }}>{sample.filename}</span>
+          </span>
+        </div>
+
+        {/* Live Variant Switcher Pills */}
+        <div className="ul-ide-variants" role="tablist" aria-label="UpLight theme variant">
+          {allThemes.map((t) => {
+            const active = t.id === theme.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`ul-variant-pill ${active ? "is-active" : ""}`}
+                style={{
+                  background: active ? ui.bgActive : "transparent",
+                  color: active ? ui.textPrimary : ui.textSecondary
+                }}
+                onClick={() => onSelectTheme(t.id)}
+              >
+                <span
+                  className="ul-variant-dot"
+                  style={{ background: t.ui.bgCanvas, outline: `2px solid ${t.syntax.keyword}` }}
+                />
+                <span>{t.name.replace("UpLight ", "")}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Compact Icon Actions */}
+        <div className="ul-ide-actions">
+          <button
+            type="button"
+            className="ul-icon-btn"
+            style={{ color: ui.textSecondary }}
+            title="Copy code"
+            onClick={handleCopy}
+          >
+            <i className={copied ? "ri-check-line" : "ri-file-copy-line"} style={{ color: copied ? sem.success : ui.textSecondary }} />
+          </button>
+          <button
+            type="button"
+            className="ul-icon-btn"
+            style={{ color: ui.textSecondary }}
+            title="Reset sample code"
+            onClick={resetCode}
+          >
+            <i className="ri-refresh-line" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Workspace Body — Flat Tonal Panels, Gentle Rounding */}
+      <div className="ul-ide-body">
+        {/* Icon-Only Activity Rail */}
+        <aside className="ul-ide-rail" style={{ background: ui.bgSubtle }} aria-label="Workspace panels">
+          {[
+            { id: "explorer", icon: "ri-folder-3-line", label: "Explorer" },
+            { id: "search", icon: "ri-search-line", label: "Search" },
+            { id: "git", icon: "ri-git-branch-line", label: "Git" },
+            { id: "debug", icon: "ri-bug-line", label: "Debug" },
+            { id: "palette", icon: "ri-palette-line", label: "Tokens" }
+          ].map((item) => {
+            const active = activeRail === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`ul-rail-btn ${active ? "is-active" : ""}`}
+                title={item.label}
+                aria-label={item.label}
+                style={{
+                  background: active ? ui.bgActive : "transparent",
+                  color: active ? ui.accent : ui.textMuted
+                }}
+                onClick={() => setActiveRail(item.id)}
+              >
+                <i className={item.icon} />
+              </button>
+            );
+          })}
+        </aside>
+
+        {/* Clean Borderless Language File Tree */}
+        <aside className="ul-ide-sidebar" style={{ background: ui.bgSubtle }}>
+          <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
+            <span>SAMPLES</span>
+            <span className="ul-ide-badge" style={{ background: ui.bgElevated, color: ui.textSecondary }}>
+              {LANGUAGE_SAMPLES.length} langs
+            </span>
+          </div>
+          <div className="ul-file-list">
+            {LANGUAGE_SAMPLES.map((item) => {
+              const active = item.id === activeLang;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`ul-file-row ${active ? "is-active" : ""}`}
+                  style={{
+                    background: active ? ui.bgActive : "transparent",
+                    color: active ? ui.textPrimary : ui.textSecondary
+                  }}
+                  onClick={() => setActiveLang(item.id)}
+                >
+                  <i className={item.icon} style={{ color: active ? theme.syntax.func : ui.textMuted }} />
+                  <span className="ul-file-name">{item.filename}</span>
+                  <span className="ul-file-lang" style={{ color: ui.textMuted }}>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Interactive Editable Code Canvas */}
+        <div className="ul-ide-main">
+          <div className="ul-ide-editor-panel" style={{ background: ui.bgCanvas }}>
+            {/* Minimal Tab Bar + Live Edit Hint */}
+            <div className="ul-ide-tabs" style={{ background: ui.bgSubtle }}>
+              <div className="ul-ide-tab-list">
+                {LANGUAGE_SAMPLES.slice(0, 5).map((item) => {
+                  const active = item.id === activeLang;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`ul-ide-tab ${active ? "is-active" : ""}`}
+                      style={{
+                        background: active ? ui.bgCanvas : "transparent",
+                        color: active ? ui.textPrimary : ui.textMuted
+                      }}
+                      onClick={() => setActiveLang(item.id)}
+                    >
+                      <i className={item.icon} style={{ color: active ? theme.syntax.keyword : ui.textMuted }} />
+                      <span>{item.filename}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="ul-live-pill" style={{ background: ui.accentSoft, color: ui.accent }}>
+                <i className="ri-edit-line" /> Live Editable
+              </span>
+            </div>
+
+            {/* Gutter + Synchronized Highlight Layer + Transparent Live Textarea */}
+            <div className="ul-code-stage">
+              <div className="ul-code-gutter" style={{ color: ui.textMuted }}>
+                {lines.map((_, idx) => {
+                  const ln = idx + 1;
+                  const hasBp = bps.includes(ln);
+                  const isCur = cursorInfo.line === ln;
+                  return (
+                    <button
+                      key={ln}
+                      type="button"
+                      className="ul-gutter-row"
+                      title="Toggle breakpoint"
+                      style={{ color: isCur ? ui.textPrimary : ui.textMuted }}
+                      onClick={() => toggleBreakpoint(ln)}
+                    >
+                      <span
+                        className="ul-bp-dot"
+                        style={{ background: hasBp ? sem.error : "transparent" }}
+                      />
+                      <span>{ln}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="ul-editor-stack">
+                <pre ref={preRef} className="ul-code-highlight" aria-hidden="true">
+                  {lines.map((lineText, idx) => {
+                    const tokens = tokenizeCodeLine(lineText, activeLang);
+                    const isCur = cursorInfo.line === idx + 1;
+                    return (
+                      <div
+                        key={idx}
+                        className="ul-code-line"
+                        style={{ background: isCur ? ui.bgElevated : "transparent" }}
+                      >
+                        {tokens.length === 0 ? " " : tokens.map((tk, ti) => (
+                          <span
+                            key={ti}
+                            style={{
+                              color: tokenColor(tk.kind),
+                              fontStyle: tk.kind === "comment" ? "italic" : "normal",
+                              fontWeight: tk.kind === "keyword" ? 500 : 400
+                            }}
+                          >
+                            {tk.text}
+                          </span>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </pre>
+
+                <textarea
+                  className="ul-code-input"
+                  value={code}
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  aria-label={`Live ${sample.label} code editor`}
+                  style={{ caretColor: ui.cursor }}
+                  onChange={(e) => {
+                    updateCode(e.target.value);
+                    handleCursor(e.target);
+                  }}
+                  onClick={(e) => handleCursor(e.currentTarget)}
+                  onKeyUp={(e) => handleCursor(e.currentTarget)}
+                  onKeyDown={handleKeyDown}
+                  onScroll={(e) => handleScroll(e.currentTarget)}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Integrated UpTerm ANSI Strip */}
+          <div className="ul-ide-terminal" style={{ background: ui.bgSubtle }}>
+            <div className="ul-term-hdr" style={{ color: ui.textMuted }}>
+              <span><i className="ri-terminal-line" /> UPTERM · {theme.name.toUpperCase()}</span>
+              <span className="ul-ansi-strip" aria-label="16-color ANSI preview">
+                {theme.ansi.slice(0, 8).map((c, idx) => (
+                  <i key={idx} style={{ background: c }} title={`ANSI ${idx}: ${c}`} />
+                ))}
+              </span>
+            </div>
+            <div className="ul-term-lines">
+              <div>
+                <span style={{ color: theme.ansi[2] }}>➜</span>{" "}
+                <span style={{ color: theme.ansi[6] }}>uplight</span>{" "}
+                <span style={{ color: theme.ansi[5] }}>git:(main)</span>{" "}
+                <span style={{ color: ui.textPrimary }}>uplight --audit &amp;&amp; up test --coverage</span>
+              </div>
+              <div>
+                <span style={{ color: theme.ansi[2] }}>PASS</span>{" "}
+                <span style={{ color: ui.textPrimary }}>{theme.id}</span>{" "}
+                <span style={{ color: ui.textSecondary }}>40 swatches · 16 ANSI · WCAG AA+ verified</span>{" "}
+                <span style={{ color: theme.ansi[3] }}>(8.2ms)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Minimal Status Bar */}
+      <div className="ul-ide-status" style={{ background: ui.bgChrome, color: ui.textSecondary }}>
+        <div className="ul-status-group">
+          <span><i className="ri-git-branch-line" style={{ color: theme.syntax.keyword }} /> main</span>
+          <span><i className="ri-checkbox-circle-line" style={{ color: sem.success }} /> 0E 0W</span>
+          <span><i className="ri-bug-line" style={{ color: sem.error }} /> {bps.length} bp</span>
+        </div>
+        <div className="ul-status-group">
+          <span>Ln {cursorInfo.line}, Col {cursorInfo.col}</span>
+          <span>UTF-8</span>
+          <span style={{ color: theme.syntax.func }}>{sample.label.toUpperCase()}</span>
+          <span style={{ color: ui.textPrimary }}>{theme.name}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

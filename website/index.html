@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UpLight — Standard Color Theme for up, UpStudio, UpTerm &amp; Modern Editors</title>
+    <meta name="description" content="UpLight is the standard color theme system for the up ecosystem. Vivid, WCAG-verified syntax &amp; ANSI palettes with interactive multi-language live editor, copyable color cards, and macOS setup guides." />
+    <link rel="canonical" href="https://uplight.uplang.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="UpLight — Standard Color Theme System" />
+    <meta property="og:description" content="Vivid, harmonious syntax &amp; ANSI color themes for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal." />
+    <meta property="og:url" content="https://uplight.uplang.dev/" />
+    <meta property="og:image" content="https://uplight.uplang.dev/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UpLight — Standard Color Theme System" />
+    <meta name="twitter:description" content="Vivid, harmonious syntax &amp; ANSI color themes with live multi-language playground and copyable color cards." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+    <!--SEO_EXTRA-->
+    <script>
+      (function () {
+        try {
+          var s = localStorage.getItem("uplight-site-theme");
+          var t = s === "light" || s === "dark" ? s : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--SSR_OUTLET--></div>
+  </body>
+</html>

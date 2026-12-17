@@ -1,0 +1,98 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const distDir = path.join(rootDir, "dist");
+const ssrDir = path.join(rootDir, ".ssr");
+const cacheDir = path.join(rootDir, ".cache");
+const SITE_URL = "https://uplight.uplang.dev";
+const UPTRANS_RELEASE_URL =
+  process.env.UPTRANS_DOWNLOAD_URL ||
+  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.1.0/uptrans-linux-x86_64";
+
+function isExecutable(filePath) {
+  try {
+    fs.accessSync(filePath, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function resolveBundlerBinary() {
+  const candidates = [
+    process.env.UPTRANS_BIN,
+    path.join(os.homedir(), ".local/bin/uptrans"),
+    path.join(cacheDir, "uptrans"),
+    "/usr/local/bin/uptrans",
+    path.join(os.homedir(), ".local/bin/upx"),
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (isExecutable(c)) return c;
+  }
+  try {
+    const found = execFileSync("which", ["uptrans"], { encoding: "utf8" }).trim();
+    if (found && isExecutable(found)) return found;
+  } catch {}
+  if (process.platform === "linux" && process.arch === "x64") {
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const target = path.join(cacheDir, "uptrans");
+    const resp = await fetch(UPTRANS_RELEASE_URL, { redirect: "follow" });
+    if (!resp.ok) throw new Error(`Failed to download uptrans (${resp.status})`);
+    const buf = Buffer.from(await resp.arrayBuffer());
+    fs.writeFileSync(target, buf, { mode: 0o755 });
+    fs.chmodSync(target, 0o755);
+    return target;
+  }
+  throw new Error("uptrans binary not found.");
+}
+
+function escapeAttr(s) {
+  return String(s).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function injectSeo(baseHtml, routePath, ssrHtml, meta) {
+  const canonical = `${SITE_URL}${routePath === "/" ? "/" : routePath}`;
+  let html = baseHtml;
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
+  html = html.replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeAttr(meta.description)}" />`);
+  html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${escapeAttr(canonical)}" />`);
+  html = html.replace("<!--SEO_EXTRA-->", "");
+  html = html.replace("<!--SSR_OUTLET-->", ssrHtml);
+  return html;
+}
+
+async function main() {
+  const bundlerBin = await resolveBundlerBinary();
+  fs.rmSync(distDir, { recursive: true, force: true });
+  fs.rmSync(ssrDir, { recursive: true, force: true });
+
+  execFileSync(
+    bundlerBin,
+    ["web", "bundle", "src/main.upx", "-o", "dist", "--minify", "--sourcemap", "--html", "index.html", "--public-dir", "public", "--no-check"],
+    { cwd: rootDir, stdio: "inherit" }
+  );
+
+  execFileSync(bundlerBin, ["emit-js", "src", "-o", ".ssr", "--no-check"], { cwd: rootDir, stdio: "inherit" });
+
+  const ssrMod = await import(pathToFileURL(path.join(ssrDir, "ssr.js")).href);
+  const routes = ssrMod.getPrerenderRoutes();
+  const baseHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+
+  for (const r of routes) {
+    const rendered = ssrMod.renderRoute(r.path);
+    const fullHtml = injectSeo(baseHtml, r.path, rendered, r);
+    const outFile = r.path === "/" ? path.join(distDir, "index.html") : path.join(distDir, r.path.replace(/^\/+/, ""), "index.html");
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, fullHtml, "utf8");
+  }
+  console.log(`[build] pre-rendered ${routes.length} SSR routes into dist/`);
+}
+
+main().catch((err) => {
+  console.error("[build] fatal:", err);
+  process.exit(1);
+});

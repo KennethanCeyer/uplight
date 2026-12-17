@@ -1,0 +1,108 @@
+# uplight/tests/uplight_test.up - Comprehensive tests for UpLight palette, WCAG contrast, and all 11 exporters
+
+import file
+import path
+import json
+import allUpLightThemes, findUpLightTheme, auditThemeContrast, parseHexColor, contrastRatio, rgbToHslString, hexWithoutHash from palette
+import exportUptermColorTheme, exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportITerm2Colors, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportCssVariablesAll, exportDesignTokensJson, exportAllThemesToDir from exporters
+
+test "all four UpLight variants pass WCAG AA+ contrast and 16-color ANSI audit" {
+    themes = allUpLightThemes()
+    assert len(themes) == 4
+    for i in range(len(themes)) {
+        t = themes[i]
+        issues = auditThemeContrast(t)
+        assert len(issues) == 0
+        assert len(t.ansi) == 16
+        assert len(t.swatches()) == 40
+        assert contrastRatio(t.textPrimary, t.bgCanvas) >= 12.0
+    }
+}
+
+test "color math parsing RGB, HSL, luminance, and contrast" {
+    c = parseHexColor("#60A5FA")
+    assert c.r == 96
+    assert c.g == 165
+    assert c.b == 250
+    assert c.toRgbString() == "rgb(96, 165, 250)"
+    assert c.toFloatR() > 0.37 && c.toFloatR() < 0.38
+    assert hexWithoutHash("#60A5FA") == "60a5fa"
+    assert hexWithoutHash("abcdef") == "abcdef"
+    assert parseHexColor("#12").r == 0
+    hsl = rgbToHslString("#60A5FA")
+    assert hsl.startsWith("hsl(")
+    assert rgbToHslString("#FFFFFF").startsWith("hsl(0, 0%")
+    assert rgbToHslString("#15803D").startsWith("hsl(")
+    assert rgbToHslString("#DC2626").startsWith("hsl(")
+    assert contrastRatio("#FFFFFF", "#000000") > 20.9
+    assert contrastRatio("#000000", "#FFFFFF") > 20.9
+}
+
+test "findUpLightTheme resolves dark, light, dusk, paper and fallback" {
+    assert findUpLightTheme("uplight-dark").id == "uplight-dark"
+    assert findUpLightTheme("light").id == "uplight-light"
+    assert findUpLightTheme("dusk").id == "uplight-dusk"
+    assert findUpLightTheme("paper").id == "uplight-paper"
+    assert findUpLightTheme("unknown").id == "uplight-dark"
+}
+
+test "all target exporters emit valid syntax and required keys" {
+    dk = findUpLightTheme("uplight-dark")
+    lt = findUpLightTheme("uplight-light")
+
+    ct = exportUptermColorTheme(dk)
+    assert ct.contains("id = uplight-dark")
+    assert ct.contains("ansi15 = #F8FAFC")
+
+    us = json.parse(exportUpStudioJson(dk))
+    assert us.isValid()
+    assert us.get("id").asStr() == "uplight-dark"
+    assert us.get("syntax").get("keyword").asStr() == "#C084FC"
+
+    vs = json.parse(exportVsCodeTheme(lt))
+    assert vs.isValid()
+    assert vs.get("type").asStr() == "light"
+    assert vs.get("colors").get("editor.background").asStr() == "#FFFFFF"
+
+    pkg = json.parse(exportVsCodePackageManifest())
+    assert pkg.isValid()
+    assert pkg.get("contributes").get("themes").len() == 4
+
+    iterm = exportITerm2Colors(dk)
+    assert iterm.contains("<plist version=\"1.0\">")
+    assert iterm.contains("Ansi 15 Color")
+    assert iterm.contains("Background Color")
+
+    wt = json.parse(exportWindowsTerminalBundle())
+    assert wt.isValid()
+    assert wt.get("schemes").len() == 4
+
+    jbDark = exportJetBrainsIcls(dk)
+    assert jbDark.contains("parent_scheme=\"Darcula\"")
+    jbLight = exportJetBrainsIcls(lt)
+    assert jbLight.contains("parent_scheme=\"Default\"")
+
+    assert exportGhosttyTheme(dk).contains("palette = 15=")
+    assert exportAlacrittyToml(dk).contains("[colors.bright]")
+    assert exportKittyConf(dk).contains("color15 ")
+    assert exportCssVariablesAll().contains(":root[data-uplight=\"uplight-dark\"]")
+
+    tok = json.parse(exportDesignTokensJson())
+    assert tok.isValid()
+    assert tok.get("themes").len() == 4
+}
+
+test "exportAllThemesToDir writes all 36 theme files cleanly to temp dir" {
+    outDir = path.join(file.tempDir(), "uplight_export_test")
+    n = exportAllThemesToDir(outDir)
+    assert n == 36
+    assert file.exists(path.join(outDir, "upterm/uplight-dark.colortheme"))
+    assert file.exists(path.join(outDir, "upterm/uplight-light.colortheme"))
+    assert file.exists(path.join(outDir, "iterm2/UpLight-Dark.itermcolors"))
+    assert file.exists(path.join(outDir, "vscode/uplight-dark-color-theme.json"))
+    assert file.exists(path.join(outDir, "vscode/package.json"))
+    assert file.exists(path.join(outDir, "windows-terminal/uplight.json"))
+    assert file.exists(path.join(outDir, "jetbrains/UpLight-Dark.icls"))
+    assert file.exists(path.join(outDir, "css/uplight.css"))
+    assert file.exists(path.join(outDir, "tokens/uplight.json"))
+}

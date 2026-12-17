@@ -1,0 +1,256 @@
+import { useState } from "react";
+
+const APP_GUIDES = [
+  {
+    id: "iterm2",
+    name: "iTerm2",
+    platform: "macOS",
+    icon: "ri-terminal-box-line",
+    imageDark: "/images/guide_iterm2_dark.webp",
+    imageLight: "/images/guide_iterm2_light.webp",
+    caption: "iTerm2 on macOS with UpLight Dark & Light .itermcolors preset",
+    downloads: [
+      { label: "UpLight-Dark.itermcolors", href: "/themes/iterm2/UpLight-Dark.itermcolors" },
+      { label: "UpLight-Light.itermcolors", href: "/themes/iterm2/UpLight-Light.itermcolors" },
+      { label: "UpLight-Dusk.itermcolors", href: "/themes/iterm2/UpLight-Dusk.itermcolors" },
+      { label: "UpLight-Paper.itermcolors", href: "/themes/iterm2/UpLight-Paper.itermcolors" }
+    ],
+    steps: [
+      "Download UpLight-Dark.itermcolors (or UpLight-Light.itermcolors) above.",
+      "Double-click the .itermcolors file in Finder — iTerm2 imports the preset automatically.",
+      "Open iTerm2 Settings (Cmd + ,) -> Profiles -> Colors -> Color Presets... dropdown.",
+      "Select UpLight-Dark or UpLight-Light. Recommended font: Roboto Mono or Menlo 13pt."
+    ],
+    snippet: `# One-line macOS install for iTerm2
+curl -fsSLO https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes/iterm2/UpLight-Dark.itermcolors
+open UpLight-Dark.itermcolors`
+  },
+  {
+    id: "vscode",
+    name: "VS Code",
+    platform: "macOS / Windows / Linux",
+    icon: "ri-code-box-line",
+    imageDark: "/images/guide_vscode_dark.webp",
+    imageLight: "/images/guide_vscode_light.webp",
+    caption: "VS Code on macOS configured with UpLight flat borderless chrome and vivid syntax",
+    downloads: [
+      { label: "uplight-dark-color-theme.json", href: "/themes/vscode/uplight-dark-color-theme.json" },
+      { label: "uplight-light-color-theme.json", href: "/themes/vscode/uplight-light-color-theme.json" },
+      { label: "package.json (Extension)", href: "/themes/vscode/package.json" }
+    ],
+    steps: [
+      "Clone or copy the themes/vscode/ folder into ~/.vscode/extensions/uplight-theme/.",
+      "Restart or reload VS Code (Cmd + Shift + P -> Developer: Reload Window).",
+      "Open the Color Theme picker (Cmd + K then Cmd + T) and choose UpLight Dark, UpLight Light, UpLight Dusk, or UpLight Paper.",
+      "All 16 ANSI integrated terminal colors and Git gutter markers sync automatically."
+    ],
+    snippet: `# Install UpLight locally as a VS Code theme extension (macOS & Linux)
+mkdir -p ~/.vscode/extensions/uplight-theme
+cp -r themes/vscode/* ~/.vscode/extensions/uplight-theme/
+# Then in VS Code: Cmd+K Cmd+T -> "UpLight Dark"`
+  },
+  {
+    id: "windows-terminal",
+    name: "Microsoft Terminal",
+    platform: "Windows 11 / 10",
+    icon: "ri-window-line",
+    imageDark: "/images/guide_wt_dark.webp",
+    imageLight: "/images/guide_wt_light.webp",
+    caption: "Microsoft Terminal (Windows Terminal) profile with UpLight schemes array",
+    downloads: [
+      { label: "uplight.json (All 4 Schemes)", href: "/themes/windows-terminal/uplight.json" }
+    ],
+    steps: [
+      "Open Microsoft Terminal and press Ctrl + , to open Settings.",
+      "Click 'Open JSON file' at the bottom-left of the Settings sidebar.",
+      "Paste the objects from themes/windows-terminal/uplight.json into the top-level \"schemes\": [ ... ] array.",
+      "Go to Profiles -> Defaults -> Appearance -> Color scheme and choose UpLight Dark or UpLight Light."
+    ],
+    snippet: `{
+  "name": "UpLight Dark",
+  "background": "#111318",
+  "foreground": "#ECEFF4",
+  "cursorColor": "#60A5FA",
+  "selectionBackground": "#26344E",
+  "black": "#1C202B", "red": "#F87171", "green": "#4ADE80", "yellow": "#FBBF24",
+  "blue": "#60A5FA", "purple": "#C084FC", "cyan": "#38BDF8", "white": "#D8DEE9",
+  "brightBlack": "#4C566A", "brightRed": "#FCA5A5", "brightGreen": "#86EFAC", "brightYellow": "#FDE047",
+  "brightBlue": "#93C5FD", "brightPurple": "#D8B4FE", "brightCyan": "#7DD3FC", "brightWhite": "#F8FAFC"
+}`
+  },
+  {
+    id: "upstudio-upterm",
+    name: "UpStudio & UpTerm",
+    platform: "Native Built-In",
+    icon: "ri-flashlight-line",
+    imageDark: "/images/guide_upstudio_dark.webp",
+    imageLight: "/images/guide_upstudio_light.webp",
+    caption: "UpStudio IDE & UpTerm running natively on Apple Silicon macOS with UpLight built in",
+    downloads: [
+      { label: "uplight-dark.colortheme", href: "/themes/upterm/uplight-dark.colortheme" },
+      { label: "uplight-light.colortheme", href: "/themes/upterm/uplight-light.colortheme" },
+      { label: "uplight-dark.json (UpStudio)", href: "/themes/upstudio/uplight-dark.json" }
+    ],
+    steps: [
+      "UpStudio ships with UpLight Dark and UpLight Light as the default built-in themes.",
+      "Press Cmd + K -> 'Switch Theme' or click the sun/moon icon in the toolbar to switch variants instantly.",
+      "In UpTerm, select 'UpLight Dark' or 'UpLight Light' from Settings or run: upterm --theme uplight-dark.",
+      "Custom .colortheme overrides placed in ~/.config/upterm/themes/ are hot-reloaded on startup."
+    ],
+    snippet: `# UpStudio (default theme is UpLight)
+upstudio --theme uplight-dark .
+upstudio --theme uplight-light .
+
+# UpTerm (built-in or via .colortheme)
+upterm --theme uplight-dark`
+  },
+  {
+    id: "jetbrains",
+    name: "JetBrains IDEs",
+    platform: "IntelliJ / WebStorm / RustRover",
+    icon: "ri-layout-grid-line",
+    imageDark: "/images/guide_jetbrains_dark.webp",
+    imageLight: "/images/guide_jetbrains_light.webp",
+    caption: "JetBrains Color Scheme (.icls) with matching UpLight syntax & Git gutter palette",
+    downloads: [
+      { label: "UpLight-Dark.icls", href: "/themes/jetbrains/UpLight-Dark.icls" },
+      { label: "UpLight-Light.icls", href: "/themes/jetbrains/UpLight-Light.icls" }
+    ],
+    steps: [
+      "Download UpLight-Dark.icls or UpLight-Light.icls above.",
+      "In any JetBrains IDE on macOS, open Settings (Cmd + ,) -> Editor -> Color Scheme.",
+      "Click the gear icon next to the Scheme dropdown and select Import Scheme -> IntelliJ IDEA color scheme (.icls).",
+      "Choose the downloaded .icls file and click Apply."
+    ],
+    snippet: `# Copy directly into JetBrains colors directory (example: IntelliJ IDEA on macOS)
+cp themes/jetbrains/UpLight-Dark.icls \
+  ~/Library/Application\\ Support/JetBrains/IntelliJIdea*/colors/`
+  },
+  {
+    id: "macos-terminal",
+    name: "macOS Terminal & Others",
+    platform: "Terminal.app / Ghostty / Alacritty / Kitty",
+    icon: "ri-macbook-line",
+    imageDark: "/images/guide_terminal_dark.webp",
+    imageLight: "/images/guide_terminal_light.webp",
+    caption: "Apple Terminal.app, Ghostty, Alacritty, and Kitty configured with UpLight ANSI colors",
+    downloads: [
+      { label: "Ghostty (uplight-dark)", href: "/themes/ghostty/uplight-dark" },
+      { label: "Alacritty (uplight-dark.toml)", href: "/themes/alacritty/uplight-dark.toml" },
+      { label: "Kitty (uplight-dark.conf)", href: "/themes/kitty/uplight-dark.conf" },
+      { label: "CSS Tokens (uplight.css)", href: "/themes/css/uplight.css" }
+    ],
+    steps: [
+      "Ghostty: copy themes/ghostty/uplight-dark to ~/.config/ghostty/themes/ and add `theme = uplight-dark` in config.",
+      "Alacritty: import themes/alacritty/uplight-dark.toml in ~/.config/alacritty/alacritty.toml.",
+      "Kitty: include themes/kitty/uplight-dark.conf in ~/.config/kitty/kitty.conf and reload (Ctrl + Shift + F5).",
+      "macOS Terminal.app: open Settings (Cmd + ,) -> Profiles -> duplicate Basic -> set Background #111318, Text #ECEFF4, Cursor #60A5FA, and ANSI colors from the palette above."
+    ],
+    snippet: `# Ghostty
+mkdir -p ~/.config/ghostty/themes
+cp themes/ghostty/uplight-* ~/.config/ghostty/themes/
+echo "theme = uplight-dark" >> ~/.config/ghostty/config
+
+# Kitty
+cp themes/kitty/uplight-dark.conf ~/.config/kitty/
+echo "include uplight-dark.conf" >> ~/.config/kitty/kitty.conf`
+  }
+];
+
+export function AppGuides({ siteMode }) {
+  const [activeId, setActiveId] = useState("iterm2");
+  const [copiedId, setCopiedId] = useState("");
+  const guide = APP_GUIDES.find((g) => g.id === activeId) || APP_GUIDES[0];
+  const imgSrc = siteMode === "light" ? guide.imageLight : guide.imageDark;
+
+  const copySnippet = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(guide.snippet);
+      setCopiedId(guide.id);
+      setTimeout(() => setCopiedId(""), 1500);
+    }
+  };
+
+  return (
+    <section id="guides" className="ul-section">
+      <div className="ul-section-head">
+        <div>
+          <span className="ul-eyebrow"><i className="ri-book-open-line" /> INSTALLATION GUIDES</span>
+          <h2>Apply UpLight everywhere in under a minute.</h2>
+          <p className="ul-lead">
+            Step-by-step macOS &amp; cross-platform instructions with direct theme downloads for iTerm2, VS Code, Microsoft Terminal, JetBrains, UpStudio, and UpTerm.
+          </p>
+        </div>
+      </div>
+
+      {/* App Selector Tabs */}
+      <div className="ul-filter-row" role="tablist" aria-label="Supported applications">
+        {APP_GUIDES.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            role="tab"
+            aria-selected={g.id === activeId}
+            className={`ul-filter-pill ${g.id === activeId ? "is-active" : ""}`}
+            onClick={() => setActiveId(g.id)}
+          >
+            <i className={g.icon} />
+            <span>{g.name}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Active Guide Panel — Flat Tonal Layout, Rounded Capture */}
+      <div className="ul-guide-panel">
+        <div className="ul-guide-visual">
+          <div className="ul-capture-frame">
+            <img
+              src={imgSrc}
+              alt={guide.caption}
+              loading="lazy"
+              width="1280"
+              height="800"
+            />
+          </div>
+          <p className="ul-capture-caption">{guide.caption}</p>
+        </div>
+
+        <div className="ul-guide-content">
+          <div className="ul-guide-title-row">
+            <h3><i className={guide.icon} /> {guide.name}</h3>
+            <span className="ul-platform-tag">{guide.platform}</span>
+          </div>
+
+          <ol className="ul-steps">
+            {guide.steps.map((step, i) => (
+              <li key={i}>
+                <span className="ul-step-num">{i + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="ul-dl-row">
+            {guide.downloads.map((d) => (
+              <a key={d.href} href={d.href} download className="ul-dl-pill">
+                <i className="ri-download-2-line" />
+                <span>{d.label}</span>
+              </a>
+            ))}
+          </div>
+
+          <div className="ul-code-box">
+            <div className="ul-code-box-hdr">
+              <span>Quick Setup</span>
+              <button type="button" className="ul-copy-mini" onClick={copySnippet}>
+                <i className={copiedId === guide.id ? "ri-check-line" : "ri-file-copy-line"} />
+                <span>{copiedId === guide.id ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+            <pre><code>{guide.snippet}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

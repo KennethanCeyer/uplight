@@ -1,0 +1,93 @@
+# uplight/src/main.up - UpLight CLI for theme inspection, WCAG contrast auditing, and multi-target export
+
+import os
+import allUpLightThemes, findUpLightTheme, auditThemeContrast, contrastRatio from palette
+import exportAllThemesToDir, exportUpStudioJson, exportUptermColorTheme, exportITerm2Colors, exportVsCodeTheme, exportWindowsTerminalBundle, exportJetBrainsIcls from exporters
+
+func printHelp() -> nil {
+    print("uplight 0.1.0 - Official standard color theme system for up, UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Windows Terminal")
+    print("")
+    print("Usage:")
+    print("  uplight --list                  List all built-in UpLight variants")
+    print("  uplight --audit                 Verify WCAG contrast and ANSI completeness for all variants")
+    print("  uplight --export <dir>          Generate ready-to-install themes for all 11 targets")
+    print("  uplight --show <id> [format]    Print theme (json|colortheme|vscode|iterm2|jetbrains|wt)")
+    print("  uplight --contrast <id>         Print WCAG 2.1 contrast ratios for a variant")
+}
+
+func runCli(args: List<str>) -> int {
+    if len(args) <= 1 || args[1] == "--help" || args[1] == "-h" {
+        printHelp()
+        return 0
+    }
+    cmd = args[1]
+    if cmd == "--list" {
+        all = allUpLightThemes()
+        for i in range(len(all)) {
+            t = all[i]
+            print(t.id + " (" + t.mode + ") - " + t.name + ": " + t.tagline)
+        }
+        return 0
+    }
+    if cmd == "--audit" {
+        all = allUpLightThemes()
+        totalIssues = 0
+        for i in range(len(all)) {
+            t = all[i]
+            issues = auditThemeContrast(t)
+            if len(issues) == 0 {
+                print("PASS " + t.id + " (" + str(len(t.swatches())) + " swatches, 16 ANSI, WCAG AA+)")
+            } else {
+                for j in range(len(issues)) {
+                    print("FAIL " + issues[j])
+                    totalIssues += 1
+                }
+            }
+        }
+        if totalIssues == 0 { return 0 }
+        return 1
+    }
+    if cmd == "--export" {
+        outDir = "themes"
+        if len(args) > 2 { outDir = args[2] }
+        n = exportAllThemesToDir(outDir)
+        print("exported " + str(n) + " theme files to " + outDir)
+        if n > 0 { return 0 }
+        return 1
+    }
+    if cmd == "--contrast" {
+        id = "uplight-dark"
+        if len(args) > 2 { id = args[2] }
+        t = findUpLightTheme(id)
+        sws = t.swatches()
+        for i in range(len(sws)) {
+            sw = sws[i]
+            if sw.group == "syntax" || sw.token == "textPrimary" || sw.token == "textSecondary" {
+                r = contrastRatio(sw.hex, t.bgCanvas)
+                print(sw.token + " (" + sw.hex + ") on " + t.bgCanvas + " = " + str(float(int(r * 10.0 + 0.5)) / 10.0) + ":1")
+            }
+        }
+        return 0
+    }
+    if cmd == "--show" {
+        id = "uplight-dark"
+        fmt = "json"
+        if len(args) > 2 { id = args[2] }
+        if len(args) > 3 { fmt = args[3] }
+        t = findUpLightTheme(id)
+        if fmt == "colortheme" { print(exportUptermColorTheme(t)) }
+        else if fmt == "vscode" { print(exportVsCodeTheme(t)) }
+        else if fmt == "iterm2" { print(exportITerm2Colors(t)) }
+        else if fmt == "jetbrains" { print(exportJetBrainsIcls(t)) }
+        else if fmt == "wt" { print(exportWindowsTerminalBundle()) }
+        else { print(exportUpStudioJson(t)) }
+        return 0
+    }
+    print("unknown command: " + cmd)
+    return 1
+}
+
+func main() {
+    rc = runCli(os.args())
+    if rc != 0 { os.exit(rc) }
+}

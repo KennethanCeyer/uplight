@@ -1,0 +1,26 @@
+import { renderToString } from "react-dom/server";
+import { App } from "./App.upx";
+
+export function getPrerenderRoutes() {
+  return [
+    {
+      path: "/",
+      title: "UpLight — Standard Color Theme for up, UpStudio, UpTerm & Modern Editors",
+      description: "Vivid, WCAG-verified syntax and 16-color ANSI themes with an interactive UpStudio-like live code playground, copyable color cards, and macOS setup guides."
+    },
+    {
+      path: "/palette",
+      title: "UpLight Color Palette — 40 Copyable Tokens & WCAG Contrast",
+      description: "Browse and copy every UpLight UI surface, syntax, semantic, and 16-color ANSI token in HEX, RGB, HSL, or CSS variable format."
+    },
+    {
+      path: "/guides",
+      title: "UpLight Installation Guides — iTerm2, VS Code, Microsoft Terminal, JetBrains, UpStudio & UpTerm",
+      description: "Step-by-step macOS and cross-platform guides with rounded screenshots to apply UpLight everywhere."
+    }
+  ];
+}
+
+export function renderRoute(_routePath) {
+  return renderToString(<App />);
+}

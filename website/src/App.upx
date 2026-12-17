@@ -1,0 +1,123 @@
+import { useState, useEffect } from "react";
+import { UPLIGHT_DATA, UP_LOGO_PATH } from "./data/tokens.upx";
+import { StudioPlayground } from "./components/StudioPlayground.upx";
+import { PaletteCards } from "./components/PaletteCards.upx";
+import { AppGuides } from "./components/AppGuides.upx";
+
+export function App() {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const [siteMode, setSiteMode] = useState("dark");
+  const [selectedThemeId, setSelectedThemeId] = useState("uplight-dark");
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      const cur = document.documentElement.getAttribute("data-theme");
+      if (cur === "light" || cur === "dark") {
+        setSiteMode(cur);
+        setSelectedThemeId(cur === "light" ? "uplight-light" : "uplight-dark");
+      }
+    }
+  }, []);
+
+  const toggleSiteMode = () => {
+    const next = siteMode === "dark" ? "light" : "dark";
+    setSiteMode(next);
+    setSelectedThemeId(next === "light" ? "uplight-light" : "uplight-dark");
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("uplight-site-theme", next); } catch {}
+    }
+  };
+
+  const activeTheme = allThemes.find((t) => t.id === selectedThemeId) || allThemes[0];
+
+  return (
+    <div className="ul-app">
+      <header className="ul-header">
+        <div className="ul-wrap ul-header-inner">
+          <a href="/" className="ul-brand">
+            <svg viewBox="0 0 160 112" width="24" height="17" aria-hidden="true">
+              <path fill="currentColor" d={UP_LOGO_PATH} />
+            </svg>
+            <span>UpLight</span>
+          </a>
+
+          <nav className="ul-nav" aria-label="Primary">
+            <a href="#playground">Playground</a>
+            <a href="#palette">Palette</a>
+            <a href="#guides">Setup Guides</a>
+          </nav>
+
+          <div className="ul-header-right">
+            <button
+              type="button"
+              className="ul-icon-pill"
+              onClick={toggleSiteMode}
+              aria-label="Toggle site dark or light theme"
+            >
+              <i className={siteMode === "dark" ? "ri-sun-line" : "ri-moon-line"} />
+              <span>{siteMode === "dark" ? "Light" : "Dark"}</span>
+            </button>
+            <a
+              href="https://github.com/KennethanCeyer/uplight"
+              className="ul-icon-pill"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <i className="ri-github-fill" />
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main className="ul-wrap">
+        <section id="playground" className="ul-hero">
+          <div className="ul-hero-top">
+            <div>
+              <span className="ul-eyebrow"><i className="ri-sparkling-line" /> STANDARD COLOR THEME FOR THE UP ECOSYSTEM</span>
+              <h1>Vivid code. Quiet chrome.</h1>
+              <p className="ul-lead">
+                UpLight pairs flat, minimal-border tonal surfaces with distinct, WCAG AA+ verified syntax and 16-color ANSI palettes across UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal.
+              </p>
+            </div>
+            <div className="ul-hero-ctas">
+              <a href="#guides" className="ul-btn-primary">
+                <i className="ri-download-2-line" /> Get Themes
+              </a>
+              <a href="#palette" className="ul-btn-secondary">
+                <i className="ri-palette-line" /> Explore 40 Tokens
+              </a>
+            </div>
+          </div>
+
+          <StudioPlayground
+            theme={activeTheme}
+            allThemes={allThemes}
+            onSelectTheme={setSelectedThemeId}
+          />
+        </section>
+
+        <PaletteCards
+          theme={activeTheme}
+          allThemes={allThemes}
+          onSelectTheme={setSelectedThemeId}
+        />
+
+        <AppGuides siteMode={siteMode} />
+      </main>
+
+      <footer className="ul-footer">
+        <div className="ul-wrap ul-footer-inner">
+          <span className="ul-brand">
+            <svg viewBox="0 0 160 112" width="18" height="13" aria-hidden="true">
+              <path fill="currentColor" d={UP_LOGO_PATH} />
+            </svg>
+            <span>UpLight v0.1.0 · Apache-2.0</span>
+          </span>
+          <span>Built in pure up &amp; .upx · Official theme standard for UpStudio and UpTerm</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
