@@ -6,6 +6,9 @@ description = "UpLight — The official standard color theme system for up, UpSt
 license = "Apache-2.0"
 repository = "https://github.com/KennethanCeyer/uplight"
 
+[toolchain]
+up = "0.3.0"
+
 [bin]
 name = "uplight"
 path = "src/main.up"
