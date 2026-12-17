@@ -116,8 +116,8 @@ def render_raw_app_window(app_id: str, theme: dict, out_png: Path):
     cr = cairo.cairo_create(surf)
     lay = pangocairo.pango_cairo_create_layout(cr)
 
-    f_ui = pango.pango_font_description_from_string(b"Sans 11")
-    f_ui_b = pango.pango_font_description_from_string(b"Sans Bold 11")
+    f_ui = pango.pango_font_description_from_string(b"Gilroy, Pretendard, Sans 11")
+    f_ui_b = pango.pango_font_description_from_string(b"Gilroy, Pretendard, Sans Bold 11")
     f_mono = pango.pango_font_description_from_string(b"DejaVu Sans Mono 11")
     f_sm = pango.pango_font_description_from_string(b"DejaVu Sans Mono 9.5")
 
