@@ -52,12 +52,14 @@ test "all target exporters emit valid syntax and required keys" {
 
     ct = exportUptermColorTheme(dk)
     assert ct.contains("id = uplight-dark")
-    assert ct.contains("ansi15 = #F8FAFC")
+    assert ct.contains("ansi15 = #F4F8FD")
 
     us = json.parse(exportUpStudioJson(dk))
     assert us.isValid()
     assert us.get("id").asStr() == "uplight-dark"
-    assert us.get("syntax").get("keyword").asStr() == "#C084FC"
+    assert us.get("syntax").get("keyword").asStr() == "#6FB8FF"
+    assert us.get("syntax").get("func").asStr() == "#78E2F0"
+    assert us.get("syntax").get("type").asStr() == "#7AE2C4"
 
     vs = json.parse(exportVsCodeTheme(lt))
     assert vs.isValid()

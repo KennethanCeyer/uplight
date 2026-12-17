@@ -1,28 +1,28 @@
 # UpLight Dusk for Alacritty
 [colors.primary]
-background = "#161925"
-foreground = "#ECEFF4"
+background = "#171D29"
+foreground = "#F0F5FC"
 
 [colors.cursor]
-cursor = "#60A5FA"
-text = "#161925"
+cursor = "#84C4FF"
+text = "#171D29"
 
 [colors.normal]
-black = "#1C202B"
-red = "#F87171"
-green = "#4ADE80"
-yellow = "#FBBF24"
-blue = "#60A5FA"
-magenta = "#C084FC"
-cyan = "#38BDF8"
-white = "#D8DEE9"
+black = "#252C3D"
+red = "#F6A6AC"
+green = "#AAE8AE"
+yellow = "#F6DB96"
+blue = "#84C4FF"
+magenta = "#F7B5C7"
+cyan = "#8CE8F4"
+white = "#E0E9F6"
 
 [colors.bright]
-black = "#4C566A"
-red = "#FCA5A5"
-green = "#86EFAC"
-yellow = "#FDE047"
-blue = "#93C5FD"
-magenta = "#D8B4FE"
-cyan = "#7DD3FC"
-white = "#F8FAFC"
+black = "#61708A"
+red = "#FBC2C7"
+green = "#C5F2C9"
+yellow = "#FCE8B6"
+blue = "#ABD8FF"
+magenta = "#FCCEDB"
+cyan = "#B2F1F9"
+white = "#F7FAFE"

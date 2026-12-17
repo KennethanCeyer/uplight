@@ -171,7 +171,7 @@ import AppKit
 @MainActor
 struct StudioSurface {
     let cornerRadius: CGFloat = 10.0
-    let backgroundHex: String = "#111318"
+    let backgroundHex: String = "#12161F"
 
     func configure(layer: CALayer) {
         layer.cornerRadius = cornerRadius
@@ -191,17 +191,17 @@ struct StudioSurface {
   "name": "UpLight Dark",
   "mode": "dark",
   "ui": {
-    "bgChrome": "#0C0D10",
-    "bgCanvas": "#111318",
-    "bgSubtle": "#151820",
-    "accent": "#60A5FA"
+    "bgChrome": "#0D1017",
+    "bgCanvas": "#12161F",
+    "bgSubtle": "#161B26",
+    "accent": "#6FB8FF"
   },
   "syntax": {
-    "keyword": "#C084FC",
-    "type": "#38BDF8",
-    "func": "#60A5FA",
-    "string": "#4ADE80",
-    "number": "#FB923C"
+    "keyword": "#6FB8FF",
+    "func": "#78E2F0",
+    "type": "#7AE2C4",
+    "string": "#9CE3A2",
+    "number": "#F6BC90"
   },
   "wcagVerified": true,
   "ansiCount": 16
@@ -212,19 +212,19 @@ struct StudioSurface {
     filename: "uplight.css",
     label: "CSS",
     icon: "ri-palette-line",
-    code: `/* UpLight flat, minimal-border surface tokens */
+    code: `/* UpLight clear pastel sky-blue surface tokens */
 :root[data-uplight="uplight-dark"] {
-  --ul-bg-chrome: #0C0D10;
-  --ul-bg-canvas: #111318;
-  --ul-bg-subtle: #151820;
-  --ul-accent: #60A5FA;
-  --ul-radius-md: 12px;
+  --ul-bg-chrome: #0D1017;
+  --ul-bg-canvas: #12161F;
+  --ul-bg-subtle: #161B26;
+  --ul-accent: #6FB8FF;
+  --ul-radius-md: 10px;
 }
 
 .studio-panel {
   background: var(--ul-bg-subtle);
   border-radius: var(--ul-radius-md);
-  color: #ECEFF4;
+  color: #EEF3FA;
   padding: 16px 20px;
 }`
   },

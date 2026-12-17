@@ -1,28 +1,28 @@
 # UpLight Light for Alacritty
 [colors.primary]
 background = "#FFFFFF"
-foreground = "#12161F"
+foreground = "#17202E"
 
 [colors.cursor]
-cursor = "#2563EB"
+cursor = "#1F6FE0"
 text = "#FFFFFF"
 
 [colors.normal]
-black = "#1E2430"
-red = "#DC2626"
-green = "#15803D"
-yellow = "#B45309"
-blue = "#1D4ED8"
-magenta = "#7C3AED"
-cyan = "#0369A1"
-white = "#E2E8F0"
+black = "#1F2A3A"
+red = "#C83E4F"
+green = "#248246"
+yellow = "#A46608"
+blue = "#1F6FE0"
+magenta = "#BA416C"
+cyan = "#087F9A"
+white = "#E6ECF4"
 
 [colors.bright]
-black = "#64748B"
-red = "#EF4444"
-green = "#16A34A"
-yellow = "#D97706"
-blue = "#2563EB"
-magenta = "#9333EA"
-cyan = "#0284C7"
-white = "#0F172A"
+black = "#62748C"
+red = "#DE5566"
+green = "#2E9B56"
+yellow = "#C27D12"
+blue = "#3B86F2"
+magenta = "#D15B85"
+cyan = "#1299B8"
+white = "#101824"

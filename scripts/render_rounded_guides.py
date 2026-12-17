@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """
-Render crisp Retina 2x rounded macOS guide WebP captures for UpLight docs & website
-using system Cairo + Pango via ctypes and ffmpeg libwebp (zero external pip dependencies).
+Render crisp, transparent-background, subtly rounded (10px), soft drop-shadowed WebP captures
+for UpLight documentation and website directly from themes/tokens/uplight.json (SSOT).
+Uses real executed UpStudio native captures when available, and frames all targets through
+frame_real_capture.py for consistent transparent RGBA + subtle rounding + drop shadow styling.
 """
 import ctypes
+import json
 import math
-import os
 import subprocess
 import tempfile
 from pathlib import Path
 
+from frame_real_capture import frame_png_with_transparent_shadow
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS_ASSETS = ROOT / "docs" / "assets"
 WEB_IMAGES = ROOT / "website" / "public" / "images"
+TOKENS_JSON = ROOT / "themes" / "tokens" / "uplight.json"
 DOCS_ASSETS.mkdir(parents=True, exist_ok=True)
 WEB_IMAGES.mkdir(parents=True, exist_ok=True)
 
@@ -28,12 +33,6 @@ c_char_p = ctypes.c_char_p
 
 cairo.cairo_image_surface_create.argtypes = [c_int, c_int, c_int]
 cairo.cairo_image_surface_create.restype = c_void_p
-cairo.cairo_image_surface_create_from_png.argtypes = [c_char_p]
-cairo.cairo_image_surface_create_from_png.restype = c_void_p
-cairo.cairo_image_surface_get_width.argtypes = [c_void_p]
-cairo.cairo_image_surface_get_width.restype = c_int
-cairo.cairo_image_surface_get_height.argtypes = [c_void_p]
-cairo.cairo_image_surface_get_height.restype = c_int
 cairo.cairo_create.argtypes = [c_void_p]
 cairo.cairo_create.restype = c_void_p
 cairo.cairo_destroy.argtypes = [c_void_p]
@@ -41,18 +40,11 @@ cairo.cairo_surface_destroy.argtypes = [c_void_p]
 cairo.cairo_surface_write_to_png.argtypes = [c_void_p, c_char_p]
 cairo.cairo_surface_write_to_png.restype = c_int
 cairo.cairo_set_source_rgba.argtypes = [c_void_p, c_double, c_double, c_double, c_double]
-cairo.cairo_set_source_surface.argtypes = [c_void_p, c_void_p, c_double, c_double]
 cairo.cairo_rectangle.argtypes = [c_void_p, c_double, c_double, c_double, c_double]
 cairo.cairo_arc.argtypes = [c_void_p, c_double, c_double, c_double, c_double, c_double]
 cairo.cairo_new_path.argtypes = [c_void_p]
 cairo.cairo_close_path.argtypes = [c_void_p]
 cairo.cairo_fill.argtypes = [c_void_p]
-cairo.cairo_paint.argtypes = [c_void_p]
-cairo.cairo_clip.argtypes = [c_void_p]
-cairo.cairo_save.argtypes = [c_void_p]
-cairo.cairo_restore.argtypes = [c_void_p]
-cairo.cairo_scale.argtypes = [c_void_p, c_double, c_double]
-cairo.cairo_translate.argtypes = [c_void_p, c_double, c_double]
 cairo.cairo_move_to.argtypes = [c_void_p, c_double, c_double]
 
 pangocairo.pango_cairo_create_layout.argtypes = [c_void_p]
@@ -65,6 +57,12 @@ pango.pango_layout_set_font_description.argtypes = [c_void_p, c_void_p]
 pango.pango_layout_set_text.argtypes = [c_void_p, c_char_p, c_int]
 pango.pango_layout_get_pixel_size.argtypes = [c_void_p, ctypes.POINTER(c_int), ctypes.POINTER(c_int)]
 gobject.g_object_unref.argtypes = [c_void_p]
+
+
+def load_theme_tokens():
+    data = json.loads(TOKENS_JSON.read_text("utf-8"))
+    by_id = {t["id"]: t for t in data["themes"]}
+    return by_id["uplight-dark"], by_id["uplight-light"]
 
 
 def set_hex(cr, h: str, a: float = 1.0):
@@ -108,52 +106,14 @@ def draw_text(cr, lay, font_desc, text, x, y, col):
     return pw.value
 
 
-def save_png_as_webp(png_path: Path, filename: str):
-    out_docs = DOCS_ASSETS / filename
-    out_web = WEB_IMAGES / filename
-    subprocess.run(
-        ["ffmpeg", "-y", "-v", "error", "-i", str(png_path), "-c:v", "libwebp", "-quality", "90", "-compression_level", "6", str(out_docs)],
-        check=True,
-    )
-    out_web.write_bytes(out_docs.read_bytes())
-    print(f"saved {filename} ({out_docs.stat().st_size // 1024} KB)")
-
-
-def frame_existing_png(src_png: Path, bg_frame: str, out_name: str, tmp_dir: Path):
+def render_raw_app_window(app_id: str, theme: dict, out_png: Path):
+    """Render an edge-to-edge 1280x800 app window PNG; framing/rounding/shadow is applied separately."""
     W, H = 1280, 800
-    pad = 24
-    surf = cairo.cairo_image_surface_create(0, W, H)
-    cr = cairo.cairo_create(surf)
-    set_hex(cr, bg_frame)
-    cairo.cairo_rectangle(cr, 0, 0, W, H)
-    cairo.cairo_fill(cr)
+    dark = theme["mode"] == "dark"
+    ui = theme["ui"]
+    syn = theme["syntax"]
+    ansi = theme["ansi"]
 
-    src = cairo.cairo_image_surface_create_from_png(str(src_png).encode("utf-8"))
-    sw = cairo.cairo_image_surface_get_width(src)
-    sh = cairo.cairo_image_surface_get_height(src)
-    iw, ih = W - pad * 2, H - pad * 2
-
-    cairo.cairo_save(cr)
-    round_rect(cr, pad, pad, iw, ih, 18.0)
-    cairo.cairo_clip(cr)
-    cairo.cairo_translate(cr, pad, pad)
-    cairo.cairo_scale(cr, iw / float(sw), ih / float(sh))
-    cairo.cairo_set_source_surface(cr, src, 0, 0)
-    cairo.cairo_paint(cr)
-    cairo.cairo_restore(cr)
-
-    out_png = tmp_dir / f"{out_name}.png"
-    cairo.cairo_surface_write_to_png(surf, str(out_png).encode("utf-8"))
-    cairo.cairo_surface_destroy(src)
-    cairo.cairo_destroy(cr)
-    cairo.cairo_surface_destroy(surf)
-    save_png_as_webp(out_png, out_name)
-    return out_png
-
-
-def render_app_guide(app_id: str, dark: bool, tmp_dir: Path):
-    W, H = 1280, 800
-    pad = 24
     surf = cairo.cairo_image_surface_create(0, W, H)
     cr = cairo.cairo_create(surf)
     lay = pangocairo.pango_cairo_create_layout(cr)
@@ -163,102 +123,110 @@ def render_app_guide(app_id: str, dark: bool, tmp_dir: Path):
     f_mono = pango.pango_font_description_from_string(b"DejaVu Sans Mono 11")
     f_sm = pango.pango_font_description_from_string(b"DejaVu Sans Mono 9.5")
 
-    if dark:
-        bg_frame, bg_chrome, bg_canvas, bg_subtle, bg_elev, bg_act = "#090A0D", "#0C0D10", "#111318", "#151820", "#1C202B", "#252B39"
-        fg1, fg2, fgm = "#ECEFF4", "#9BA4B5", "#5D677A"
-        kw, ty, fn, st, num, prop, cmt = "#C084FC", "#38BDF8", "#60A5FA", "#4ADE80", "#FB923C", "#2DD4BF", "#64748B"
-        ansi = ["#1C202B", "#F87171", "#4ADE80", "#FBBF24", "#60A5FA", "#C084FC", "#38BDF8", "#D8DEE9",
-                "#4C566A", "#FCA5A5", "#86EFAC", "#FDE047", "#93C5FD", "#D8B4FE", "#7DD3FC", "#F8FAFC"]
-    else:
-        bg_frame, bg_chrome, bg_canvas, bg_subtle, bg_elev, bg_act = "#E8ECF2", "#F2F4F7", "#FFFFFF", "#F7F8FA", "#ECEFF4", "#E2E6EE"
-        fg1, fg2, fgm = "#12161F", "#525C6E", "#8A94A6"
-        kw, ty, fn, st, num, prop, cmt = "#7C3AED", "#0369A1", "#1D4ED8", "#15803D", "#C2410C", "#0F766E", "#7A869A"
-        ansi = ["#1E2430", "#DC2626", "#15803D", "#B45309", "#1D4ED8", "#7C3AED", "#0369A1", "#E2E8F0",
-                "#64748B", "#EF4444", "#16A34A", "#D97706", "#2563EB", "#9333EA", "#0284C7", "#0F172A"]
+    bg_chrome = ui["bgChrome"]
+    bg_canvas = ui["bgCanvas"]
+    bg_subtle = ui["bgSubtle"]
+    bg_elev = ui["bgElevated"]
+    bg_act = ui["bgActive"]
+    fg1, fg2, fgm = ui["textPrimary"], ui["textSecondary"], ui["textMuted"]
+    kw, ty, fn, st, num, prop, dec, cmt = (
+        syn["keyword"], syn["type"], syn["func"], syn["string"],
+        syn["number"], syn["property"], syn["decorator"], syn["comment"],
+    )
 
-    # Clean backdrop
-    set_hex(cr, bg_frame)
+    set_hex(cr, bg_chrome)
     cairo.cairo_rectangle(cr, 0, 0, W, H)
     cairo.cairo_fill(cr)
-
-    # Rounded macOS / Terminal window frame
-    wx, wy, ww, wh = pad, pad, W - pad * 2, H - pad * 2
-    fill_rr(cr, wx, wy, ww, wh, 18.0, bg_chrome)
 
     # Window titlebar
     if app_id != "wt":
         for i, c in enumerate(("#FF5F56", "#FFBD2E", "#27C93F")):
-            circle(cr, wx + 24 + i * 20, wy + 22, 6.0, c, 0.94)
+            circle(cr, 24 + i * 20, 22, 6.0, c, 0.94)
+    else:
+        # Windows Terminal tab pill
+        fill_rr(cr, 14, 7, 250, 32, 7.0, bg_canvas)
+        draw_text(cr, lay, f_ui_b, "PowerShell 7 · UpLight", 30, 14, fg1)
+        draw_text(cr, lay, f_ui, "+   —   □   ×", W - 120, 14, fg2)
+
     titles = {
-        "iterm2": f"iTerm2  -  UpLight {'Dark' if dark else 'Light'} (.itermcolors)",
-        "terminal": f"Terminal.app  -  zsh  -  UpLight {'Dark' if dark else 'Light'}",
-        "vscode": f"Visual Studio Code  -  studio_app.up  -  UpLight {'Dark' if dark else 'Light'}",
-        "wt": f"Microsoft Terminal  -  PowerShell 7  -  UpLight {'Dark' if dark else 'Light'}",
-        "jetbrains": f"IntelliJ IDEA  -  UpLight {'Dark' if dark else 'Light'} (.icls)",
+        "iterm2": f"iTerm2  —  UpLight {'Dark' if dark else 'Light'} (.itermcolors)",
+        "terminal": f"Terminal  —  zsh  —  UpLight {'Dark' if dark else 'Light'}",
+        "vscode": f"Visual Studio Code  —  studio_app.up  —  UpLight {'Dark' if dark else 'Light'}",
+        "wt": "",
+        "jetbrains": f"IntelliJ IDEA  —  UpLight {'Dark' if dark else 'Light'} (.icls)",
     }
-    draw_text(cr, lay, f_ui_b, titles[app_id], wx + (96 if app_id != "wt" else 22), wy + 13, fg2)
+    if titles[app_id]:
+        draw_text(cr, lay, f_ui_b, titles[app_id], 96, 13, fg2)
 
     if app_id in ("iterm2", "terminal", "wt"):
-        fill_rr(cr, wx + 12, wy + 44, ww - 24, wh - 56, 12.0, bg_canvas)
+        fill_rr(cr, 12, 44, W - 24, H - 56, 8.0, bg_canvas)
         rows = [
-            [(ansi[2], "➜  "), (ansi[6], "repos/uplight "), (ansi[5], "git:(main) "), (fg1, "uplight --audit && up test --coverage")],
-            [(ansi[2], "PASS "), (fg1, "uplight-dark   "), (fg2, "40 swatches · 16 ANSI · WCAG AA+ "), (ansi[3], "(16.5:1)")],
-            [(ansi[2], "PASS "), (fg1, "uplight-light  "), (fg2, "40 swatches · 16 ANSI · WCAG AA+ "), (ansi[3], "(18.1:1)")],
-            [(ansi[2], "PASS "), (fg1, "uplight-dusk   "), (fg2, "40 swatches · 16 ANSI · WCAG AA+ "), (ansi[3], "(15.2:1)")],
-            [(ansi[2], "PASS "), (fg1, "uplight-paper  "), (fg2, "40 swatches · 16 ANSI · WCAG AA+ "), (ansi[3], "(16.5:1)")],
+            [(ansi[2], "➜  "), (ansi[4], "repos/uplight "), (ansi[6], "git:(main) "), (fg1, "uplight --audit && up test --coverage")],
+            [(ansi[2], "PASS "), (fg1, "uplight-dark   "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(16.2:1)")],
+            [(ansi[2], "PASS "), (fg1, "uplight-light  "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(16.4:1)")],
+            [(ansi[2], "PASS "), (fg1, "uplight-dusk   "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(15.4:1)")],
+            [(ansi[2], "PASS "), (fg1, "uplight-paper  "), (fg2, "40 tokens · Sky Blue signature · WCAG AA+ "), (ansi[3], "(14.8:1)")],
             [(fgm, "")],
-            [(ansi[2], "➜  "), (ansi[6], "repos/uplight "), (ansi[5], "git:(main) "), (fg1, "uplight --export themes/")],
-            [(ansi[4], "exported "), (num, "36 "), (fg2, "theme files -> iTerm2, VS Code, Windows Terminal, JetBrains, UpTerm")],
+            [(ansi[2], "➜  "), (ansi[4], "repos/uplight "), (ansi[6], "git:(main) "), (fg1, "uplight --export themes/")],
+            [(ansi[4], "exported "), (num, "36 "), (fg2, "theme files -> UpStudio, UpTerm, VS Code, iTerm2, Windows Terminal, JetBrains")],
             [(fgm, "")],
-            [(ansi[2], "➜  "), (ansi[6], "repos/uplight "), (ansi[5], "git:(main) "), (fg1, "head -n 6 src/palette.up")],
-            [(cmt, "# UpLight standard color theme palette")],
+            [(ansi[2], "➜  "), (ansi[4], "repos/uplight "), (ansi[6], "git:(main) "), (fg1, "head -n 7 src/palette.up")],
+            [(cmt, "# UpLight clear pastel color system — Sky Blue signature")],
+            [(dec, "@export")],
             [(kw, "class "), (ty, "UpLightTheme "), (fg2, "{")],
-            [(fg1, "    id: "), (ty, "str"), (fg2, "           "), (cmt, "# uplight-dark / uplight-light")],
-            [(fg1, "    synKeyword: "), (ty, "str"), (fg2, "   "), (st, f"\"{kw}\"")],
+            [(fg1, "    synKeyword: "), (ty, "str"), (fg2, " = "), (st, f"\"{kw}\""), (fg2, "  "), (cmt, "# func, class, import")],
+            [(fg1, "    synFunc:    "), (ty, "str"), (fg2, " = "), (st, f"\"{fn}\""), (fg2, "  "), (cmt, "# functions & calls")],
             [(fg2, "}")],
         ]
-        y = wy + 72
+        y = 70
         for row in rows:
-            x = wx + 36
+            x = 36
             for col, txt in row:
                 x += draw_text(cr, lay, f_mono, txt, x, y, col)
-            y += 32
+            y += 31
 
-        # 16-color ANSI swatch strip
-        sy = wy + wh - 122
-        fill_rr(cr, wx + 32, sy, ww - 64, 86, 10.0, bg_subtle)
-        draw_text(cr, lay, f_sm, f"UPLIGHT {'DARK' if dark else 'LIGHT'} · 16-COLOR ANSI PALETTE", wx + 48, sy + 12, fgm)
-        sw_w = (ww - 96 - 15 * 6) / 16.0
-        for idx, c in enumerate(ansi):
-            sx = wx + 48 + idx * (sw_w + 6.0)
-            fill_rr(cr, sx, sy + 36, sw_w, 34, 6.0, c)
+        # Paired 2x8 ANSI palette strip
+        sy = H - 146
+        fill_rr(cr, 32, sy, W - 64, 108, 8.0, bg_subtle)
+        draw_text(cr, lay, f_sm, f"UPLIGHT {'DARK' if dark else 'LIGHT'} · 16-COLOR CLEAR PASTEL ANSI PALETTE", 48, sy + 12, fgm)
+        sw_w = (W - 96 - 7 * 8) / 8.0
+        for col_i in range(8):
+            sx = 48 + col_i * (sw_w + 8.0)
+            fill_rr(cr, sx, sy + 36, sw_w, 26, 5.0, ansi[col_i])
+            fill_rr(cr, sx, sy + 68, sw_w, 26, 5.0, ansi[col_i + 8])
     else:
-        # IDE preview (VS Code / JetBrains)
-        fill_rr(cr, wx + 12, wy + 44, 46, wh - 80, 10.0, bg_subtle)
-        fill_rr(cr, wx + 66, wy + 44, 214, wh - 80, 10.0, bg_subtle)
-        fill_rr(cr, wx + 288, wy + 44, ww - 300, wh - 80, 10.0, bg_canvas)
+        fill_rr(cr, 12, 44, 46, H - 80, 8.0, bg_subtle)
+        fill_rr(cr, 66, 44, 214, H - 80, 8.0, bg_subtle)
+        fill_rr(cr, 288, 44, W - 300, H - 80, 8.0, bg_canvas)
 
-        draw_text(cr, lay, f_sm, "EXPLORER", wx + 82, wy + 58, fgm)
-        files = [("studio_app.up", ansi[4], True), ("palette.up", ansi[4], False), ("exporters.up", ansi[4], False), ("uplight.json", num, False), ("uplight.css", ty, False)]
-        fy = wy + 92
+        draw_text(cr, lay, f_sm, "EXPLORER", 82, 58, fgm)
+        files = [
+            ("studio_app.up", kw, True),
+            ("palette.up", kw, False),
+            ("exporters.up", fn, False),
+            ("uplight.json", num, False),
+            ("uplight.css", ty, False),
+        ]
+        fy = 92
         for fname, dot, sel in files:
             if sel:
-                fill_rr(cr, wx + 74, fy - 5, 198, 28, 6.0, bg_act)
-            circle(cr, wx + 88, fy + 9, 4.0, dot)
-            draw_text(cr, lay, f_ui, fname, wx + 102, fy, fg1 if sel else fg2)
+                fill_rr(cr, 74, fy - 5, 198, 28, 6.0, bg_act)
+            circle(cr, 88, fy + 9, 4.0, dot)
+            draw_text(cr, lay, f_ui, fname, 102, fy, fg1 if sel else fg2)
             fy += 34
 
         # Tabs
-        fill_rr(cr, wx + 288, wy + 44, ww - 300, 38, 10.0, bg_subtle)
-        fill_rr(cr, wx + 296, wy + 50, 156, 26, 6.0, bg_canvas)
-        draw_text(cr, lay, f_ui, "studio_app.up", wx + 312, wy + 54, fg1)
-        draw_text(cr, lay, f_ui, "palette.up", wx + 472, wy + 54, fgm)
+        fill_rr(cr, 288, 44, W - 300, 38, 8.0, bg_subtle)
+        fill_rr(cr, 296, 50, 156, 26, 6.0, bg_canvas)
+        draw_text(cr, lay, f_ui, "studio_app.up", 312, 54, fg1)
+        draw_text(cr, lay, f_ui, "palette.up", 472, 54, fgm)
 
         code_lines = [
-            [(cmt, "# UpLight vivid, harmonious syntax highlighting")],
+            [(cmt, "# UpLight clear pastel sky-blue syntax highlighting")],
             [(kw, "import "), (fg1, "file"), (fg2, ", "), (fg1, "time")],
             [(kw, "import "), (ty, "LspClient "), (kw, "from "), (fg1, "toolchain.lsp_client")],
             [(fgm, "")],
+            [(dec, "@export")],
             [(kw, "class "), (ty, "UpStudioApp "), (fg2, "{")],
             [(fg1, "    workspace: "), (ty, "str")],
             [(fg1, "    themeId: "), (ty, "str"), (fg2, " = "), (st, f"\"uplight-{'dark' if dark else 'light'}\"")],
@@ -276,48 +244,80 @@ def render_app_guide(app_id: str, dark: bool, tmp_dir: Path):
             [(fg2, "    }")],
             [(fg2, "}")],
         ]
-        cy = wy + 102
+        cy = 100
         for idx, row in enumerate(code_lines, 1):
-            if idx == 12:
-                fill_rr(cr, wx + 298, cy - 3, ww - 320, 26, 5.0, bg_elev)
-            draw_text(cr, lay, f_sm, f"{idx:>2}", wx + 308, cy + 2, fg1 if idx == 12 else fgm)
-            x = wx + 344
+            if idx == 13:
+                fill_rr(cr, 298, cy - 3, W - 320, 26, 5.0, bg_elev)
+            draw_text(cr, lay, f_sm, f"{idx:>2}", 308, cy + 2, fg1 if idx == 13 else fgm)
+            x = 344
             for col, txt in row:
                 x += draw_text(cr, lay, f_mono, txt, x, cy, col)
             cy += 29
 
-        draw_text(cr, lay, f_sm, f"git:main   UpLight {'Dark' if dark else 'Light'}   0E 0W   LSP Ready", wx + 18, wy + wh - 26, fg2)
-        draw_text(cr, lay, f_sm, "Ln 12, Col 24   UTF-8   UP", wx + ww - 220, wy + wh - 26, fg2)
+        draw_text(cr, lay, f_sm, f"git:main   UpLight {'Dark' if dark else 'Light'}   0E 0W   LSP Ready", 18, H - 26, fg2)
+        draw_text(cr, lay, f_sm, "Ln 13, Col 24   UTF-8   UP", W - 220, H - 26, fg2)
 
-    out_png = tmp_dir / f"guide_{app_id}_{'dark' if dark else 'light'}.png"
     cairo.cairo_surface_write_to_png(surf, str(out_png).encode("utf-8"))
     for f in (f_ui, f_ui_b, f_mono, f_sm):
         pango.pango_font_description_free(f)
     gobject.g_object_unref(lay)
     cairo.cairo_destroy(cr)
     cairo.cairo_surface_destroy(surf)
-    save_png_as_webp(out_png, f"guide_{app_id}_{'dark' if dark else 'light'}.webp")
-    return out_png
 
 
 def main():
+    dark_theme, light_theme = load_theme_tokens()
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        # Frame freshly rendered UpStudio HiDPI PNGs with smooth rounded corners
-        up_dark = Path("/tmp/upstudio_v3/ide_editor_dark.png")
-        up_light = Path("/tmp/upstudio_v3/ide_editor_light.png")
-        if up_dark.exists() and up_light.exists():
-            p_dark = frame_existing_png(up_dark, "#090A0D", "guide_upstudio_dark.webp", tmp)
-            frame_existing_png(up_light, "#E8ECF2", "guide_upstudio_light.webp", tmp)
-            subprocess.run(
-                ["ffmpeg", "-y", "-v", "error", "-i", str(p_dark), "-vf", "scale=1200:630:force_original_aspect_ratio=increase,crop=1200:630", str(ROOT / "website" / "public" / "og-image.png")],
-                check=True,
-            )
-            print("saved website/public/og-image.png (1200x630)")
 
+        # 1. Real executed UpStudio captures -> subtle 10px rounding + soft drop shadow + transparent RGBA WebP
+        up_candidates = [
+            (Path("/tmp/upstudio_pastel/ide_editor_dark.png"), Path("/tmp/upstudio_pastel/ide_editor_light.png")),
+            (ROOT.parent / "upstudio" / "docs" / "assets" / "ide_editor_dark.webp", ROOT.parent / "upstudio" / "docs" / "assets" / "ide_editor_light.webp"),
+        ]
+        for up_dark, up_light in up_candidates:
+            if up_dark.exists() and up_light.exists():
+                for mode, src in (("dark", up_dark), ("light", up_light)):
+                    fname = f"guide_upstudio_{mode}.webp"
+                    w, h = frame_png_with_transparent_shadow(
+                        src,
+                        DOCS_ASSETS / fname,
+                        mode=mode,
+                        radius=10.0,
+                        target_inner_w=1280,
+                        also_copy_to=WEB_IMAGES / fname,
+                    )
+                    print(f"framed REAL upstudio {fname} ({w}x{h} RGBA WebP, {(DOCS_ASSETS / fname).stat().st_size // 1024} KB)")
+                # OG card (1200x630 solid dark slate backdrop with floating transparent UpStudio window)
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-v", "error",
+                        "-f", "lavfi", "-i", "color=c=0x0D1017:s=1200x630",
+                        "-i", str(DOCS_ASSETS / "guide_upstudio_dark.webp"),
+                        "-filter_complex", "[1:v]scale=1120:-1:flags=lanczos[fg];[0:v][fg]overlay=(W-w)/2:(H-h)/2:format=auto",
+                        "-frames:v", "1",
+                        str(ROOT / "website" / "public" / "og-image.png"),
+                    ],
+                    check=True,
+                )
+                print("saved website/public/og-image.png (1200x630)")
+                break
+
+        # 2. Target app previews (SSOT palette -> subtle 10px rounding + soft drop shadow + transparent RGBA WebP)
         for app_id in ("iterm2", "vscode", "wt", "jetbrains", "terminal"):
-            render_app_guide(app_id, True, tmp)
-            render_app_guide(app_id, False, tmp)
+            for mode, th in (("dark", dark_theme), ("light", light_theme)):
+                raw_png = tmp / f"raw_{app_id}_{mode}.png"
+                render_raw_app_window(app_id, th, raw_png)
+                fname = f"guide_{app_id}_{mode}.webp"
+                w, h = frame_png_with_transparent_shadow(
+                    raw_png,
+                    DOCS_ASSETS / fname,
+                    mode=mode,
+                    radius=10.0,
+                    target_inner_w=1280,
+                    also_copy_to=WEB_IMAGES / fname,
+                )
+                print(f"framed {fname} ({w}x{h} RGBA WebP, {(DOCS_ASSETS / fname).stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

@@ -76,17 +76,17 @@ export function App() {
           <div className="ul-hero-top">
             <div>
               <span className="ul-eyebrow"><i className="ri-sparkling-line" /> STANDARD COLOR THEME FOR THE UP ECOSYSTEM</span>
-              <h1>Vivid code. Quiet chrome.</h1>
+              <h1>Clear pastel syntax. Quiet chrome.</h1>
               <p className="ul-lead">
-                UpLight pairs flat, minimal-border tonal surfaces with distinct, WCAG AA+ verified syntax and 16-color ANSI palettes across UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal.
+                UpLight anchors <code>func</code> and language keywords in luminous sky blue, paired with glacier cyan, seafoam, mint, and warm pastel accents on flat tonal surfaces across UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal.
               </p>
             </div>
             <div className="ul-hero-ctas">
               <a href="#guides" className="ul-btn-primary">
-                <i className="ri-download-2-line" /> Get Themes
+                <i className="ri-download-2-line" /> Install Guides
               </a>
               <a href="#palette" className="ul-btn-secondary">
-                <i className="ri-palette-line" /> Explore 40 Tokens
+                <i className="ri-palette-line" /> Explore Palette
               </a>
             </div>
           </div>
@@ -104,7 +104,11 @@ export function App() {
           onSelectTheme={setSelectedThemeId}
         />
 
-        <AppGuides siteMode={siteMode} />
+        <AppGuides
+          siteMode={siteMode}
+          selectedThemeId={selectedThemeId}
+          onSelectTheme={setSelectedThemeId}
+        />
       </main>
 
       <footer className="ul-footer">

@@ -60,7 +60,7 @@ class UpLightTheme {
     accentSoft: str
     cursor: str
 
-    # Vivid, harmonious syntax tokens
+    # Clear, airy pastel syntax tokens anchored in Sky Blue
     synKeyword: str
     synType: str
     synFunc: str
@@ -90,43 +90,43 @@ class UpLightTheme {
         this.name = name
         this.mode = mode
         this.tagline = tagline
-        this.bgChrome = "#0C0D10"
-        this.bgCanvas = "#111318"
-        this.bgSubtle = "#151820"
-        this.bgElevated = "#1C202B"
-        this.bgActive = "#252B39"
-        this.bgSelection = "#26344E"
-        this.borderHairline = "#1F2430"
-        this.borderFocus = "#3B4760"
-        this.textPrimary = "#ECEFF4"
-        this.textSecondary = "#9BA4B5"
-        this.textMuted = "#5D677A"
-        this.accent = "#60A5FA"
-        this.accentSoft = "#1D2C44"
-        this.cursor = "#60A5FA"
-        this.synKeyword = "#C084FC"
-        this.synType = "#38BDF8"
-        this.synFunc = "#60A5FA"
-        this.synString = "#4ADE80"
-        this.synNumber = "#FB923C"
-        this.synProperty = "#2DD4BF"
-        this.synDecorator = "#F472B6"
-        this.synOperator = "#94A3B8"
-        this.synComment = "#64748B"
-        this.synVariable = "#ECEFF4"
-        this.synTag = "#F87171"
-        this.statusError = "#F87171"
-        this.statusWarning = "#FBBF24"
-        this.statusSuccess = "#34D399"
-        this.statusInfo = "#60A5FA"
-        this.diffAdded = "#34D399"
-        this.diffModified = "#60A5FA"
-        this.diffDeleted = "#F87171"
+        this.bgChrome = "#0D1017"
+        this.bgCanvas = "#12161F"
+        this.bgSubtle = "#161B26"
+        this.bgElevated = "#1E2534"
+        this.bgActive = "#273044"
+        this.bgSelection = "#243A59"
+        this.borderHairline = "#212938"
+        this.borderFocus = "#415678"
+        this.textPrimary = "#EEF3FA"
+        this.textSecondary = "#9AA8BE"
+        this.textMuted = "#62728A"
+        this.accent = "#6FB8FF"
+        this.accentSoft = "#1C304A"
+        this.cursor = "#6FB8FF"
+        this.synKeyword = "#6FB8FF"
+        this.synType = "#7AE2C4"
+        this.synFunc = "#78E2F0"
+        this.synString = "#9CE3A2"
+        this.synNumber = "#F6BC90"
+        this.synProperty = "#A9CEFA"
+        this.synDecorator = "#F4A6BA"
+        this.synOperator = "#8FA3BD"
+        this.synComment = "#70829B"
+        this.synVariable = "#EEF3FA"
+        this.synTag = "#F4979E"
+        this.statusError = "#F4979E"
+        this.statusWarning = "#F4D488"
+        this.statusSuccess = "#82DFB4"
+        this.statusInfo = "#6FB8FF"
+        this.diffAdded = "#82DFB4"
+        this.diffModified = "#6FB8FF"
+        this.diffDeleted = "#F4979E"
         this.ansi = [
-            "#1C202B", "#F87171", "#4ADE80", "#FBBF24",
-            "#60A5FA", "#C084FC", "#38BDF8", "#D8DEE9",
-            "#4C566A", "#FCA5A5", "#86EFAC", "#FDE047",
-            "#93C5FD", "#D8B4FE", "#7DD3FC", "#F8FAFC"
+            "#1F2533", "#F4979E", "#9CE3A2", "#F4D488",
+            "#6FB8FF", "#F4A6BA", "#78E2F0", "#DAE4F2",
+            "#56657D", "#F9B4BA", "#BAEFC0", "#FAE3AA",
+            "#99CEFF", "#FAC2D1", "#A2EEF7", "#F4F8FD"
         ]
     }
 
@@ -141,18 +141,18 @@ class UpLightTheme {
         out.push(PaletteSwatch("ui", "textPrimary", "Primary Ink", this.textPrimary, "Main code identifiers and UI headings"))
         out.push(PaletteSwatch("ui", "textSecondary", "Secondary Ink", this.textSecondary, "Labels, breadcrumbs, and secondary UI"))
         out.push(PaletteSwatch("ui", "textMuted", "Muted Ink", this.textMuted, "Line numbers, hints, and placeholders"))
-        out.push(PaletteSwatch("ui", "accent", "Accent", this.accent, "Active focus, links, and primary cursor"))
+        out.push(PaletteSwatch("ui", "accent", "Sky Accent", this.accent, "Signature language accent, focus, and cursor"))
 
-        out.push(PaletteSwatch("syntax", "synKeyword", "Keyword", this.synKeyword, "Control flow, declarations, imports"))
-        out.push(PaletteSwatch("syntax", "synType", "Type", this.synType, "Classes, structs, enums, primitives"))
-        out.push(PaletteSwatch("syntax", "synFunc", "Function", this.synFunc, "Functions, methods, and calls"))
-        out.push(PaletteSwatch("syntax", "synString", "String", this.synString, "String literals and template paths"))
-        out.push(PaletteSwatch("syntax", "synNumber", "Number / Const", this.synNumber, "Numeric literals, booleans, constants"))
-        out.push(PaletteSwatch("syntax", "synProperty", "Property / Key", this.synProperty, "Fields, object keys, JSON properties"))
-        out.push(PaletteSwatch("syntax", "synDecorator", "Decorator", this.synDecorator, "Attributes, macros, annotations"))
-        out.push(PaletteSwatch("syntax", "synOperator", "Operator", this.synOperator, "Operators, arrows, punctuation"))
-        out.push(PaletteSwatch("syntax", "synComment", "Comment", this.synComment, "Line and block documentation comments"))
-        out.push(PaletteSwatch("syntax", "synTag", "Tag / Error", this.synTag, "Markup tags and invalid tokens"))
+        out.push(PaletteSwatch("syntax", "synKeyword", "Keyword", this.synKeyword, "Signature sky blue for func, class, import, return"))
+        out.push(PaletteSwatch("syntax", "synFunc", "Function", this.synFunc, "Glacier cyan for function definitions and calls"))
+        out.push(PaletteSwatch("syntax", "synType", "Type", this.synType, "Clear seafoam for classes, structs, and types"))
+        out.push(PaletteSwatch("syntax", "synString", "String", this.synString, "Fresh pastel mint for string literals"))
+        out.push(PaletteSwatch("syntax", "synNumber", "Number / Const", this.synNumber, "Soft pastel apricot for numbers and constants"))
+        out.push(PaletteSwatch("syntax", "synProperty", "Property / Key", this.synProperty, "Airy powder blue for fields and JSON keys"))
+        out.push(PaletteSwatch("syntax", "synDecorator", "Decorator", this.synDecorator, "Soft sakura blossom for attributes and macros"))
+        out.push(PaletteSwatch("syntax", "synOperator", "Operator", this.synOperator, "Cool mist steel for operators and punctuation"))
+        out.push(PaletteSwatch("syntax", "synComment", "Comment", this.synComment, "Serene slate blue for comments and docstrings"))
+        out.push(PaletteSwatch("syntax", "synTag", "Tag / Error", this.synTag, "Soft pastel coral for markup tags and errors"))
 
         out.push(PaletteSwatch("semantic", "statusSuccess", "Success / Add", this.statusSuccess, "Passed checks and added Git lines"))
         out.push(PaletteSwatch("semantic", "statusWarning", "Warning", this.statusWarning, "Compiler warnings and hotspots"))
@@ -161,9 +161,9 @@ class UpLightTheme {
 
         ansiNames = [
             "ANSI 0 Black", "ANSI 1 Red", "ANSI 2 Green", "ANSI 3 Yellow",
-            "ANSI 4 Blue", "ANSI 5 Magenta", "ANSI 6 Cyan", "ANSI 7 White",
+            "ANSI 4 Blue", "ANSI 5 Rose", "ANSI 6 Cyan", "ANSI 7 White",
             "ANSI 8 Bright Black", "ANSI 9 Bright Red", "ANSI 10 Bright Green", "ANSI 11 Bright Yellow",
-            "ANSI 12 Bright Blue", "ANSI 13 Bright Magenta", "ANSI 14 Bright Cyan", "ANSI 15 Bright White"
+            "ANSI 12 Bright Blue", "ANSI 13 Bright Rose", "ANSI 14 Bright Cyan", "ANSI 15 Bright White"
         ]
         for i in range(min(len(this.ansi), len(ansiNames))) {
             out.push(PaletteSwatch("ansi", "ansi" + str(i), ansiNames[i], this.ansi[i], "Terminal color slot " + str(i)))
@@ -257,7 +257,7 @@ func uplightDark() -> UpLightTheme {
         "uplight-dark",
         "UpLight Dark",
         "dark",
-        "Deep obsidian surfaces with crisp, vivid, high-legibility syntax and ANSI colors."
+        "Deep night-sky slate with luminous clear-pastel sky blue, glacier cyan, and seafoam syntax."
     )
 }
 
@@ -266,45 +266,45 @@ func uplightLight() -> UpLightTheme {
         "uplight-light",
         "UpLight Light",
         "light",
-        "Daylight studio surfaces with refined mineral tonal layers and rich, ink-sharp syntax."
+        "Crisp morning-sky daylight studio surfaces with clear azure, aqua, and botanical mineral syntax."
     )
-    t.bgChrome = "#F2F4F7"
+    t.bgChrome = "#F3F6FA"
     t.bgCanvas = "#FFFFFF"
-    t.bgSubtle = "#F7F8FA"
-    t.bgElevated = "#ECEFF4"
-    t.bgActive = "#E2E6EE"
-    t.bgSelection = "#D6E4FF"
-    t.borderHairline = "#E5E8EF"
-    t.borderFocus = "#94A3B8"
-    t.textPrimary = "#12161F"
-    t.textSecondary = "#525C6E"
-    t.textMuted = "#8A94A6"
-    t.accent = "#2563EB"
-    t.accentSoft = "#E8F0FE"
-    t.cursor = "#2563EB"
-    t.synKeyword = "#7C3AED"
-    t.synType = "#0369A1"
-    t.synFunc = "#1D4ED8"
-    t.synString = "#15803D"
-    t.synNumber = "#C2410C"
-    t.synProperty = "#0F766E"
-    t.synDecorator = "#BE185D"
-    t.synOperator = "#64748B"
-    t.synComment = "#7A869A"
-    t.synVariable = "#12161F"
-    t.synTag = "#DC2626"
-    t.statusError = "#DC2626"
-    t.statusWarning = "#B45309"
-    t.statusSuccess = "#059669"
-    t.statusInfo = "#2563EB"
-    t.diffAdded = "#059669"
-    t.diffModified = "#2563EB"
-    t.diffDeleted = "#DC2626"
+    t.bgSubtle = "#F7FAFD"
+    t.bgElevated = "#EDF2F8"
+    t.bgActive = "#E2EBF5"
+    t.bgSelection = "#D6E8FF"
+    t.borderHairline = "#E4EBF3"
+    t.borderFocus = "#93B0D4"
+    t.textPrimary = "#17202E"
+    t.textSecondary = "#516178"
+    t.textMuted = "#8594AA"
+    t.accent = "#1F6FE0"
+    t.accentSoft = "#E6F1FF"
+    t.cursor = "#1F6FE0"
+    t.synKeyword = "#1F6FE0"
+    t.synType = "#0C8375"
+    t.synFunc = "#087F9A"
+    t.synString = "#248246"
+    t.synNumber = "#BA5720"
+    t.synProperty = "#3266BC"
+    t.synDecorator = "#BA416C"
+    t.synOperator = "#60728A"
+    t.synComment = "#74859C"
+    t.synVariable = "#17202E"
+    t.synTag = "#C83E4F"
+    t.statusError = "#C83E4F"
+    t.statusWarning = "#A46608"
+    t.statusSuccess = "#188054"
+    t.statusInfo = "#1F6FE0"
+    t.diffAdded = "#188054"
+    t.diffModified = "#1F6FE0"
+    t.diffDeleted = "#C83E4F"
     t.ansi = [
-        "#1E2430", "#DC2626", "#15803D", "#B45309",
-        "#1D4ED8", "#7C3AED", "#0369A1", "#E2E8F0",
-        "#64748B", "#EF4444", "#16A34A", "#D97706",
-        "#2563EB", "#9333EA", "#0284C7", "#0F172A"
+        "#1F2A3A", "#C83E4F", "#248246", "#A46608",
+        "#1F6FE0", "#BA416C", "#087F9A", "#E6ECF4",
+        "#62748C", "#DE5566", "#2E9B56", "#C27D12",
+        "#3B86F2", "#D15B85", "#1299B8", "#101824"
     ]
     return t
 }
@@ -313,23 +313,45 @@ func uplightDusk() -> UpLightTheme {
     t = uplightDark()
     t.id = "uplight-dusk"
     t.name = "UpLight Dusk"
-    t.tagline = "Soft twilight indigo surfaces tuned for low-glare late-night coding sessions."
-    t.bgChrome = "#11131C"
-    t.bgCanvas = "#161925"
-    t.bgSubtle = "#1B1F2E"
-    t.bgElevated = "#23283B"
-    t.bgActive = "#2D344C"
-    t.bgSelection = "#314166"
-    t.borderHairline = "#262C40"
-    t.borderFocus = "#4B587C"
-    t.synKeyword = "#D8B4FE"
-    t.synType = "#67E8F9"
-    t.synFunc = "#7DD3FC"
-    t.synString = "#6EE7B7"
-    t.synNumber = "#FDBA74"
-    t.synProperty = "#5EEAD4"
-    t.synDecorator = "#F9A8D4"
-    t.synComment = "#7A86A6"
+    t.tagline = "Serene twilight-sky blue surfaces with airy cloud-pastel syntax tuned for calm evening focus."
+    t.bgChrome = "#121722"
+    t.bgCanvas = "#171D29"
+    t.bgSubtle = "#1C2332"
+    t.bgElevated = "#252E40"
+    t.bgActive = "#2F3A52"
+    t.bgSelection = "#2B4368"
+    t.borderHairline = "#273145"
+    t.borderFocus = "#4D648C"
+    t.textPrimary = "#F0F5FC"
+    t.textSecondary = "#A1B0C6"
+    t.textMuted = "#6B7B94"
+    t.accent = "#84C4FF"
+    t.accentSoft = "#213654"
+    t.cursor = "#84C4FF"
+    t.synKeyword = "#84C4FF"
+    t.synType = "#8CE8CE"
+    t.synFunc = "#8CE8F4"
+    t.synString = "#AAE8AE"
+    t.synNumber = "#F8C89E"
+    t.synProperty = "#B8D8FC"
+    t.synDecorator = "#F7B5C7"
+    t.synOperator = "#9BAEC7"
+    t.synComment = "#7D8FA8"
+    t.synVariable = "#F0F5FC"
+    t.synTag = "#F6A6AC"
+    t.statusError = "#F6A6AC"
+    t.statusWarning = "#F6DB96"
+    t.statusSuccess = "#92E6BE"
+    t.statusInfo = "#84C4FF"
+    t.diffAdded = "#92E6BE"
+    t.diffModified = "#84C4FF"
+    t.diffDeleted = "#F6A6AC"
+    t.ansi = [
+        "#252C3D", "#F6A6AC", "#AAE8AE", "#F6DB96",
+        "#84C4FF", "#F7B5C7", "#8CE8F4", "#E0E9F6",
+        "#61708A", "#FBC2C7", "#C5F2C9", "#FCE8B6",
+        "#ABD8FF", "#FCCEDB", "#B2F1F9", "#F7FAFE"
+    ]
     return t
 }
 
@@ -337,20 +359,45 @@ func uplightPaper() -> UpLightTheme {
     t = uplightLight()
     t.id = "uplight-paper"
     t.name = "UpLight Paper"
-    t.tagline = "Warm alabaster paper canvas crafted for long-form reading and daytime comfort."
-    t.bgChrome = "#F3F0EA"
-    t.bgCanvas = "#FAF8F5"
-    t.bgSubtle = "#F6F3EE"
-    t.bgElevated = "#ECE7DF"
-    t.bgActive = "#E2DCD2"
-    t.bgSelection = "#DCE7F9"
-    t.borderHairline = "#E6E0D6"
-    t.borderFocus = "#A89F91"
-    t.textPrimary = "#1C1917"
-    t.textSecondary = "#57534E"
-    t.textMuted = "#8A8279"
-    t.synComment = "#8A8279"
-    t.synVariable = "#1C1917"
+    t.tagline = "Warm sunlit cotton-paper canvas paired with clear azure and botanical pastel mineral inks."
+    t.bgChrome = "#F3F1EC"
+    t.bgCanvas = "#FAF9F6"
+    t.bgSubtle = "#F6F4EF"
+    t.bgElevated = "#ECE9E2"
+    t.bgActive = "#E3DFD6"
+    t.bgSelection = "#D9E8FA"
+    t.borderHairline = "#E6E2D9"
+    t.borderFocus = "#9EA8B8"
+    t.textPrimary = "#1C2430"
+    t.textSecondary = "#546275"
+    t.textMuted = "#8590A0"
+    t.accent = "#1E6AD6"
+    t.accentSoft = "#E5EFFD"
+    t.cursor = "#1E6AD6"
+    t.synKeyword = "#1E6AD6"
+    t.synType = "#0B7E70"
+    t.synFunc = "#087B94"
+    t.synString = "#227D43"
+    t.synNumber = "#B6541E"
+    t.synProperty = "#3060B2"
+    t.synDecorator = "#B33E68"
+    t.synOperator = "#607085"
+    t.synComment = "#768498"
+    t.synVariable = "#1C2430"
+    t.synTag = "#C23B4B"
+    t.statusError = "#C23B4B"
+    t.statusWarning = "#9E6208"
+    t.statusSuccess = "#177B50"
+    t.statusInfo = "#1E6AD6"
+    t.diffAdded = "#177B50"
+    t.diffModified = "#1E6AD6"
+    t.diffDeleted = "#C23B4B"
+    t.ansi = [
+        "#242C38", "#C23B4B", "#227D43", "#9E6208",
+        "#1E6AD6", "#B33E68", "#087B94", "#EAE6DE",
+        "#66758A", "#D85263", "#2C9653", "#BA7812",
+        "#3882EC", "#CA5680", "#1294B2", "#151C26"
+    ]
     return t
 }
 
@@ -390,6 +437,12 @@ func auditThemeContrast(t: UpLightTheme) -> List<str> {
     }
     if contrastRatio(t.synProperty, t.bgCanvas) < minSyntax {
         issues.push(t.id + ": synProperty contrast below 4.5")
+    }
+    if contrastRatio(t.synDecorator, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synDecorator contrast below 4.5")
+    }
+    if contrastRatio(t.synTag, t.bgCanvas) < minSyntax {
+        issues.push(t.id + ": synTag contrast below 4.5")
     }
     if len(t.ansi) != 16 {
         issues.push(t.id + ": ansi palette must have 16 entries")
