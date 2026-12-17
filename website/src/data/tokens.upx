@@ -6,7 +6,7 @@ export const UPLIGHT_DATA = {
       "id": "uplight-dark",
       "name": "UpLight Dark",
       "mode": "dark",
-      "tagline": "Deep night-sky slate with luminous clear-pastel sky blue, glacier cyan, and seafoam syntax.",
+      "tagline": "Dark slate canvas with sky blue keywords and pastel syntax.",
       "ui": {
         "bgChrome": "#0D1017",
         "bgCanvas": "#12161F",
@@ -71,7 +71,7 @@ export const UPLIGHT_DATA = {
           "hex": "#0D1017",
           "rgb": "rgb(13, 16, 23)",
           "hsl": "hsl(222, 28%, 7%)",
-          "role": "Outer rail, titlebar, and statusbar surface",
+          "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1.1
         },
         {
@@ -81,7 +81,7 @@ export const UPLIGHT_DATA = {
           "hex": "#12161F",
           "rgb": "rgb(18, 22, 31)",
           "hsl": "hsl(222, 27%, 10%)",
-          "role": "Primary editor and terminal canvas",
+          "role": "Editor and terminal background",
           "contrast": 1
         },
         {
@@ -91,7 +91,7 @@ export const UPLIGHT_DATA = {
           "hex": "#161B26",
           "rgb": "rgb(22, 27, 38)",
           "hsl": "hsl(221, 27%, 12%)",
-          "role": "Sidebars, tool docks, and quiet panels",
+          "role": "Sidebars and secondary panels",
           "contrast": 1.1
         },
         {
@@ -101,7 +101,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1E2534",
           "rgb": "rgb(30, 37, 52)",
           "hsl": "hsl(221, 27%, 16%)",
-          "role": "Active tab, hover pills, and popovers",
+          "role": "Active tab, hover states, and popovers",
           "contrast": 1.2
         },
         {
@@ -131,7 +131,7 @@ export const UPLIGHT_DATA = {
           "hex": "#EEF3FA",
           "rgb": "rgb(238, 243, 250)",
           "hsl": "hsl(215, 55%, 96%)",
-          "role": "Main code identifiers and UI headings",
+          "role": "Code identifiers and headings",
           "contrast": 16.2
         },
         {
@@ -141,7 +141,7 @@ export const UPLIGHT_DATA = {
           "hex": "#9AA8BE",
           "rgb": "rgb(154, 168, 190)",
           "hsl": "hsl(217, 22%, 67%)",
-          "role": "Labels, breadcrumbs, and secondary UI",
+          "role": "Labels and breadcrumbs",
           "contrast": 7.5
         },
         {
@@ -151,7 +151,7 @@ export const UPLIGHT_DATA = {
           "hex": "#62728A",
           "rgb": "rgb(98, 114, 138)",
           "hsl": "hsl(216, 17%, 46%)",
-          "role": "Line numbers, hints, and placeholders",
+          "role": "Line numbers and placeholders",
           "contrast": 3.7
         },
         {
@@ -161,7 +161,7 @@ export const UPLIGHT_DATA = {
           "hex": "#6FB8FF",
           "rgb": "rgb(111, 184, 255)",
           "hsl": "hsl(210, 100%, 72%)",
-          "role": "Signature language accent, focus, and cursor",
+          "role": "Focus indicator and cursor",
           "contrast": 8.6
         },
         {
@@ -171,7 +171,7 @@ export const UPLIGHT_DATA = {
           "hex": "#6FB8FF",
           "rgb": "rgb(111, 184, 255)",
           "hsl": "hsl(210, 100%, 72%)",
-          "role": "Signature sky blue for func, class, import, return",
+          "role": "Keywords: func, class, import, return",
           "contrast": 8.6
         },
         {
@@ -181,7 +181,7 @@ export const UPLIGHT_DATA = {
           "hex": "#78E2F0",
           "rgb": "rgb(120, 226, 240)",
           "hsl": "hsl(187, 80%, 71%)",
-          "role": "Glacier cyan for function definitions and calls",
+          "role": "Function declarations and calls",
           "contrast": 12
         },
         {
@@ -191,7 +191,7 @@ export const UPLIGHT_DATA = {
           "hex": "#7AE2C4",
           "rgb": "rgb(122, 226, 196)",
           "hsl": "hsl(163, 64%, 68%)",
-          "role": "Clear seafoam for classes, structs, and types",
+          "role": "Types, classes, and structs",
           "contrast": 11.6
         },
         {
@@ -201,7 +201,7 @@ export const UPLIGHT_DATA = {
           "hex": "#9CE3A2",
           "rgb": "rgb(156, 227, 162)",
           "hsl": "hsl(125, 56%, 75%)",
-          "role": "Fresh pastel mint for string literals",
+          "role": "String literals",
           "contrast": 12
         },
         {
@@ -211,7 +211,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F6BC90",
           "rgb": "rgb(246, 188, 144)",
           "hsl": "hsl(26, 85%, 76%)",
-          "role": "Soft pastel apricot for numbers and constants",
+          "role": "Numeric literals and constants",
           "contrast": 10.8
         },
         {
@@ -221,7 +221,7 @@ export const UPLIGHT_DATA = {
           "hex": "#A9CEFA",
           "rgb": "rgb(169, 206, 250)",
           "hsl": "hsl(213, 89%, 82%)",
-          "role": "Airy powder blue for fields and JSON keys",
+          "role": "Fields and object keys",
           "contrast": 11.1
         },
         {
@@ -231,7 +231,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F4A6BA",
           "rgb": "rgb(244, 166, 186)",
           "hsl": "hsl(345, 78%, 80%)",
-          "role": "Soft sakura blossom for attributes and macros",
+          "role": "Attributes and macros",
           "contrast": 9.5
         },
         {
@@ -241,7 +241,7 @@ export const UPLIGHT_DATA = {
           "hex": "#8FA3BD",
           "rgb": "rgb(143, 163, 189)",
           "hsl": "hsl(214, 26%, 65%)",
-          "role": "Cool mist steel for operators and punctuation",
+          "role": "Operators and punctuation",
           "contrast": 7
         },
         {
@@ -251,7 +251,7 @@ export const UPLIGHT_DATA = {
           "hex": "#70829B",
           "rgb": "rgb(112, 130, 155)",
           "hsl": "hsl(215, 18%, 52%)",
-          "role": "Serene slate blue for comments and docstrings",
+          "role": "Comments and docstrings",
           "contrast": 4.6
         },
         {
@@ -261,7 +261,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F4979E",
           "rgb": "rgb(244, 151, 158)",
           "hsl": "hsl(355, 81%, 77%)",
-          "role": "Soft pastel coral for markup tags and errors",
+          "role": "Markup tags and diagnostics",
           "contrast": 8.4
         },
         {
@@ -271,7 +271,7 @@ export const UPLIGHT_DATA = {
           "hex": "#82DFB4",
           "rgb": "rgb(130, 223, 180)",
           "hsl": "hsl(152, 59%, 69%)",
-          "role": "Passed checks and added Git lines",
+          "role": "Passing checks and added diff lines",
           "contrast": 11.3
         },
         {
@@ -281,7 +281,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F4D488",
           "rgb": "rgb(244, 212, 136)",
           "hsl": "hsl(42, 83%, 75%)",
-          "role": "Compiler warnings and hotspots",
+          "role": "Compiler warnings",
           "contrast": 12.6
         },
         {
@@ -291,7 +291,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F4979E",
           "rgb": "rgb(244, 151, 158)",
           "hsl": "hsl(355, 81%, 77%)",
-          "role": "Errors, breakpoints, deleted lines",
+          "role": "Errors, breakpoints, and deleted lines",
           "contrast": 8.4
         },
         {
@@ -301,7 +301,7 @@ export const UPLIGHT_DATA = {
           "hex": "#6FB8FF",
           "rgb": "rgb(111, 184, 255)",
           "hsl": "hsl(210, 100%, 72%)",
-          "role": "LSP info hints and modified lines",
+          "role": "LSP hints and modified diff lines",
           "contrast": 8.6
         },
         {
@@ -470,7 +470,7 @@ export const UPLIGHT_DATA = {
       "id": "uplight-light",
       "name": "UpLight Light",
       "mode": "light",
-      "tagline": "Crisp morning-sky daylight studio surfaces with clear azure, aqua, and botanical mineral syntax.",
+      "tagline": "White canvas with azure keywords and readable pastel syntax.",
       "ui": {
         "bgChrome": "#F3F6FA",
         "bgCanvas": "#FFFFFF",
@@ -535,7 +535,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F3F6FA",
           "rgb": "rgb(243, 246, 250)",
           "hsl": "hsl(214, 41%, 97%)",
-          "role": "Outer rail, titlebar, and statusbar surface",
+          "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1.1
         },
         {
@@ -545,7 +545,7 @@ export const UPLIGHT_DATA = {
           "hex": "#FFFFFF",
           "rgb": "rgb(255, 255, 255)",
           "hsl": "hsl(0, 0%, 100%)",
-          "role": "Primary editor and terminal canvas",
+          "role": "Editor and terminal background",
           "contrast": 1
         },
         {
@@ -555,7 +555,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F7FAFD",
           "rgb": "rgb(247, 250, 253)",
           "hsl": "hsl(210, 60%, 98%)",
-          "role": "Sidebars, tool docks, and quiet panels",
+          "role": "Sidebars and secondary panels",
           "contrast": 1
         },
         {
@@ -565,7 +565,7 @@ export const UPLIGHT_DATA = {
           "hex": "#EDF2F8",
           "rgb": "rgb(237, 242, 248)",
           "hsl": "hsl(213, 44%, 95%)",
-          "role": "Active tab, hover pills, and popovers",
+          "role": "Active tab, hover states, and popovers",
           "contrast": 1.1
         },
         {
@@ -595,7 +595,7 @@ export const UPLIGHT_DATA = {
           "hex": "#17202E",
           "rgb": "rgb(23, 32, 46)",
           "hsl": "hsl(217, 33%, 14%)",
-          "role": "Main code identifiers and UI headings",
+          "role": "Code identifiers and headings",
           "contrast": 16.4
         },
         {
@@ -605,7 +605,7 @@ export const UPLIGHT_DATA = {
           "hex": "#516178",
           "rgb": "rgb(81, 97, 120)",
           "hsl": "hsl(215, 19%, 39%)",
-          "role": "Labels, breadcrumbs, and secondary UI",
+          "role": "Labels and breadcrumbs",
           "contrast": 6.3
         },
         {
@@ -615,7 +615,7 @@ export const UPLIGHT_DATA = {
           "hex": "#8594AA",
           "rgb": "rgb(133, 148, 170)",
           "hsl": "hsl(216, 18%, 59%)",
-          "role": "Line numbers, hints, and placeholders",
+          "role": "Line numbers and placeholders",
           "contrast": 3.1
         },
         {
@@ -625,7 +625,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1F6FE0",
           "rgb": "rgb(31, 111, 224)",
           "hsl": "hsl(215, 76%, 50%)",
-          "role": "Signature language accent, focus, and cursor",
+          "role": "Focus indicator and cursor",
           "contrast": 4.8
         },
         {
@@ -635,7 +635,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1F6FE0",
           "rgb": "rgb(31, 111, 224)",
           "hsl": "hsl(215, 76%, 50%)",
-          "role": "Signature sky blue for func, class, import, return",
+          "role": "Keywords: func, class, import, return",
           "contrast": 4.8
         },
         {
@@ -645,7 +645,7 @@ export const UPLIGHT_DATA = {
           "hex": "#087F9A",
           "rgb": "rgb(8, 127, 154)",
           "hsl": "hsl(191, 90%, 32%)",
-          "role": "Glacier cyan for function definitions and calls",
+          "role": "Function declarations and calls",
           "contrast": 4.7
         },
         {
@@ -655,7 +655,7 @@ export const UPLIGHT_DATA = {
           "hex": "#0C8375",
           "rgb": "rgb(12, 131, 117)",
           "hsl": "hsl(173, 83%, 28%)",
-          "role": "Clear seafoam for classes, structs, and types",
+          "role": "Types, classes, and structs",
           "contrast": 4.6
         },
         {
@@ -665,7 +665,7 @@ export const UPLIGHT_DATA = {
           "hex": "#248246",
           "rgb": "rgb(36, 130, 70)",
           "hsl": "hsl(142, 57%, 33%)",
-          "role": "Fresh pastel mint for string literals",
+          "role": "String literals",
           "contrast": 4.8
         },
         {
@@ -675,7 +675,7 @@ export const UPLIGHT_DATA = {
           "hex": "#BA5720",
           "rgb": "rgb(186, 87, 32)",
           "hsl": "hsl(21, 71%, 43%)",
-          "role": "Soft pastel apricot for numbers and constants",
+          "role": "Numeric literals and constants",
           "contrast": 4.7
         },
         {
@@ -685,7 +685,7 @@ export const UPLIGHT_DATA = {
           "hex": "#3266BC",
           "rgb": "rgb(50, 102, 188)",
           "hsl": "hsl(217, 58%, 47%)",
-          "role": "Airy powder blue for fields and JSON keys",
+          "role": "Fields and object keys",
           "contrast": 5.6
         },
         {
@@ -695,7 +695,7 @@ export const UPLIGHT_DATA = {
           "hex": "#BA416C",
           "rgb": "rgb(186, 65, 108)",
           "hsl": "hsl(339, 48%, 49%)",
-          "role": "Soft sakura blossom for attributes and macros",
+          "role": "Attributes and macros",
           "contrast": 5.2
         },
         {
@@ -705,7 +705,7 @@ export const UPLIGHT_DATA = {
           "hex": "#60728A",
           "rgb": "rgb(96, 114, 138)",
           "hsl": "hsl(214, 18%, 46%)",
-          "role": "Cool mist steel for operators and punctuation",
+          "role": "Operators and punctuation",
           "contrast": 4.9
         },
         {
@@ -715,7 +715,7 @@ export const UPLIGHT_DATA = {
           "hex": "#74859C",
           "rgb": "rgb(116, 133, 156)",
           "hsl": "hsl(214, 17%, 53%)",
-          "role": "Serene slate blue for comments and docstrings",
+          "role": "Comments and docstrings",
           "contrast": 3.8
         },
         {
@@ -725,7 +725,7 @@ export const UPLIGHT_DATA = {
           "hex": "#C83E4F",
           "rgb": "rgb(200, 62, 79)",
           "hsl": "hsl(353, 56%, 51%)",
-          "role": "Soft pastel coral for markup tags and errors",
+          "role": "Markup tags and diagnostics",
           "contrast": 4.9
         },
         {
@@ -735,7 +735,7 @@ export const UPLIGHT_DATA = {
           "hex": "#188054",
           "rgb": "rgb(24, 128, 84)",
           "hsl": "hsl(155, 68%, 30%)",
-          "role": "Passed checks and added Git lines",
+          "role": "Passing checks and added diff lines",
           "contrast": 4.9
         },
         {
@@ -745,7 +745,7 @@ export const UPLIGHT_DATA = {
           "hex": "#A46608",
           "rgb": "rgb(164, 102, 8)",
           "hsl": "hsl(36, 91%, 34%)",
-          "role": "Compiler warnings and hotspots",
+          "role": "Compiler warnings",
           "contrast": 4.7
         },
         {
@@ -755,7 +755,7 @@ export const UPLIGHT_DATA = {
           "hex": "#C83E4F",
           "rgb": "rgb(200, 62, 79)",
           "hsl": "hsl(353, 56%, 51%)",
-          "role": "Errors, breakpoints, deleted lines",
+          "role": "Errors, breakpoints, and deleted lines",
           "contrast": 4.9
         },
         {
@@ -765,7 +765,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1F6FE0",
           "rgb": "rgb(31, 111, 224)",
           "hsl": "hsl(215, 76%, 50%)",
-          "role": "LSP info hints and modified lines",
+          "role": "LSP hints and modified diff lines",
           "contrast": 4.8
         },
         {
@@ -934,7 +934,7 @@ export const UPLIGHT_DATA = {
       "id": "uplight-dusk",
       "name": "UpLight Dusk",
       "mode": "dark",
-      "tagline": "Serene twilight-sky blue surfaces with airy cloud-pastel syntax tuned for calm evening focus.",
+      "tagline": "Soft navy canvas with sky blue keywords and light pastel syntax.",
       "ui": {
         "bgChrome": "#121722",
         "bgCanvas": "#171D29",
@@ -999,7 +999,7 @@ export const UPLIGHT_DATA = {
           "hex": "#121722",
           "rgb": "rgb(18, 23, 34)",
           "hsl": "hsl(221, 31%, 10%)",
-          "role": "Outer rail, titlebar, and statusbar surface",
+          "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1.1
         },
         {
@@ -1009,7 +1009,7 @@ export const UPLIGHT_DATA = {
           "hex": "#171D29",
           "rgb": "rgb(23, 29, 41)",
           "hsl": "hsl(220, 28%, 13%)",
-          "role": "Primary editor and terminal canvas",
+          "role": "Editor and terminal background",
           "contrast": 1
         },
         {
@@ -1019,7 +1019,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1C2332",
           "rgb": "rgb(28, 35, 50)",
           "hsl": "hsl(221, 28%, 15%)",
-          "role": "Sidebars, tool docks, and quiet panels",
+          "role": "Sidebars and secondary panels",
           "contrast": 1.1
         },
         {
@@ -1029,7 +1029,7 @@ export const UPLIGHT_DATA = {
           "hex": "#252E40",
           "rgb": "rgb(37, 46, 64)",
           "hsl": "hsl(220, 27%, 20%)",
-          "role": "Active tab, hover pills, and popovers",
+          "role": "Active tab, hover states, and popovers",
           "contrast": 1.2
         },
         {
@@ -1059,7 +1059,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F0F5FC",
           "rgb": "rgb(240, 245, 252)",
           "hsl": "hsl(215, 67%, 96%)",
-          "role": "Main code identifiers and UI headings",
+          "role": "Code identifiers and headings",
           "contrast": 15.4
         },
         {
@@ -1069,7 +1069,7 @@ export const UPLIGHT_DATA = {
           "hex": "#A1B0C6",
           "rgb": "rgb(161, 176, 198)",
           "hsl": "hsl(216, 25%, 70%)",
-          "role": "Labels, breadcrumbs, and secondary UI",
+          "role": "Labels and breadcrumbs",
           "contrast": 7.7
         },
         {
@@ -1079,7 +1079,7 @@ export const UPLIGHT_DATA = {
           "hex": "#6B7B94",
           "rgb": "rgb(107, 123, 148)",
           "hsl": "hsl(217, 16%, 50%)",
-          "role": "Line numbers, hints, and placeholders",
+          "role": "Line numbers and placeholders",
           "contrast": 3.9
         },
         {
@@ -1089,7 +1089,7 @@ export const UPLIGHT_DATA = {
           "hex": "#84C4FF",
           "rgb": "rgb(132, 196, 255)",
           "hsl": "hsl(209, 100%, 76%)",
-          "role": "Signature language accent, focus, and cursor",
+          "role": "Focus indicator and cursor",
           "contrast": 9.1
         },
         {
@@ -1099,7 +1099,7 @@ export const UPLIGHT_DATA = {
           "hex": "#84C4FF",
           "rgb": "rgb(132, 196, 255)",
           "hsl": "hsl(209, 100%, 76%)",
-          "role": "Signature sky blue for func, class, import, return",
+          "role": "Keywords: func, class, import, return",
           "contrast": 9.1
         },
         {
@@ -1109,7 +1109,7 @@ export const UPLIGHT_DATA = {
           "hex": "#8CE8F4",
           "rgb": "rgb(140, 232, 244)",
           "hsl": "hsl(187, 83%, 75%)",
-          "role": "Glacier cyan for function definitions and calls",
+          "role": "Function declarations and calls",
           "contrast": 12
         },
         {
@@ -1119,7 +1119,7 @@ export const UPLIGHT_DATA = {
           "hex": "#8CE8CE",
           "rgb": "rgb(140, 232, 206)",
           "hsl": "hsl(163, 67%, 73%)",
-          "role": "Clear seafoam for classes, structs, and types",
+          "role": "Types, classes, and structs",
           "contrast": 11.7
         },
         {
@@ -1129,7 +1129,7 @@ export const UPLIGHT_DATA = {
           "hex": "#AAE8AE",
           "rgb": "rgb(170, 232, 174)",
           "hsl": "hsl(124, 57%, 79%)",
-          "role": "Fresh pastel mint for string literals",
+          "role": "String literals",
           "contrast": 11.9
         },
         {
@@ -1139,7 +1139,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F8C89E",
           "rgb": "rgb(248, 200, 158)",
           "hsl": "hsl(28, 87%, 80%)",
-          "role": "Soft pastel apricot for numbers and constants",
+          "role": "Numeric literals and constants",
           "contrast": 11
         },
         {
@@ -1149,7 +1149,7 @@ export const UPLIGHT_DATA = {
           "hex": "#B8D8FC",
           "rgb": "rgb(184, 216, 252)",
           "hsl": "hsl(212, 92%, 85%)",
-          "role": "Airy powder blue for fields and JSON keys",
+          "role": "Fields and object keys",
           "contrast": 11.5
         },
         {
@@ -1159,7 +1159,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F7B5C7",
           "rgb": "rgb(247, 181, 199)",
           "hsl": "hsl(344, 80%, 84%)",
-          "role": "Soft sakura blossom for attributes and macros",
+          "role": "Attributes and macros",
           "contrast": 10
         },
         {
@@ -1169,7 +1169,7 @@ export const UPLIGHT_DATA = {
           "hex": "#9BAEC7",
           "rgb": "rgb(155, 174, 199)",
           "hsl": "hsl(214, 28%, 69%)",
-          "role": "Cool mist steel for operators and punctuation",
+          "role": "Operators and punctuation",
           "contrast": 7.5
         },
         {
@@ -1179,7 +1179,7 @@ export const UPLIGHT_DATA = {
           "hex": "#7D8FA8",
           "rgb": "rgb(125, 143, 168)",
           "hsl": "hsl(215, 20%, 57%)",
-          "role": "Serene slate blue for comments and docstrings",
+          "role": "Comments and docstrings",
           "contrast": 5.1
         },
         {
@@ -1189,7 +1189,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F6A6AC",
           "rgb": "rgb(246, 166, 172)",
           "hsl": "hsl(356, 82%, 81%)",
-          "role": "Soft pastel coral for markup tags and errors",
+          "role": "Markup tags and diagnostics",
           "contrast": 8.8
         },
         {
@@ -1199,7 +1199,7 @@ export const UPLIGHT_DATA = {
           "hex": "#92E6BE",
           "rgb": "rgb(146, 230, 190)",
           "hsl": "hsl(151, 63%, 74%)",
-          "role": "Passed checks and added Git lines",
+          "role": "Passing checks and added diff lines",
           "contrast": 11.5
         },
         {
@@ -1209,7 +1209,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F6DB96",
           "rgb": "rgb(246, 219, 150)",
           "hsl": "hsl(43, 84%, 78%)",
-          "role": "Compiler warnings and hotspots",
+          "role": "Compiler warnings",
           "contrast": 12.5
         },
         {
@@ -1219,7 +1219,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F6A6AC",
           "rgb": "rgb(246, 166, 172)",
           "hsl": "hsl(356, 82%, 81%)",
-          "role": "Errors, breakpoints, deleted lines",
+          "role": "Errors, breakpoints, and deleted lines",
           "contrast": 8.8
         },
         {
@@ -1229,7 +1229,7 @@ export const UPLIGHT_DATA = {
           "hex": "#84C4FF",
           "rgb": "rgb(132, 196, 255)",
           "hsl": "hsl(209, 100%, 76%)",
-          "role": "LSP info hints and modified lines",
+          "role": "LSP hints and modified diff lines",
           "contrast": 9.1
         },
         {
@@ -1398,7 +1398,7 @@ export const UPLIGHT_DATA = {
       "id": "uplight-paper",
       "name": "UpLight Paper",
       "mode": "light",
-      "tagline": "Warm sunlit cotton-paper canvas paired with clear azure and botanical pastel mineral inks.",
+      "tagline": "Warm off-white canvas with azure keywords and muted pastel syntax.",
       "ui": {
         "bgChrome": "#F3F1EC",
         "bgCanvas": "#FAF9F6",
@@ -1463,7 +1463,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F3F1EC",
           "rgb": "rgb(243, 241, 236)",
           "hsl": "hsl(43, 23%, 94%)",
-          "role": "Outer rail, titlebar, and statusbar surface",
+          "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1.1
         },
         {
@@ -1473,7 +1473,7 @@ export const UPLIGHT_DATA = {
           "hex": "#FAF9F6",
           "rgb": "rgb(250, 249, 246)",
           "hsl": "hsl(45, 29%, 97%)",
-          "role": "Primary editor and terminal canvas",
+          "role": "Editor and terminal background",
           "contrast": 1
         },
         {
@@ -1483,7 +1483,7 @@ export const UPLIGHT_DATA = {
           "hex": "#F6F4EF",
           "rgb": "rgb(246, 244, 239)",
           "hsl": "hsl(43, 28%, 95%)",
-          "role": "Sidebars, tool docks, and quiet panels",
+          "role": "Sidebars and secondary panels",
           "contrast": 1
         },
         {
@@ -1493,7 +1493,7 @@ export const UPLIGHT_DATA = {
           "hex": "#ECE9E2",
           "rgb": "rgb(236, 233, 226)",
           "hsl": "hsl(42, 21%, 91%)",
-          "role": "Active tab, hover pills, and popovers",
+          "role": "Active tab, hover states, and popovers",
           "contrast": 1.2
         },
         {
@@ -1523,7 +1523,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1C2430",
           "rgb": "rgb(28, 36, 48)",
           "hsl": "hsl(216, 26%, 15%)",
-          "role": "Main code identifiers and UI headings",
+          "role": "Code identifiers and headings",
           "contrast": 14.8
         },
         {
@@ -1533,7 +1533,7 @@ export const UPLIGHT_DATA = {
           "hex": "#546275",
           "rgb": "rgb(84, 98, 117)",
           "hsl": "hsl(215, 16%, 39%)",
-          "role": "Labels, breadcrumbs, and secondary UI",
+          "role": "Labels and breadcrumbs",
           "contrast": 5.9
         },
         {
@@ -1543,7 +1543,7 @@ export const UPLIGHT_DATA = {
           "hex": "#8590A0",
           "rgb": "rgb(133, 144, 160)",
           "hsl": "hsl(216, 12%, 57%)",
-          "role": "Line numbers, hints, and placeholders",
+          "role": "Line numbers and placeholders",
           "contrast": 3.1
         },
         {
@@ -1553,7 +1553,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1E6AD6",
           "rgb": "rgb(30, 106, 214)",
           "hsl": "hsl(215, 75%, 48%)",
-          "role": "Signature language accent, focus, and cursor",
+          "role": "Focus indicator and cursor",
           "contrast": 4.9
         },
         {
@@ -1563,7 +1563,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1E6AD6",
           "rgb": "rgb(30, 106, 214)",
           "hsl": "hsl(215, 75%, 48%)",
-          "role": "Signature sky blue for func, class, import, return",
+          "role": "Keywords: func, class, import, return",
           "contrast": 4.9
         },
         {
@@ -1573,7 +1573,7 @@ export const UPLIGHT_DATA = {
           "hex": "#087B94",
           "rgb": "rgb(8, 123, 148)",
           "hsl": "hsl(191, 90%, 31%)",
-          "role": "Glacier cyan for function definitions and calls",
+          "role": "Function declarations and calls",
           "contrast": 4.7
         },
         {
@@ -1583,7 +1583,7 @@ export const UPLIGHT_DATA = {
           "hex": "#0B7E70",
           "rgb": "rgb(11, 126, 112)",
           "hsl": "hsl(173, 84%, 27%)",
-          "role": "Clear seafoam for classes, structs, and types",
+          "role": "Types, classes, and structs",
           "contrast": 4.7
         },
         {
@@ -1593,7 +1593,7 @@ export const UPLIGHT_DATA = {
           "hex": "#227D43",
           "rgb": "rgb(34, 125, 67)",
           "hsl": "hsl(142, 57%, 31%)",
-          "role": "Fresh pastel mint for string literals",
+          "role": "String literals",
           "contrast": 4.9
         },
         {
@@ -1603,7 +1603,7 @@ export const UPLIGHT_DATA = {
           "hex": "#B6541E",
           "rgb": "rgb(182, 84, 30)",
           "hsl": "hsl(21, 72%, 42%)",
-          "role": "Soft pastel apricot for numbers and constants",
+          "role": "Numeric literals and constants",
           "contrast": 4.7
         },
         {
@@ -1613,7 +1613,7 @@ export const UPLIGHT_DATA = {
           "hex": "#3060B2",
           "rgb": "rgb(48, 96, 178)",
           "hsl": "hsl(218, 58%, 44%)",
-          "role": "Airy powder blue for fields and JSON keys",
+          "role": "Fields and object keys",
           "contrast": 5.8
         },
         {
@@ -1623,7 +1623,7 @@ export const UPLIGHT_DATA = {
           "hex": "#B33E68",
           "rgb": "rgb(179, 62, 104)",
           "hsl": "hsl(338, 49%, 47%)",
-          "role": "Soft sakura blossom for attributes and macros",
+          "role": "Attributes and macros",
           "contrast": 5.2
         },
         {
@@ -1633,7 +1633,7 @@ export const UPLIGHT_DATA = {
           "hex": "#607085",
           "rgb": "rgb(96, 112, 133)",
           "hsl": "hsl(214, 16%, 45%)",
-          "role": "Cool mist steel for operators and punctuation",
+          "role": "Operators and punctuation",
           "contrast": 4.8
         },
         {
@@ -1643,7 +1643,7 @@ export const UPLIGHT_DATA = {
           "hex": "#768498",
           "rgb": "rgb(118, 132, 152)",
           "hsl": "hsl(215, 14%, 53%)",
-          "role": "Serene slate blue for comments and docstrings",
+          "role": "Comments and docstrings",
           "contrast": 3.6
         },
         {
@@ -1653,7 +1653,7 @@ export const UPLIGHT_DATA = {
           "hex": "#C23B4B",
           "rgb": "rgb(194, 59, 75)",
           "hsl": "hsl(353, 53%, 50%)",
-          "role": "Soft pastel coral for markup tags and errors",
+          "role": "Markup tags and diagnostics",
           "contrast": 5
         },
         {
@@ -1663,7 +1663,7 @@ export const UPLIGHT_DATA = {
           "hex": "#177B50",
           "rgb": "rgb(23, 123, 80)",
           "hsl": "hsl(154, 68%, 29%)",
-          "role": "Passed checks and added Git lines",
+          "role": "Passing checks and added diff lines",
           "contrast": 5
         },
         {
@@ -1673,7 +1673,7 @@ export const UPLIGHT_DATA = {
           "hex": "#9E6208",
           "rgb": "rgb(158, 98, 8)",
           "hsl": "hsl(36, 90%, 33%)",
-          "role": "Compiler warnings and hotspots",
+          "role": "Compiler warnings",
           "contrast": 4.7
         },
         {
@@ -1683,7 +1683,7 @@ export const UPLIGHT_DATA = {
           "hex": "#C23B4B",
           "rgb": "rgb(194, 59, 75)",
           "hsl": "hsl(353, 53%, 50%)",
-          "role": "Errors, breakpoints, deleted lines",
+          "role": "Errors, breakpoints, and deleted lines",
           "contrast": 5
         },
         {
@@ -1693,7 +1693,7 @@ export const UPLIGHT_DATA = {
           "hex": "#1E6AD6",
           "rgb": "rgb(30, 106, 214)",
           "hsl": "hsl(215, 75%, 48%)",
-          "role": "LSP info hints and modified lines",
+          "role": "LSP hints and modified diff lines",
           "contrast": 4.9
         },
         {

@@ -3,10 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const repoDir = path.resolve(rootDir, "..");
 const distDir = path.join(rootDir, "dist");
 const cssPath = path.join(rootDir, "src/styles/app.css");
 const css = fs.readFileSync(cssPath, "utf8");
 const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+const readme = fs.readFileSync(path.join(repoDir, "README.md"), "utf8");
 const tokensRaw = fs.readFileSync(path.join(distDir, "themes/tokens/uplight.json"), "utf8");
 
 function hasAlphaWebp(filePath) {
@@ -18,7 +20,6 @@ function hasAlphaWebp(filePath) {
     ).trim();
     return out.includes("a");
   } catch {
-    // If ffprobe is absent on CI runner, verify VP8X alpha bit in RIFF/WEBP header
     const buf = fs.readFileSync(filePath);
     if (buf.length >= 21 && buf.toString("ascii", 12, 16) === "VP8X") {
       return (buf[20] & 0x10) !== 0;
@@ -27,12 +28,18 @@ function hasAlphaWebp(filePath) {
   }
 }
 
+const forbiddenPunctuation = /[\u2013\u2014\u00B7\u2022\u30FB]/;
+const koreanChars = /[\uAC00-\uD7A3]/;
+
 const checks = [
   ["dist/index.html exists", fs.existsSync(path.join(distDir, "index.html"))],
   ["dist/palette/index.html exists", fs.existsSync(path.join(distDir, "palette/index.html"))],
   ["dist/guides/index.html exists", fs.existsSync(path.join(distDir, "guides/index.html"))],
   ["favicon.svg exact up logo", fs.existsSync(path.join(distDir, "favicon.svg"))],
-  ["zero box-shadow in UI CSS", !/box-shadow\s*:/i.test(css)],
+  ["zero CSS shadows in UI CSS", !/(box-shadow|drop-shadow|text-shadow)\s*:/i.test(css)],
+  ["zero em/en-dash or middle dot in rendered HTML", !forbiddenPunctuation.test(indexHtml)],
+  ["zero em/en-dash or middle dot in README", !forbiddenPunctuation.test(readme)],
+  ["zero Korean characters in README or HTML", !koreanChars.test(readme) && !koreanChars.test(indexHtml)],
   ["signature sky blue (#6FB8FF) present in tokens", tokensRaw.includes("#6FB8FF")],
   ["zero legacy violet (#C084FC/#7C3AED) in tokens", !/#C084FC|#7C3AED/i.test(tokensRaw)],
   ["zero legacy violet (#C084FC/#7C3AED) in HTML", !/#C084FC|#7C3AED/i.test(indexHtml)],
@@ -48,9 +55,9 @@ const checks = [
       return [`guide_${id}_${m}.webp exists with transparent alpha`, fs.existsSync(p) && hasAlphaWebp(p)];
     })
   ),
-  ["SSR rendered StudioPlayground", indexHtml.includes("Live Editable")],
-  ["SSR rendered structured Palette Showcase", indexHtml.includes("COLOR PALETTE") && indexHtml.includes("16-Color ANSI Terminal Matrix")],
-  ["SSR rendered Installation Guides", indexHtml.includes("INSTALLATION") && indexHtml.includes("Step-by-step setup")],
+  ["SSR rendered StudioPlayground", indexHtml.includes("Editable") && indexHtml.includes("UpStudio")],
+  ["SSR rendered Palette section", indexHtml.includes(">Palette<") && indexHtml.includes("ANSI 16")],
+  ["SSR rendered Install section", indexHtml.includes(">Install<") && indexHtml.includes("UpStudio and UpTerm")],
 ];
 
 let failed = 0;

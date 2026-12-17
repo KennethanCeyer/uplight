@@ -36,7 +36,7 @@ export function App() {
       <header className="ul-header">
         <div className="ul-wrap ul-header-inner">
           <a href="/" className="ul-brand">
-            <svg viewBox="0 0 160 112" width="24" height="17" aria-hidden="true">
+            <svg viewBox="0 0 160 112" width="22" height="16" aria-hidden="true">
               <path fill="currentColor" d={UP_LOGO_PATH} />
             </svg>
             <span>UpLight</span>
@@ -45,7 +45,7 @@ export function App() {
           <nav className="ul-nav" aria-label="Primary">
             <a href="#playground">Playground</a>
             <a href="#palette">Palette</a>
-            <a href="#guides">Setup Guides</a>
+            <a href="#guides">Install</a>
           </nav>
 
           <div className="ul-header-right">
@@ -75,18 +75,17 @@ export function App() {
         <section id="playground" className="ul-hero">
           <div className="ul-hero-top">
             <div>
-              <span className="ul-eyebrow"><i className="ri-sparkling-line" /> STANDARD COLOR THEME FOR THE UP ECOSYSTEM</span>
-              <h1>Clear pastel syntax. Quiet chrome.</h1>
+              <h1>UpLight</h1>
               <p className="ul-lead">
-                UpLight anchors <code>func</code> and language keywords in luminous sky blue, paired with glacier cyan, seafoam, mint, and warm pastel accents on flat tonal surfaces across UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal.
+                Pastel color theme with sky blue keywords for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, macOS Terminal, and Microsoft Terminal.
               </p>
             </div>
             <div className="ul-hero-ctas">
               <a href="#guides" className="ul-btn-primary">
-                <i className="ri-download-2-line" /> Install Guides
+                <i className="ri-download-2-line" /> Install
               </a>
               <a href="#palette" className="ul-btn-secondary">
-                <i className="ri-palette-line" /> Explore Palette
+                <i className="ri-palette-line" /> Palette
               </a>
             </div>
           </div>
@@ -117,9 +116,9 @@ export function App() {
             <svg viewBox="0 0 160 112" width="18" height="13" aria-hidden="true">
               <path fill="currentColor" d={UP_LOGO_PATH} />
             </svg>
-            <span>UpLight v0.1.0 · Apache-2.0</span>
+            <span>UpLight 0.1.0, Apache-2.0</span>
           </span>
-          <span>Built in pure up &amp; .upx · Official theme standard for UpStudio and UpTerm</span>
+          <span>Built with up and upx</span>
         </div>
       </footer>
     </div>

@@ -82,7 +82,7 @@ class UpLightTheme {
     diffModified: str
     diffDeleted: str
 
-    # 16-color ANSI palette (0..15) aligned with UpTerm / iTerm2 / Windows Terminal
+    # 16 ANSI color slots (0..15) aligned with UpTerm, iTerm2, and Windows Terminal
     ansi: List<str>
 
     func init(id: str, name: str, mode: str, tagline: str) {
@@ -132,32 +132,32 @@ class UpLightTheme {
 
     func swatches() -> List<PaletteSwatch> {
         out: List<PaletteSwatch> = []
-        out.push(PaletteSwatch("ui", "bgChrome", "Chrome", this.bgChrome, "Outer rail, titlebar, and statusbar surface"))
-        out.push(PaletteSwatch("ui", "bgCanvas", "Canvas", this.bgCanvas, "Primary editor and terminal canvas"))
-        out.push(PaletteSwatch("ui", "bgSubtle", "Subtle", this.bgSubtle, "Sidebars, tool docks, and quiet panels"))
-        out.push(PaletteSwatch("ui", "bgElevated", "Elevated", this.bgElevated, "Active tab, hover pills, and popovers"))
+        out.push(PaletteSwatch("ui", "bgChrome", "Chrome", this.bgChrome, "Outer rail, titlebar, and statusbar"))
+        out.push(PaletteSwatch("ui", "bgCanvas", "Canvas", this.bgCanvas, "Editor and terminal background"))
+        out.push(PaletteSwatch("ui", "bgSubtle", "Subtle", this.bgSubtle, "Sidebars and secondary panels"))
+        out.push(PaletteSwatch("ui", "bgElevated", "Elevated", this.bgElevated, "Active tab, hover states, and popovers"))
         out.push(PaletteSwatch("ui", "bgActive", "Active", this.bgActive, "Selected list rows and active controls"))
         out.push(PaletteSwatch("ui", "bgSelection", "Selection", this.bgSelection, "Editor and terminal text selection"))
-        out.push(PaletteSwatch("ui", "textPrimary", "Primary Ink", this.textPrimary, "Main code identifiers and UI headings"))
-        out.push(PaletteSwatch("ui", "textSecondary", "Secondary Ink", this.textSecondary, "Labels, breadcrumbs, and secondary UI"))
-        out.push(PaletteSwatch("ui", "textMuted", "Muted Ink", this.textMuted, "Line numbers, hints, and placeholders"))
-        out.push(PaletteSwatch("ui", "accent", "Sky Accent", this.accent, "Signature language accent, focus, and cursor"))
+        out.push(PaletteSwatch("ui", "textPrimary", "Primary Ink", this.textPrimary, "Code identifiers and headings"))
+        out.push(PaletteSwatch("ui", "textSecondary", "Secondary Ink", this.textSecondary, "Labels and breadcrumbs"))
+        out.push(PaletteSwatch("ui", "textMuted", "Muted Ink", this.textMuted, "Line numbers and placeholders"))
+        out.push(PaletteSwatch("ui", "accent", "Sky Accent", this.accent, "Focus indicator and cursor"))
 
-        out.push(PaletteSwatch("syntax", "synKeyword", "Keyword", this.synKeyword, "Signature sky blue for func, class, import, return"))
-        out.push(PaletteSwatch("syntax", "synFunc", "Function", this.synFunc, "Glacier cyan for function definitions and calls"))
-        out.push(PaletteSwatch("syntax", "synType", "Type", this.synType, "Clear seafoam for classes, structs, and types"))
-        out.push(PaletteSwatch("syntax", "synString", "String", this.synString, "Fresh pastel mint for string literals"))
-        out.push(PaletteSwatch("syntax", "synNumber", "Number / Const", this.synNumber, "Soft pastel apricot for numbers and constants"))
-        out.push(PaletteSwatch("syntax", "synProperty", "Property / Key", this.synProperty, "Airy powder blue for fields and JSON keys"))
-        out.push(PaletteSwatch("syntax", "synDecorator", "Decorator", this.synDecorator, "Soft sakura blossom for attributes and macros"))
-        out.push(PaletteSwatch("syntax", "synOperator", "Operator", this.synOperator, "Cool mist steel for operators and punctuation"))
-        out.push(PaletteSwatch("syntax", "synComment", "Comment", this.synComment, "Serene slate blue for comments and docstrings"))
-        out.push(PaletteSwatch("syntax", "synTag", "Tag / Error", this.synTag, "Soft pastel coral for markup tags and errors"))
+        out.push(PaletteSwatch("syntax", "synKeyword", "Keyword", this.synKeyword, "Keywords: func, class, import, return"))
+        out.push(PaletteSwatch("syntax", "synFunc", "Function", this.synFunc, "Function declarations and calls"))
+        out.push(PaletteSwatch("syntax", "synType", "Type", this.synType, "Types, classes, and structs"))
+        out.push(PaletteSwatch("syntax", "synString", "String", this.synString, "String literals"))
+        out.push(PaletteSwatch("syntax", "synNumber", "Number / Const", this.synNumber, "Numeric literals and constants"))
+        out.push(PaletteSwatch("syntax", "synProperty", "Property / Key", this.synProperty, "Fields and object keys"))
+        out.push(PaletteSwatch("syntax", "synDecorator", "Decorator", this.synDecorator, "Attributes and macros"))
+        out.push(PaletteSwatch("syntax", "synOperator", "Operator", this.synOperator, "Operators and punctuation"))
+        out.push(PaletteSwatch("syntax", "synComment", "Comment", this.synComment, "Comments and docstrings"))
+        out.push(PaletteSwatch("syntax", "synTag", "Tag / Error", this.synTag, "Markup tags and diagnostics"))
 
-        out.push(PaletteSwatch("semantic", "statusSuccess", "Success / Add", this.statusSuccess, "Passed checks and added Git lines"))
-        out.push(PaletteSwatch("semantic", "statusWarning", "Warning", this.statusWarning, "Compiler warnings and hotspots"))
-        out.push(PaletteSwatch("semantic", "statusError", "Error / Del", this.statusError, "Errors, breakpoints, deleted lines"))
-        out.push(PaletteSwatch("semantic", "statusInfo", "Info / Mod", this.statusInfo, "LSP info hints and modified lines"))
+        out.push(PaletteSwatch("semantic", "statusSuccess", "Success / Add", this.statusSuccess, "Passing checks and added diff lines"))
+        out.push(PaletteSwatch("semantic", "statusWarning", "Warning", this.statusWarning, "Compiler warnings"))
+        out.push(PaletteSwatch("semantic", "statusError", "Error / Del", this.statusError, "Errors, breakpoints, and deleted lines"))
+        out.push(PaletteSwatch("semantic", "statusInfo", "Info / Mod", this.statusInfo, "LSP hints and modified diff lines"))
 
         ansiNames = [
             "ANSI 0 Black", "ANSI 1 Red", "ANSI 2 Green", "ANSI 3 Yellow",
@@ -257,7 +257,7 @@ func uplightDark() -> UpLightTheme {
         "uplight-dark",
         "UpLight Dark",
         "dark",
-        "Deep night-sky slate with luminous clear-pastel sky blue, glacier cyan, and seafoam syntax."
+        "Dark slate canvas with sky blue keywords and pastel syntax."
     )
 }
 
@@ -266,7 +266,7 @@ func uplightLight() -> UpLightTheme {
         "uplight-light",
         "UpLight Light",
         "light",
-        "Crisp morning-sky daylight studio surfaces with clear azure, aqua, and botanical mineral syntax."
+        "White canvas with azure keywords and readable pastel syntax."
     )
     t.bgChrome = "#F3F6FA"
     t.bgCanvas = "#FFFFFF"
@@ -313,7 +313,7 @@ func uplightDusk() -> UpLightTheme {
     t = uplightDark()
     t.id = "uplight-dusk"
     t.name = "UpLight Dusk"
-    t.tagline = "Serene twilight-sky blue surfaces with airy cloud-pastel syntax tuned for calm evening focus."
+    t.tagline = "Soft navy canvas with sky blue keywords and light pastel syntax."
     t.bgChrome = "#121722"
     t.bgCanvas = "#171D29"
     t.bgSubtle = "#1C2332"
@@ -359,7 +359,7 @@ func uplightPaper() -> UpLightTheme {
     t = uplightLight()
     t.id = "uplight-paper"
     t.name = "UpLight Paper"
-    t.tagline = "Warm sunlit cotton-paper canvas paired with clear azure and botanical pastel mineral inks."
+    t.tagline = "Warm off-white canvas with azure keywords and muted pastel syntax."
     t.bgChrome = "#F3F1EC"
     t.bgCanvas = "#FAF9F6"
     t.bgSubtle = "#F6F4EF"

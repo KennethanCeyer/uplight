@@ -261,7 +261,7 @@ echo "Applying UpLight standard theme: $THEME"
 mkdir -p "$HOME/.config/upterm/themes"
 cp themes/upterm/uplight-dark.colortheme "$HOME/.config/upterm/themes/"
 open themes/iterm2/UpLight-Dark.itermcolors
-echo "Done — restart or switch theme in Cmd+K"`
+echo "Done. Restart or switch theme with Cmd+K Cmd+T."`
   }
 ];
 

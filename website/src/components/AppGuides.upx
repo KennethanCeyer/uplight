@@ -35,16 +35,16 @@ function buildGuides(selectedVariant) {
   return [
     {
       id: "upstudio-upterm",
-      name: "UpStudio & UpTerm",
-      platform: "macOS · Windows · Linux",
+      name: "UpStudio and UpTerm",
+      platform: "macOS, Windows, Linux",
       icon: "ri-flashlight-line",
       imageDark: "/images/guide_upstudio_dark.webp",
       imageLight: "/images/guide_upstudio_light.webp",
-      caption: "Real UpStudio native desktop capture running UpLight Dark & Light",
+      caption: "UpStudio running UpLight",
       osList: ["macOS", "Linux", "Windows"],
       downloads: [
-        { label: `${slug}.json (UpStudio)`, href: `/themes/upstudio/${slug}.json` },
-        { label: `${slug}.colortheme (UpTerm)`, href: `/themes/upterm/${slug}.colortheme` }
+        { label: `${slug}.json`, href: `/themes/upstudio/${slug}.json` },
+        { label: `${slug}.colortheme`, href: `/themes/upterm/${slug}.colortheme` }
       ],
       paths: {
         macOS: "~/.config/upterm/themes/",
@@ -53,108 +53,105 @@ function buildGuides(selectedVariant) {
       },
       stepsByOs: {
         macOS: [
-          "UpStudio and UpTerm include all 4 UpLight variants (Dark, Light, Dusk, Paper) out of the box.",
-          "In UpStudio, press Cmd + Shift + T (or click the Settings gear -> Preferences & UpLight Color Theme) to switch variants live.",
-          "In UpTerm, run `upterm --theme uplight-dark` or switch anytime via `@theme uplight-light` in the command bar.",
-          "To load a custom .colortheme file, drop it in ~/.config/upterm/themes/ and restart UpTerm."
+          "UpStudio and UpTerm include all 4 variants (Dark, Light, Dusk, Paper) by default.",
+          "In UpStudio, press Cmd + Shift + T or open Preferences to switch variants.",
+          "In UpTerm, run `upterm --theme uplight-dark` or switch live with `@theme uplight-light`.",
+          "Place custom .colortheme files in ~/.config/upterm/themes/ to override defaults."
         ],
         Linux: [
-          "UpStudio and UpTerm ship with UpLight Dark, Light, Dusk, and Paper built in.",
-          "In UpStudio, press Ctrl + Shift + T or open Preferences to switch between all 4 variants instantly.",
-          "In UpTerm, pass `--theme uplight-dark` (or `uplight-light`, `uplight-dusk`, `uplight-paper`) on launch.",
-          "Custom .colortheme overrides live in ~/.config/upterm/themes/."
+          "UpStudio and UpTerm include all 4 variants by default.",
+          "In UpStudio, press Ctrl + Shift + T or open Preferences to switch variants.",
+          "In UpTerm, pass `--theme uplight-dark` (or `uplight-light`, `uplight-dusk`, `uplight-paper`).",
+          "Place custom .colortheme files in ~/.config/upterm/themes/."
         ],
         Windows: [
-          "UpStudio and UpTerm include all 4 UpLight variants natively on Windows.",
-          "In UpStudio, press Ctrl + Shift + T or click the theme switcher in the top toolbar.",
-          "In UpTerm, launch with `upterm.exe --theme uplight-dark` or place custom files in %APPDATA%\\upterm\\themes\\.",
-          "Your chosen variant persists automatically across restarts."
+          "UpStudio and UpTerm include all 4 variants by default.",
+          "In UpStudio, press Ctrl + Shift + T or open Preferences to switch variants.",
+          "In UpTerm, launch with `upterm.exe --theme uplight-dark`.",
+          "Place custom .colortheme files in %APPDATA%\\upterm\\themes\\."
         ]
       },
       snippetByOs: {
-        macOS: `# Launch UpStudio or UpTerm directly with ${t.name}
+        macOS: `# Launch with ${t.name}
 upstudio --theme ${slug} .
 upterm --theme ${slug}
 
-# Optional: install latest .colortheme override
+# Optional .colortheme override
 mkdir -p ~/.config/upterm/themes
 curl -fsSL ${RAW_BASE}/upterm/${slug}.colortheme -o ~/.config/upterm/themes/${slug}.colortheme`,
-        Linux: `# Launch UpStudio or UpTerm directly with ${t.name}
+        Linux: `# Launch with ${t.name}
 upstudio --theme ${slug} .
 upterm --theme ${slug}
 
-# Optional: install latest .colortheme override
+# Optional .colortheme override
 mkdir -p ~/.config/upterm/themes
 curl -fsSL ${RAW_BASE}/upterm/${slug}.colortheme -o ~/.config/upterm/themes/${slug}.colortheme`,
-        Windows: `# PowerShell — launch with ${t.name}
+        Windows: `# Launch with ${t.name}
 upstudio.exe --theme ${slug} .
 upterm.exe --theme ${slug}
 
-# Optional: install latest .colortheme override
+# Optional .colortheme override
 New-Item -ItemType Directory -Force "$env:APPDATA\\upterm\\themes" | Out-Null
 Invoke-WebRequest "${RAW_BASE}/upterm/${slug}.colortheme" -OutFile "$env:APPDATA\\upterm\\themes\\${slug}.colortheme"`
       }
     },
     {
       id: "vscode",
-      name: "VS Code & Cursor",
-      platform: "VS Code · Cursor · Windsurf",
+      name: "VS Code and Cursor",
+      platform: "VS Code, Cursor, Windsurf",
       icon: "ri-code-box-line",
       imageDark: "/images/guide_vscode_dark.webp",
       imageLight: "/images/guide_vscode_light.webp",
-      caption: "VS Code & Cursor with UpLight flat chrome, sky-blue keywords, and 16-color integrated terminal",
+      caption: "VS Code with UpLight syntax and terminal colors",
       osList: ["macOS", "Linux", "Windows"],
       downloads: [
         { label: `${slug}-color-theme.json`, href: `/themes/vscode/${slug}-color-theme.json` },
-        { label: "package.json (Extension Manifest)", href: "/themes/vscode/package.json" }
+        { label: "package.json", href: "/themes/vscode/package.json" }
       ],
       paths: {
-        macOS: "~/.vscode/extensions/uplight-theme/ (Cursor: ~/.cursor/extensions/uplight-theme/)",
-        Linux: "~/.vscode/extensions/uplight-theme/ (Cursor: ~/.cursor/extensions/uplight-theme/)",
+        macOS: "~/.vscode/extensions/uplight-theme/",
+        Linux: "~/.vscode/extensions/uplight-theme/",
         Windows: "%USERPROFILE%\\.vscode\\extensions\\uplight-theme\\"
       },
       stepsByOs: {
         macOS: [
-          "Run the copy command below to install the local UpLight theme extension (includes Dark, Light, Dusk, and Paper).",
-          "Reload VS Code / Cursor: press Cmd + Shift + P -> run 'Developer: Reload Window'.",
-          "Open the Color Theme picker with Cmd + K then Cmd + T (or Settings -> Color Theme).",
-          "Choose 'UpLight Dark', 'UpLight Light', 'UpLight Dusk', or 'UpLight Paper'. The integrated terminal ANSI colors sync automatically."
+          "Run the command below to copy all 4 variants into your local extensions folder (use ~/.cursor/extensions for Cursor).",
+          "Reload the window with Cmd + Shift + P and run `Developer: Reload Window`.",
+          "Press Cmd + K then Cmd + T to open the Color Theme picker.",
+          "Select UpLight Dark, UpLight Light, UpLight Dusk, or UpLight Paper."
         ],
         Linux: [
-          "Copy themes/vscode/* into ~/.vscode/extensions/uplight-theme/ (or ~/.cursor/extensions/uplight-theme/ for Cursor).",
-          "Reload the window: Ctrl + Shift + P -> 'Developer: Reload Window'.",
-          "Press Ctrl + K then Ctrl + T and select 'UpLight Dark', 'UpLight Light', 'UpLight Dusk', or 'UpLight Paper'.",
-          "Both syntax tokens and integrated terminal ANSI colors apply immediately."
+          "Run the command below to copy all 4 variants into ~/.vscode/extensions/uplight-theme/.",
+          "Reload the window with Ctrl + Shift + P and run `Developer: Reload Window`.",
+          "Press Ctrl + K then Ctrl + T to open the Color Theme picker.",
+          "Select UpLight Dark, UpLight Light, UpLight Dusk, or UpLight Paper."
         ],
         Windows: [
-          "Run the PowerShell snippet below to download the extension bundle into %USERPROFILE%\\.vscode\\extensions\\uplight-theme\\.",
-          "Restart or reload VS Code: Ctrl + Shift + P -> 'Developer: Reload Window'.",
-          "Press Ctrl + K then Ctrl + T to open Color Theme picker and choose any UpLight variant.",
-          "For Cursor on Windows, replace `.vscode` with `.cursor` in the destination path."
+          "Run the PowerShell command below to download the extension files into %USERPROFILE%\\.vscode\\extensions\\uplight-theme\\.",
+          "Reload the window with Ctrl + Shift + P and run `Developer: Reload Window`.",
+          "Press Ctrl + K then Ctrl + T and choose an UpLight variant.",
+          "For Cursor, replace `.vscode` with `.cursor` in the target path."
         ]
       },
       snippetByOs: {
-        macOS: `# Install all 4 UpLight variants into VS Code (use ~/.cursor for Cursor)
+        macOS: `# Install all 4 variants into VS Code (use ~/.cursor for Cursor)
 EXT="$HOME/.vscode/extensions/uplight-theme"
 mkdir -p "$EXT"
 for f in package.json uplight-dark-color-theme.json uplight-light-color-theme.json uplight-dusk-color-theme.json uplight-paper-color-theme.json; do
   curl -fsSL "${RAW_BASE}/vscode/$f" -o "$EXT/$f"
-done
-# Then in VS Code: Cmd+Shift+P -> "Developer: Reload Window" -> Cmd+K Cmd+T`,
-        Linux: `# Install all 4 UpLight variants into VS Code
+done`,
+        Linux: `# Install all 4 variants into VS Code
 EXT="$HOME/.vscode/extensions/uplight-theme"
 mkdir -p "$EXT"
 for f in package.json uplight-dark-color-theme.json uplight-light-color-theme.json uplight-dusk-color-theme.json uplight-paper-color-theme.json; do
   curl -fsSL "${RAW_BASE}/vscode/$f" -o "$EXT/$f"
-done
-# Then in VS Code: Ctrl+Shift+P -> "Developer: Reload Window" -> Ctrl+K Ctrl+T`,
-        Windows: `# PowerShell — install all 4 UpLight variants into VS Code
+done`,
+        Windows: `# Install all 4 variants into VS Code
 $ext = "$env:USERPROFILE\\.vscode\\extensions\\uplight-theme"
 New-Item -ItemType Directory -Force $ext | Out-Null
 @("package.json","uplight-dark-color-theme.json","uplight-light-color-theme.json","uplight-dusk-color-theme.json","uplight-paper-color-theme.json") | ForEach-Object {
   Invoke-WebRequest "${RAW_BASE}/vscode/$_" -OutFile "$ext\\$_"
-}
-# Then in VS Code: Ctrl+Shift+P -> "Developer: Reload Window" -> Ctrl+K Ctrl+T`
+}`
       }
     },
     {
@@ -164,7 +161,7 @@ New-Item -ItemType Directory -Force $ext | Out-Null
       icon: "ri-terminal-box-line",
       imageDark: "/images/guide_iterm2_dark.webp",
       imageLight: "/images/guide_iterm2_light.webp",
-      caption: "iTerm2 on macOS using UpLight .itermcolors preset",
+      caption: "iTerm2 using UpLight .itermcolors preset",
       osList: ["macOS"],
       downloads: [
         { label: "UpLight-Dark.itermcolors", href: "/themes/iterm2/UpLight-Dark.itermcolors" },
@@ -172,57 +169,54 @@ New-Item -ItemType Directory -Force $ext | Out-Null
         { label: "UpLight-Dusk.itermcolors", href: "/themes/iterm2/UpLight-Dusk.itermcolors" },
         { label: "UpLight-Paper.itermcolors", href: "/themes/iterm2/UpLight-Paper.itermcolors" }
       ],
-      paths: { macOS: "iTerm2 Settings (Cmd + ,) -> Profiles -> Colors -> Color Presets..." },
+      paths: { macOS: "iTerm2 Settings (Cmd + ,) > Profiles > Colors > Color Presets" },
       stepsByOs: {
         macOS: [
-          `Download ${titleSlug}.itermcolors above (or run the 2-line curl + open command below).`,
-          "Double-click the downloaded .itermcolors file in Finder — iTerm2 silently imports the preset into your library.",
-          "Open iTerm2 Settings (Cmd + ,) -> Profiles -> Colors -> click 'Color Presets...' at the bottom right.",
-          `Select '${titleSlug}'. Tip: enable 'Use different colors for light and dark mode' to pair UpLight-Light and UpLight-Dark automatically with macOS appearance.`
+          `Download ${titleSlug}.itermcolors above or run the curl command below.`,
+          "Double-click the .itermcolors file in Finder to import the preset into iTerm2.",
+          "Open iTerm2 Settings (Cmd + ,), go to Profiles > Colors, and click Color Presets.",
+          `Select ${titleSlug}. To follow macOS appearance automatically, enable "Use different colors for light and dark mode".`
         ]
       },
       snippetByOs: {
-        macOS: `# Download and import ${titleSlug} directly into iTerm2
-curl -fsSLO "${RAW_BASE}/iterm2/${titleSlug}.itermcolors"
-open "${titleSlug}.itermcolors"
-
-# Then in iTerm2: Cmd + , -> Profiles -> Colors -> Color Presets... -> ${titleSlug}`
+        macOS: `curl -fsSLO "${RAW_BASE}/iterm2/${titleSlug}.itermcolors"
+open "${titleSlug}.itermcolors"`
       }
     },
     {
       id: "macos-terminal",
       name: "macOS Terminal",
-      platform: "Apple Terminal.app",
+      platform: "Terminal.app",
       icon: "ri-macbook-line",
       imageDark: "/images/guide_terminal_dark.webp",
       imageLight: "/images/guide_terminal_light.webp",
-      caption: "Apple Terminal.app configured with UpLight clear pastel ANSI palette",
+      caption: "macOS Terminal.app with UpLight ANSI colors",
       osList: ["macOS"],
       downloads: [
-        { label: `${titleSlug}.itermcolors (Color Values)`, href: `/themes/iterm2/${titleSlug}.itermcolors` },
-        { label: "uplight.json (All Tokens)", href: "/themes/tokens/uplight.json" }
+        { label: `${titleSlug}.itermcolors`, href: `/themes/iterm2/${titleSlug}.itermcolors` },
+        { label: "uplight.json", href: "/themes/tokens/uplight.json" }
       ],
-      paths: { macOS: "Terminal Settings (Cmd + ,) -> Profiles -> Text / Background / ANSI Colors" },
+      paths: { macOS: "Terminal Settings (Cmd + ,) > Profiles" },
       stepsByOs: {
         macOS: [
-          "Open Apple Terminal.app and press Cmd + , to open Settings -> Profiles.",
-          `Click the '+' button (or duplicate Basic) and name the profile '${t.name}'.`,
+          "Open Terminal.app and press Cmd + , to open Settings > Profiles.",
+          `Create or duplicate a profile and name it ${t.name}.`,
           `Set Background to ${t.ui.bgCanvas}, Text to ${t.ui.textPrimary}, Selection to ${t.ui.bgSelection}, and Cursor to ${t.ui.cursor}.`,
-          "Open the ANSI Colors grid and paste the exact Normal (0–7) and Bright (8–15) hex values shown below, then click 'Default' to apply to new windows."
+          "Enter the Normal (0 to 7) and Bright (8 to 15) ANSI hex values below, then click Default."
         ]
       },
       snippetByOs: {
-        macOS: `# ${t.name} exact hex values for Apple Terminal.app Profile
+        macOS: `# ${t.name} hex values for Terminal.app
 Background:  ${t.ui.bgCanvas}
 Text:        ${t.ui.textPrimary}
 Cursor:      ${t.ui.cursor}
 Selection:   ${t.ui.bgSelection}
 
-# Normal ANSI (0..7)
+# Normal ANSI (0 to 7)
 Black:   ${t.ansi[0]}   Red:     ${t.ansi[1]}   Green:   ${t.ansi[2]}   Yellow:  ${t.ansi[3]}
 Blue:    ${t.ansi[4]}   Magenta: ${t.ansi[5]}   Cyan:    ${t.ansi[6]}   White:   ${t.ansi[7]}
 
-# Bright ANSI (8..15)
+# Bright ANSI (8 to 15)
 Black:   ${t.ansi[8]}   Red:     ${t.ansi[9]}   Green:   ${t.ansi[10]}   Yellow:  ${t.ansi[11]}
 Blue:    ${t.ansi[12]}   Magenta: ${t.ansi[13]}   Cyan:    ${t.ansi[14]}   White:   ${t.ansi[15]}`
       }
@@ -230,40 +224,40 @@ Blue:    ${t.ansi[12]}   Magenta: ${t.ansi[13]}   Cyan:    ${t.ansi[14]}   White
     {
       id: "windows-terminal",
       name: "Microsoft Terminal",
-      platform: "Windows 11 / 10",
+      platform: "Windows 11, Windows 10",
       icon: "ri-window-line",
       imageDark: "/images/guide_wt_dark.webp",
       imageLight: "/images/guide_wt_light.webp",
-      caption: "Microsoft Terminal (Windows Terminal) configured with UpLight schemes",
+      caption: "Microsoft Terminal using UpLight JSON scheme",
       osList: ["Windows"],
       downloads: [
-        { label: "uplight.json (All 4 Schemes)", href: "/themes/windows-terminal/uplight.json" }
+        { label: "uplight.json", href: "/themes/windows-terminal/uplight.json" }
       ],
       paths: { Windows: "%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState\\settings.json" },
       stepsByOs: {
         Windows: [
           "Open Microsoft Terminal and press Ctrl + , to open Settings.",
-          "Click 'Open JSON file' at the bottom of the left sidebar (opens settings.json in your editor).",
-          `Paste the '${t.name}' JSON object below into your top-level "schemes": [ ... ] array (or copy all 4 schemes from uplight.json).`,
-          `Set "colorScheme": "${t.name}" under "profiles" -> "defaults" (or select it in Settings -> Profiles -> Defaults -> Appearance -> Color scheme) and save.`
+          "Click Open JSON file at the bottom of the left sidebar.",
+          `Add the ${t.name} object below inside the "schemes" array, or copy all 4 schemes from uplight.json.`,
+          `Set "colorScheme": "${t.name}" under "profiles" > "defaults" and save the file.`
         ]
       },
       snippetByOs: {
-        Windows: `// Add to "schemes": [ ... ] in Windows Terminal settings.json
+        Windows: `// Add inside "schemes": [ ... ] in settings.json
 ${buildWtSchemeJson(t)}
 
-// Then set under "profiles": { "defaults": { ... } }
+// Set under "profiles": { "defaults": { ... } }
 "colorScheme": "${t.name}"`
       }
     },
     {
       id: "jetbrains",
       name: "JetBrains IDEs",
-      platform: "IntelliJ · WebStorm · RustRover · GoLand",
+      platform: "IntelliJ, WebStorm, RustRover, GoLand",
       icon: "ri-layout-grid-line",
       imageDark: "/images/guide_jetbrains_dark.webp",
       imageLight: "/images/guide_jetbrains_light.webp",
-      caption: "JetBrains IDEs (.icls color scheme) with matching UpLight syntax & gutter colors",
+      caption: "JetBrains IDE using UpLight .icls scheme",
       osList: ["macOS", "Windows", "Linux"],
       downloads: [
         { label: "UpLight-Dark.icls", href: "/themes/jetbrains/UpLight-Dark.icls" },
@@ -279,35 +273,31 @@ ${buildWtSchemeJson(t)}
       stepsByOs: {
         macOS: [
           `Download ${titleSlug}.icls above.`,
-          "Open Settings (Cmd + ,) -> Editor -> Color Scheme.",
-          "Click the gear icon next to the Scheme dropdown -> Import Scheme -> IntelliJ IDEA color scheme (.icls).",
-          `Choose ${titleSlug}.icls, click OK, and click Apply. Works identically in IntelliJ IDEA, WebStorm, PyCharm, GoLand, RustRover, and CLion.`
+          "Open Settings (Cmd + ,) > Editor > Color Scheme.",
+          "Click the gear icon next to Scheme, then choose Import Scheme > IntelliJ IDEA color scheme (.icls).",
+          `Select ${titleSlug}.icls, click OK, and click Apply.`
         ],
         Windows: [
           `Download ${titleSlug}.icls above.`,
-          "Open Settings (Ctrl + Alt + S) -> Editor -> Color Scheme.",
-          "Click the gear icon next to Scheme -> Import Scheme -> IntelliJ IDEA color scheme (.icls).",
+          "Open Settings (Ctrl + Alt + S) > Editor > Color Scheme.",
+          "Click the gear icon next to Scheme, then choose Import Scheme > IntelliJ IDEA color scheme (.icls).",
           `Select ${titleSlug}.icls and click Apply.`
         ],
         Linux: [
           `Download ${titleSlug}.icls above.`,
-          "Open Settings (Ctrl + Alt + S) -> Editor -> Color Scheme.",
-          "Click the gear icon -> Import Scheme -> IntelliJ IDEA color scheme (.icls).",
-          `Select ${titleSlug}.icls and click Apply (or copy directly into ~/.config/JetBrains/<IDE>/colors/).`
+          "Open Settings (Ctrl + Alt + S) > Editor > Color Scheme.",
+          "Click the gear icon next to Scheme, then choose Import Scheme > IntelliJ IDEA color scheme (.icls).",
+          `Select ${titleSlug}.icls and click Apply.`
         ]
       },
       snippetByOs: {
-        macOS: `# Download ${titleSlug}.icls and import via Cmd + , -> Editor -> Color Scheme -> Gear -> Import Scheme
-curl -fsSLO "${RAW_BASE}/jetbrains/${titleSlug}.icls"
+        macOS: `curl -fsSLO "${RAW_BASE}/jetbrains/${titleSlug}.icls"
 
-# Or copy directly into JetBrains colors folder (example: IntelliJ IDEA)
 for d in ~/Library/Application\\ Support/JetBrains/*/colors; do
   [ -d "$d" ] && cp "${titleSlug}.icls" "$d/"
 done`,
-        Windows: `# PowerShell — download ${titleSlug}.icls then import via Ctrl+Alt+S -> Editor -> Color Scheme
-Invoke-WebRequest "${RAW_BASE}/jetbrains/${titleSlug}.icls" -OutFile "${titleSlug}.icls"`,
-        Linux: `# Download ${titleSlug}.icls and copy into JetBrains colors directories
-curl -fsSLO "${RAW_BASE}/jetbrains/${titleSlug}.icls"
+        Windows: `Invoke-WebRequest "${RAW_BASE}/jetbrains/${titleSlug}.icls" -OutFile "${titleSlug}.icls"`,
+        Linux: `curl -fsSLO "${RAW_BASE}/jetbrains/${titleSlug}.icls"
 for d in ~/.config/JetBrains/*/colors; do
   [ -d "$d" ] && cp "${titleSlug}.icls" "$d/"
 done`
@@ -315,12 +305,12 @@ done`
     },
     {
       id: "modern-terminals",
-      name: "Ghostty / Alacritty / Kitty",
-      platform: "GPU Terminals · macOS & Linux",
+      name: "Ghostty, Alacritty, Kitty",
+      platform: "macOS, Linux",
       icon: "ri-command-line",
       imageDark: "/images/guide_iterm2_dark.webp",
       imageLight: "/images/guide_iterm2_light.webp",
-      caption: "Ghostty, Alacritty, and Kitty configured with native UpLight theme files",
+      caption: "GPU terminals using UpLight theme files",
       osList: ["macOS", "Linux"],
       downloads: [
         { label: `Ghostty (${slug})`, href: `/themes/ghostty/${slug}` },
@@ -328,23 +318,23 @@ done`
         { label: `Kitty (${slug}.conf)`, href: `/themes/kitty/${slug}.conf` }
       ],
       paths: {
-        macOS: "~/.config/ghostty/themes/ · ~/.config/alacritty/themes/ · ~/.config/kitty/",
-        Linux: "~/.config/ghostty/themes/ · ~/.config/alacritty/themes/ · ~/.config/kitty/"
+        macOS: "~/.config/ghostty/themes/, ~/.config/alacritty/themes/, ~/.config/kitty/",
+        Linux: "~/.config/ghostty/themes/, ~/.config/alacritty/themes/, ~/.config/kitty/"
       },
       stepsByOs: {
         macOS: [
-          "Ghostty: copy the theme into ~/.config/ghostty/themes/ and add `theme = dark:uplight-dark,light:uplight-light` in ~/.config/ghostty/config for automatic OS light/dark switching.",
-          "Alacritty: place the .toml in ~/.config/alacritty/themes/ and reference it under `[general] import = [...]` in ~/.config/alacritty/alacritty.toml.",
-          "Kitty: save the .conf in ~/.config/kitty/, add `include uplight-dark.conf` to kitty.conf, and press Ctrl + Cmd + , (or Ctrl + Shift + F5) to reload live."
+          "Ghostty: save theme files in ~/.config/ghostty/themes/ and add `theme = dark:uplight-dark,light:uplight-light` to ~/.config/ghostty/config.",
+          "Alacritty: save the .toml file in ~/.config/alacritty/themes/ and import it under `[general]` in ~/.config/alacritty/alacritty.toml.",
+          "Kitty: save the .conf file in ~/.config/kitty/, add `include uplight-dark.conf` to kitty.conf, and press Cmd + Ctrl + , to reload."
         ],
         Linux: [
-          "Ghostty: copy into ~/.config/ghostty/themes/ and add `theme = uplight-dark` to ~/.config/ghostty/config.",
-          "Alacritty: import ~/.config/alacritty/themes/uplight-dark.toml inside ~/.config/alacritty/alacritty.toml.",
-          "Kitty: add `include uplight-dark.conf` to ~/.config/kitty/kitty.conf and reload live with Ctrl + Shift + F5."
+          "Ghostty: save into ~/.config/ghostty/themes/ and set `theme = uplight-dark` in ~/.config/ghostty/config.",
+          "Alacritty: import ~/.config/alacritty/themes/uplight-dark.toml in ~/.config/alacritty/alacritty.toml.",
+          "Kitty: add `include uplight-dark.conf` to ~/.config/kitty/kitty.conf and reload with Ctrl + Shift + F5."
         ]
       },
       snippetByOs: {
-        macOS: `# Ghostty (supports automatic Dark/Light switching!)
+        macOS: `# Ghostty
 mkdir -p ~/.config/ghostty/themes
 curl -fsSL "${RAW_BASE}/ghostty/uplight-dark"  -o ~/.config/ghostty/themes/uplight-dark
 curl -fsSL "${RAW_BASE}/ghostty/uplight-light" -o ~/.config/ghostty/themes/uplight-light
@@ -353,9 +343,6 @@ echo "theme = dark:uplight-dark,light:uplight-light" >> ~/.config/ghostty/config
 # Alacritty
 mkdir -p ~/.config/alacritty/themes
 curl -fsSL "${RAW_BASE}/alacritty/${slug}.toml" -o ~/.config/alacritty/themes/${slug}.toml
-# Add to ~/.config/alacritty/alacritty.toml:
-# [general]
-# import = ["~/.config/alacritty/themes/${slug}.toml"]
 
 # Kitty
 mkdir -p ~/.config/kitty
@@ -370,7 +357,7 @@ echo "theme = ${slug}" >> ~/.config/ghostty/config
 mkdir -p ~/.config/alacritty/themes
 curl -fsSL "${RAW_BASE}/alacritty/${slug}.toml" -o ~/.config/alacritty/themes/${slug}.toml
 
-# Kitty (reload with Ctrl+Shift+F5)
+# Kitty
 mkdir -p ~/.config/kitty
 curl -fsSL "${RAW_BASE}/kitty/${slug}.conf" -o ~/.config/kitty/${slug}.conf
 echo "include ${slug}.conf" >> ~/.config/kitty/kitty.conf`
@@ -378,56 +365,53 @@ echo "include ${slug}.conf" >> ~/.config/kitty/kitty.conf`
     },
     {
       id: "web-cli",
-      name: "Web CSS & CLI",
-      platform: "CSS Variables · JSON Tokens · up CLI",
+      name: "Web CSS and CLI",
+      platform: "CSS, JSON, up CLI",
       icon: "ri-braces-line",
       imageDark: "/images/guide_vscode_dark.webp",
       imageLight: "/images/guide_vscode_light.webp",
-      caption: "Use UpLight CSS custom properties, JSON design tokens, or the native uplight CLI",
+      caption: "CSS variables, JSON tokens, and uplight CLI",
       osList: ["CSS / Web", "CLI"],
       downloads: [
-        { label: "uplight.css (All 4 Variants)", href: "/themes/css/uplight.css" },
-        { label: "uplight.json (Design Tokens)", href: "/themes/tokens/uplight.json" }
+        { label: "uplight.css", href: "/themes/css/uplight.css" },
+        { label: "uplight.json", href: "/themes/tokens/uplight.json" }
       ],
       paths: {
-        "CSS / Web": "themes/css/uplight.css & themes/tokens/uplight.json",
+        "CSS / Web": "themes/css/uplight.css, themes/tokens/uplight.json",
         CLI: "up build -O3 -o dist/uplight src/main.up"
       },
       stepsByOs: {
         "CSS / Web": [
-          "Import themes/css/uplight.css in your stylesheet or HTML <link>.",
-          "Set `data-uplight=\"uplight-dark\"` (or `uplight-light`, `uplight-dusk`, `uplight-paper`) on your <html> element.",
-          "Reference semantic tokens like `var(--ul-bg-canvas)`, `var(--ul-syn-keyword)`, `var(--ul-syn-func)`, and `var(--ul-accent)`.",
-          "For JS/TS/Rust/up tooling, consume themes/tokens/uplight.json (contains HEX, RGB, HSL, and WCAG contrast ratios for all 40 tokens)."
+          "Link themes/css/uplight.css in your page or stylesheet.",
+          "Set `data-uplight=\"uplight-dark\"` (or `uplight-light`, `uplight-dusk`, `uplight-paper`) on the html element.",
+          "Use CSS variables such as `var(--ul-bg-canvas)`, `var(--ul-syn-keyword)`, and `var(--ul-syn-func)`.",
+          "Use themes/tokens/uplight.json when you need HEX, RGB, HSL, and contrast values in code."
         ],
         CLI: [
-          "Clone https://github.com/KennethanCeyer/uplight and build the native binary with `up build -O3 -o dist/uplight src/main.up`.",
-          "Run `./dist/uplight --audit` to verify WCAG AA+ contrast across all 4 variants.",
-          "Run `./dist/uplight --contrast uplight-dark` to inspect exact per-token contrast ratios.",
-          "Run `./dist/uplight --export themes/` to regenerate all 36 target theme files deterministically."
+          "Clone https://github.com/KennethanCeyer/uplight and build with `up build -O3 -o dist/uplight src/main.up`.",
+          "Run `./dist/uplight --audit` to check WCAG contrast ratios across all 4 variants.",
+          "Run `./dist/uplight --contrast uplight-dark` to print per-token ratios.",
+          "Run `./dist/uplight --export themes` to regenerate all 36 theme files."
         ]
       },
       snippetByOs: {
-        "CSS / Web": `<!-- 1. Include UpLight CSS variables -->
-<html lang="en" data-uplight="${slug}">
+        "CSS / Web": `<html lang="en" data-uplight="${slug}">
   <link rel="stylesheet" href="/themes/css/uplight.css" />
 </html>
 
-/* 2. Use tokens anywhere in CSS */
 .code-block {
   background: var(--ul-bg-canvas);
   color: var(--ul-text-primary);
 }
 .tok-keyword { color: var(--ul-syn-keyword); } /* ${t.syntax.keyword} */
 .tok-func    { color: var(--ul-syn-func); }    /* ${t.syntax.func} */`,
-        CLI: `# Build & run the UpLight native CLI
-git clone https://github.com/KennethanCeyer/uplight.git && cd uplight
+        CLI: `git clone https://github.com/KennethanCeyer/uplight.git && cd uplight
 up build -O3 -o dist/uplight src/main.up
 
 ./dist/uplight --list
 ./dist/uplight --audit
 ./dist/uplight --contrast ${slug}
-./dist/uplight --export themes/`
+./dist/uplight --export themes`
       }
     }
   ];
@@ -461,10 +445,9 @@ export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
     <section id="guides" className="ul-section">
       <div className="ul-section-head">
         <div>
-          <span className="ul-eyebrow"><i className="ri-book-open-line" /> INSTALLATION &amp; APPLICATION GUIDES</span>
-          <h2>Step-by-step setup for every editor &amp; terminal.</h2>
+          <h2>Install</h2>
           <p className="ul-lead">
-            Pick your environment, OS, and variant below for exact config paths, keyboard shortcuts, direct downloads, and copy-paste install commands.
+            Choose an app, OS, and variant to copy setup commands or download theme files.
           </p>
         </div>
 
@@ -482,7 +465,7 @@ export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
         </div>
       </div>
 
-      {/* App Selector Tabs */}
+      {/* App Selector */}
       <div className="ul-filter-row" role="tablist" aria-label="Supported applications">
         {guides.map((g) => (
           <button
@@ -499,7 +482,7 @@ export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
         ))}
       </div>
 
-      {/* Active Guide Panel — Transparent Floating Rounded Capture + Clear Per-OS Instructions */}
+      {/* Active Guide Panel */}
       <div className="ul-guide-panel">
         <div className="ul-guide-visual">
           <div className="ul-capture-frame">
@@ -547,7 +530,7 @@ export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
           <ol className="ul-steps">
             {steps.map((step, i) => (
               <li key={i}>
-                <span className="ul-step-num">{i + 1}</span>
+                <span className="ul-step-num ul-tnum">{i + 1}</span>
                 <span>{step}</span>
               </li>
             ))}
@@ -564,7 +547,7 @@ export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
 
           <div className="ul-code-box">
             <div className="ul-code-box-hdr">
-              <span>{activeOs} Quick Setup</span>
+              <span>{activeOs}</span>
               <button type="button" className="ul-copy-mini" onClick={copySnippet}>
                 <i className={copiedId === `${guide.id}-${activeOs}` ? "ri-check-line" : "ri-file-copy-line"} />
                 <span>{copiedId === `${guide.id}-${activeOs}` ? "Copied" : "Copy"}</span>

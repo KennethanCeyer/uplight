@@ -5,18 +5,18 @@ export function getPrerenderRoutes() {
   return [
     {
       path: "/",
-      title: "UpLight — Standard Color Theme for up, UpStudio, UpTerm & Modern Editors",
-      description: "Clear sky-blue pastel syntax and 16-color ANSI themes with an interactive UpStudio-like live code playground, structured palette explorer, and per-OS setup guides."
+      title: "UpLight | Pastel color theme for up, UpStudio, UpTerm, and editors",
+      description: "Pastel sky blue syntax and 16 color ANSI themes for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, macOS Terminal, and Microsoft Terminal."
     },
     {
       path: "/palette",
-      title: "UpLight Color Palette — Clear Pastel Sky-Blue Tokens & WCAG Contrast",
-      description: "Explore UpLight syntax previews, UI surface elevation ladder, semantic status, and 16-color ANSI matrix in HEX, RGB, HSL, or CSS variable format."
+      title: "UpLight Palette | Syntax tokens and ANSI 16 swatches",
+      description: "Browse UpLight syntax tokens, UI surface levels, semantic colors, and ANSI 16 terminal slots in HEX, RGB, HSL, or CSS variable format."
     },
     {
       path: "/guides",
-      title: "UpLight Installation Guides — UpStudio, UpTerm, VS Code, iTerm2, Terminal, Windows Terminal & JetBrains",
-      description: "Step-by-step macOS, Windows, and Linux setup guides with transparent rounded captures and copy-paste install commands."
+      title: "UpLight Install Guides | Editors and terminals",
+      description: "Installation steps for UpStudio, UpTerm, VS Code, Cursor, iTerm2, macOS Terminal, Microsoft Terminal, JetBrains, Ghostty, Alacritty, and Kitty."
     }
   ];
 }

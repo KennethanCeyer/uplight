@@ -101,7 +101,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
         "--ide-cursor": ui.cursor
       }}
     >
-      {/* Top seamless bar — icon-first, minimal text, zero heavy borders */}
+      {/* Top bar */}
       <div className="ul-ide-topbar" style={{ background: ui.bgChrome }}>
         <div className="ul-ide-topbar-left">
           <span className="ul-mac-dots" aria-hidden="true">
@@ -122,7 +122,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
           </span>
         </div>
 
-        {/* Live Variant Switcher Pills */}
+        {/* Variant Switcher */}
         <div className="ul-ide-variants" role="tablist" aria-label="UpLight theme variant">
           {allThemes.map((t) => {
             const active = t.id === theme.id;
@@ -149,7 +149,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
           })}
         </div>
 
-        {/* Compact Icon Actions */}
+        {/* Icon Actions */}
         <div className="ul-ide-actions">
           <button
             type="button"
@@ -172,9 +172,8 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
         </div>
       </div>
 
-      {/* Main Workspace Body — Flat Tonal Panels, Gentle Rounding */}
+      {/* Main Workspace Body */}
       <div className="ul-ide-body">
-        {/* Icon-Only Activity Rail */}
         <aside className="ul-ide-rail" style={{ background: ui.bgSubtle }} aria-label="Workspace panels">
           {[
             { id: "explorer", icon: "ri-folder-3-line", label: "Explorer" },
@@ -203,13 +202,10 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
           })}
         </aside>
 
-        {/* Clean Borderless Language File Tree */}
         <aside className="ul-ide-sidebar" style={{ background: ui.bgSubtle }}>
           <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
             <span>SAMPLES</span>
-            <span className="ul-ide-badge" style={{ background: ui.bgElevated, color: ui.textSecondary }}>
-              {LANGUAGE_SAMPLES.length} langs
-            </span>
+            <span className="ul-tnum">{LANGUAGE_SAMPLES.length}</span>
           </div>
           <div className="ul-file-list">
             {LANGUAGE_SAMPLES.map((item) => {
@@ -234,10 +230,8 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
           </div>
         </aside>
 
-        {/* Interactive Editable Code Canvas */}
         <div className="ul-ide-main">
           <div className="ul-ide-editor-panel" style={{ background: ui.bgCanvas }}>
-            {/* Minimal Tab Bar + Live Edit Hint */}
             <div className="ul-ide-tabs" style={{ background: ui.bgSubtle }}>
               <div className="ul-ide-tab-list">
                 {LANGUAGE_SAMPLES.slice(0, 5).map((item) => {
@@ -259,14 +253,13 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
                   );
                 })}
               </div>
-              <span className="ul-live-pill" style={{ background: ui.accentSoft, color: ui.accent }}>
-                <i className="ri-edit-line" /> Live Editable
+              <span className="ul-live-note" style={{ color: ui.textMuted }}>
+                Editable
               </span>
             </div>
 
-            {/* Gutter + Synchronized Highlight Layer + Transparent Live Textarea */}
             <div className="ul-code-stage">
-              <div className="ul-code-gutter" style={{ color: ui.textMuted }}>
+              <div className="ul-code-gutter ul-tnum" style={{ color: ui.textMuted }}>
                 {lines.map((_, idx) => {
                   const ln = idx + 1;
                   const hasBp = bps.includes(ln);
@@ -340,11 +333,10 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
             </div>
           </div>
 
-          {/* Integrated UpTerm ANSI Strip */}
           <div className="ul-ide-terminal" style={{ background: ui.bgSubtle }}>
             <div className="ul-term-hdr" style={{ color: ui.textMuted }}>
-              <span><i className="ri-terminal-line" /> UPTERM · {theme.name.toUpperCase()}</span>
-              <span className="ul-ansi-strip" aria-label="16-color ANSI preview">
+              <span><i className="ri-terminal-line" /> UpTerm, {theme.name}</span>
+              <span className="ul-ansi-strip" aria-label="16 color ANSI preview">
                 {theme.ansi.slice(0, 8).map((c, idx) => (
                   <i key={idx} style={{ background: c }} title={`ANSI ${idx}: ${c}`} />
                 ))}
@@ -355,12 +347,12 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
                 <span style={{ color: theme.ansi[2] }}>➜</span>{" "}
                 <span style={{ color: theme.ansi[6] }}>uplight</span>{" "}
                 <span style={{ color: theme.ansi[5] }}>git:(main)</span>{" "}
-                <span style={{ color: ui.textPrimary }}>uplight --audit &amp;&amp; up test --coverage</span>
+                <span style={{ color: ui.textPrimary }}>uplight --audit</span>
               </div>
               <div>
                 <span style={{ color: theme.ansi[2] }}>PASS</span>{" "}
                 <span style={{ color: ui.textPrimary }}>{theme.id}</span>{" "}
-                <span style={{ color: ui.textSecondary }}>40 swatches · 16 ANSI · WCAG AA+ verified</span>{" "}
+                <span style={{ color: ui.textSecondary }}>40 swatches, 16 ANSI, WCAG AA+</span>{" "}
                 <span style={{ color: theme.ansi[3] }}>(8.2ms)</span>
               </div>
             </div>
@@ -368,8 +360,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
         </div>
       </div>
 
-      {/* Minimal Status Bar */}
-      <div className="ul-ide-status" style={{ background: ui.bgChrome, color: ui.textSecondary }}>
+      <div className="ul-ide-status ul-tnum" style={{ background: ui.bgChrome, color: ui.textSecondary }}>
         <div className="ul-status-group">
           <span><i className="ri-git-branch-line" style={{ color: theme.syntax.keyword }} /> main</span>
           <span><i className="ri-checkbox-circle-line" style={{ color: sem.success }} /> 0E 0W</span>
