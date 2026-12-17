@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { auditHtmlEntities } from "./check-html-entities.mjs";
 
 const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const distDir = path.join(rootDir, "dist");
@@ -100,6 +101,18 @@ async function main() {
     .join("\n");
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`;
   fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
+
+  const entityAudit = auditHtmlEntities({ rootDir, distDir, ssrDir });
+  if (!entityAudit.ok) {
+    console.error(`[build] HTML entity guard FAILED (${entityAudit.issues.length} issue(s)):`);
+    for (const iss of entityAudit.issues) {
+      console.error(`  ${iss.file}:${iss.line}:${iss.col} [${iss.rule}] ${iss.entity}  ... ${iss.snippet}`);
+    }
+    process.exit(1);
+  }
+  console.log(
+    `[build] HTML entity guard PASS (${entityAudit.scanned.upx} .upx, ${entityAudit.scanned.html} .html, ${entityAudit.scanned.distJs} dist .js, ${entityAudit.scanned.ssrJs} ssr .js)`
+  );
 
   console.log(`[build] pre-rendered ${routes.length} SSR routes into dist/`);
 }

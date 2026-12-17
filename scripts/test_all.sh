@@ -19,8 +19,9 @@ up build -O3 -o dist/uplight src/main.up
 ./dist/uplight --list
 ./dist/uplight --audit
 
-echo "[5/6] Exporting all 36 theme files & syncing assets..."
+echo "[5/6] Exporting all 43 theme files & syncing assets..."
 ./dist/uplight --export themes
+./dist/uplight --languages
 node scripts/sync-assets.mjs
 
 echo "[6/6] Building & verifying UpLight interactive SSR website..."

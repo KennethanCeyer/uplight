@@ -1,4 +1,12 @@
-// Multi-language code samples and tokenizer for the live preview
+// Multi-language code samples and re-exported tokenizer for the live preview
+export {
+  TOKEN_KINDS,
+  SUPPORTED_LANGUAGES,
+  resolveLanguage,
+  tokenizeCodeLine,
+  tokenizeCode,
+  tokenizeCodeFlat
+} from "./tokenizer.upx";
 
 export const LANGUAGE_SAMPLES = [
   {
@@ -99,7 +107,7 @@ impl Rgb {
             let v = f64::from(c) / 255.0;
             if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
         };
-        0.2126 * lin(self.0) + 0.7152 * lin(self.1) + 0.0722 * lin(self.2)
+        0.2126 * lin(self.0) + 0.7152 * lin(self.1) + 0.722 * lin(self.2)
     }
 }
 
@@ -154,6 +162,7 @@ class Swatch:
     contrast: float
 
 def verify_accessibility(swatches: list[Swatch], min_ratio: float = 4.5) -> bool:
+    """Return True when every swatch meets the target WCAG ratio."""
     failing = [s for s in swatches if s.contrast < min_ratio]
     if failing:
         print(f"Found {len(failing)} low-contrast tokens")
@@ -179,6 +188,32 @@ struct StudioSurface {
         layer.masksToBounds = true
         print("Configured surface:", backgroundHex)
     }
+}`
+  },
+  {
+    id: "c",
+    filename: "palette.c",
+    label: "C / C++",
+    icon: "ri-cpu-line",
+    code: `/* UpLight sRGB luminance kernel in C */
+#include <stdint.h>
+#include <math.h>
+
+typedef struct {
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+} RgbColor;
+
+static double srgb_linear(uint8_t channel) {
+    const double v = (double)channel / 255.0;
+    return (v <= 0.04045) ? (v / 12.92) : pow((v + 0.055) / 1.055, 2.4);
+}
+
+double relative_luminance(RgbColor c) {
+    return 0.2126 * srgb_linear(c.r)
+         + 0.7152 * srgb_linear(c.g)
+         + 0.0722 * srgb_linear(c.b);
 }`
   },
   {
@@ -262,169 +297,64 @@ mkdir -p "$HOME/.config/upterm/themes"
 cp themes/upterm/uplight-dark.colortheme "$HOME/.config/upterm/themes/"
 open themes/iterm2/UpLight-Dark.itermcolors
 echo "Done. Restart or switch theme with Cmd+K Cmd+T."`
+  },
+  {
+    id: "toml",
+    filename: "upkg.toml",
+    label: "TOML",
+    icon: "ri-settings-3-line",
+    code: `# UpLight package manifest
+[package]
+name = "uplight"
+version = "0.1.0"
+license = "Apache-2.0"
+
+[toolchain]
+up = "0.3.0"
+
+[theme]
+default = "uplight-dark"
+variants = ["uplight-dark", "uplight-light", "uplight-dusk", "uplight-paper"]
+wcag_aa = true`
+  },
+  {
+    id: "yaml",
+    filename: "ci.yml",
+    label: "YAML",
+    icon: "ri-file-code-line",
+    code: `# GitHub Actions CI for UpLight
+name: CI
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run native tests
+        run: up test --coverage --min-coverage 95 tests/
+      - name: Audit contrast
+        run: ./dist/uplight --audit`
+  },
+  {
+    id: "html",
+    filename: "index.html",
+    label: "HTML",
+    icon: "ri-code-line",
+    code: `<!doctype html>
+<!-- UpLight web preview shell -->
+<html lang="en" data-uplight="uplight-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UpLight Theme System</title>
+    <link rel="stylesheet" href="/themes/css/uplight.css" />
+  </head>
+  <body>
+    <main class="studio-panel" data-mode="dark">
+      <h1>UpLight Dark</h1>
+    </main>
+  </body>
+</html>`
   }
 ];
-
-const KEYWORDS = {
-  up: new Set(["func","class","enum","interface","import","from","export","return","if","else","for","in","while","break","continue","match","test","assert","with","as","is","try","catch","throw"]),
-  upx: new Set(["import","from","export","function","const","let","var","return","if","else","for","of","in","while","async","await","new","class","type","interface"]),
-  typescript: new Set(["import","from","export","function","const","let","var","return","if","else","for","of","in","while","async","await","new","class","type","interface","readonly","throw","as"]),
-  rust: new Set(["pub","fn","struct","enum","impl","trait","let","mut","if","else","for","in","while","loop","match","return","use","mod","async","await","where"]),
-  go: new Set(["package","import","type","struct","interface","func","var","const","if","else","for","range","return","go","defer","select","chan","map"]),
-  python: new Set(["from","import","class","def","return","if","elif","else","for","in","while","try","except","with","as","async","await","and","or","not","pass"]),
-  swift: new Set(["import","struct","class","enum","func","let","var","if","else","for","in","while","return","guard","switch","case","async","await"]),
-  sql: new Set(["SELECT","FROM","WHERE","AND","OR","GROUP","BY","ORDER","ASC","DESC","LIMIT","AS","JOIN","LEFT","INNER","INSERT","INTO","VALUES","UPDATE","SET","DELETE","CREATE","TABLE","select","from","where","group","by","order","limit","as"]),
-  bash: new Set(["set","echo","mkdir","cp","open","if","then","else","fi","for","do","done","export","local","return"]),
-  css: new Set(["@media","@keyframes","from","to"]),
-  json: new Set([])
-};
-
-const TYPES = {
-  up: new Set(["int","int32","float","bool","str","byte","nil","List","Map","Set","StrBuf","Json","Ptr","UpStudioApp","LspClient"]),
-  upx: new Set(["ColorChip","React","Promise","Record","Array","Map","Set"]),
-  typescript: new Set(["string","number","boolean","void","Promise","Record","ThemePalette","Error"]),
-  rust: new Set(["u8","u32","u64","i32","i64","usize","f32","f64","bool","String","Vec","Option","Result","Rgb","Self"]),
-  go: new Set(["string","int","int64","float64","bool","error","Target","WaitGroup"]),
-  python: new Set(["int","float","str","bool","list","dict","Swatch","True","False","None"]),
-  swift: new Set(["String","Int","Bool","CGFloat","CALayer","StudioSurface","MainActor"]),
-  sql: new Set(["COUNT","ROUND","AVG","SUM","MIN","MAX"]),
-  bash: new Set([]),
-  css: new Set([]),
-  json: new Set([])
-};
-
-const CONSTANTS = new Set(["true","false","nil","null","undefined","this","self","True","False","None"]);
-
-export function tokenizeCodeLine(line, lang) {
-  const out = [];
-  const n = line.length;
-  const kw = KEYWORDS[lang] || KEYWORDS.up;
-  const ty = TYPES[lang] || new Set();
-  const commentPrefix = (lang === "up" || lang === "python" || lang === "bash") ? "#" : (lang === "sql" ? "--" : "//");
-  let i = 0;
-
-  while (i < n) {
-    const ch = line[i];
-
-    // Whitespace
-    if (ch === " " || ch === "\t") {
-      let j = i + 1;
-      while (j < n && (line[j] === " " || line[j] === "\t")) j++;
-      out.push({ kind: "plain", text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    // Block comments /* ... */
-    if (ch === "/" && line[i + 1] === "*") {
-      const end = line.indexOf("*/", i + 2);
-      const j = end === -1 ? n : end + 2;
-      out.push({ kind: "comment", text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    // Line comment
-    if (lang !== "json" && lang !== "css" && line.startsWith(commentPrefix, i)) {
-      out.push({ kind: "comment", text: line.slice(i) });
-      break;
-    }
-
-    // Decorators / attributes
-    if ((ch === "@" || (lang === "rust" && ch === "#" && line[i + 1] === "[")) ) {
-      let j = i + 1;
-      if (ch === "#") {
-        while (j < n && line[j] !== "]") j++;
-        if (j < n) j++;
-      } else {
-        while (j < n && /[A-Za-z0-9_.-]/.test(line[j])) j++;
-      }
-      out.push({ kind: "decorator", text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    // Strings
-    if (ch === '"' || ch === "'" || ch === "`") {
-      let j = i + 1;
-      while (j < n) {
-        if (line[j] === "\\" && j + 1 < n) { j += 2; continue; }
-        if (line[j] === ch) { j++; break; }
-        j++;
-      }
-      let kind = "string";
-      if (lang === "json") {
-        let k = j;
-        while (k < n && (line[k] === " " || line[k] === "\t")) k++;
-        if (line[k] === ":") kind = "property";
-      }
-      out.push({ kind, text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    // CSS custom property or hex color
-    if (lang === "css" && ch === "-" && line[i + 1] === "-") {
-      let j = i + 2;
-      while (j < n && /[A-Za-z0-9_-]/.test(line[j])) j++;
-      out.push({ kind: "property", text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-    if (lang === "css" && ch === "#") {
-      let j = i + 1;
-      while (j < n && /[0-9A-Fa-f]/.test(line[j])) j++;
-      out.push({ kind: "number", text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    // JSX / HTML tag
-    if (lang === "upx" && ch === "<" && /[A-Za-z/]/.test(line[i + 1] || "")) {
-      let j = i + 1;
-      if (line[j] === "/") j++;
-      while (j < n && /[A-Za-z0-9_-]/.test(line[j])) j++;
-      out.push({ kind: "tag", text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    // Numbers
-    if (/[0-9]/.test(ch)) {
-      let j = i + 1;
-      while (j < n && /[0-9._xXa-fA-F%]/.test(line[j])) j++;
-      if (lang === "css" && /[a-z]/.test(line[j] || "")) {
-        while (j < n && /[a-z]/.test(line[j])) j++;
-      }
-      out.push({ kind: "number", text: line.slice(i, j) });
-      i = j;
-      continue;
-    }
-
-    // Identifiers
-    if (/[A-Za-z_$]/.test(ch)) {
-      let j = i + 1;
-      while (j < n && /[A-Za-z0-9_$-]/.test(line[j])) j++;
-      const word = line.slice(i, j);
-      let kind = "variable";
-      if (kw.has(word)) {
-        kind = "keyword";
-      } else if (ty.has(word) || (/^[A-Z][A-Za-z0-9_]*$/.test(word) && lang !== "sql" && lang !== "bash")) {
-        kind = "type";
-      } else if (CONSTANTS.has(word)) {
-        kind = "number";
-      } else if (line[j] === "(") {
-        kind = "func";
-      } else if ((i > 0 && line[i - 1] === ".") || (lang === "css" && line[j] === ":")) {
-        kind = "property";
-      }
-      out.push({ kind, text: word });
-      i = j;
-      continue;
-    }
-
-    out.push({ kind: "operator", text: ch });
-    i++;
-  }
-  return out;
-}

@@ -1,0 +1,830 @@
+// High-throughput, low-allocation multi-language lexer/tokenizer for UpLight
+
+export const TOKEN_KINDS = [
+  "plain",      // 0
+  "keyword",    // 1
+  "type",       // 2
+  "func",       // 3
+  "string",     // 4
+  "number",     // 5
+  "property",   // 6
+  "decorator",  // 7
+  "operator",   // 8
+  "comment",    // 9
+  "variable",   // 10
+  "tag"         // 11
+];
+
+export const TK_PLAIN = 0;
+export const TK_KEYWORD = 1;
+export const TK_TYPE = 2;
+export const TK_FUNC = 3;
+export const TK_STRING = 4;
+export const TK_NUMBER = 5;
+export const TK_PROPERTY = 6;
+export const TK_DECORATOR = 7;
+export const TK_OPERATOR = 8;
+export const TK_COMMENT = 9;
+export const TK_VARIABLE = 10;
+export const TK_TAG = 11;
+
+// Multi-line lexer states (single integer, zero allocation)
+const ST_NORMAL = 0;
+const ST_BLOCK_COMMENT = 1;
+const ST_HTML_COMMENT = 2;
+const ST_TRIPLE_DOUBLE = 3;
+const ST_TRIPLE_SINGLE = 4;
+const ST_BACKTICK = 5;
+
+// 128-entry ASCII character-class bitmask table (zero regex in hot loop)
+const F_WS = 1;
+const F_DIGIT = 2;
+const F_HEX = 4;
+const F_ID_START = 8;
+const F_ID_CONT = 16;
+const F_UPPER = 32;
+const F_LOWER = 64;
+
+const CC = new Uint8Array(128);
+CC[9] = F_WS;   // \t
+CC[32] = F_WS;  // space
+CC[36] = F_ID_START | F_ID_CONT; // $
+CC[95] = F_ID_START | F_ID_CONT; // _
+for (let c = 48; c <= 57; c++) CC[c] = F_DIGIT | F_HEX | F_ID_CONT;
+for (let c = 65; c <= 90; c++) {
+  CC[c] = F_ID_START | F_ID_CONT | F_UPPER | (c <= 70 ? F_HEX : 0);
+}
+for (let c = 97; c <= 122; c++) {
+  CC[c] = F_ID_START | F_ID_CONT | F_LOWER | (c <= 102 ? F_HEX : 0);
+}
+
+const CONSTANTS_DEFAULT = ["true", "false", "nil", "null", "undefined", "this", "self"];
+const CONSTANTS_PY = ["True", "False", "None", "self", "cls"];
+const CONSTANTS_YAML = ["true", "false", "null", "yes", "no", "on", "off", "True", "False", "Null"];
+const CONSTANTS_TOML = ["true", "false", "inf", "nan"];
+
+function makeProfile(id, opts) {
+  const wordKinds = Object.create(null);
+  let minWordLen = 9999;
+  let maxWordLen = 0;
+
+  const addWords = (list, kind) => {
+    if (!list) return;
+    for (let i = 0; i < list.length; i++) {
+      const w = list[i];
+      if (wordKinds[w] === undefined) {
+        wordKinds[w] = kind;
+        if (w.length < minWordLen) minWordLen = w.length;
+        if (w.length > maxWordLen) maxWordLen = w.length;
+      }
+    }
+  };
+
+  addWords(opts.kw, TK_KEYWORD);
+  addWords(opts.ty, TK_TYPE);
+  addWords(opts.consts || CONSTANTS_DEFAULT, TK_NUMBER);
+
+  // Build per-language 128-entry operator-coalesce break table
+  // 1 means this ASCII char can start a non-operator token in this language
+  const special = new Uint8Array(128);
+  for (let c = 0; c < 128; c++) {
+    if ((CC[c] & (F_WS | F_DIGIT | F_ID_START)) !== 0) special[c] = 1;
+  }
+  special[34] = 1; // "
+  special[39] = 1; // '
+  special[64] = 1; // @
+  if (opts.backtickString) special[96] = 1; // `
+  if (opts.hashComment || opts.isRust || opts.isCss || opts.isC) special[35] = 1; // #
+  if (opts.slashComment || opts.blockComment) special[47] = 1; // /
+  if (opts.dashComment || opts.isCss) special[45] = 1; // -
+  if (opts.jsxTags || opts.htmlComment) special[60] = 1; // <
+  if (opts.isHtml) special[62] = 1; // >
+  if (opts.isToml) special[91] = 1; // [
+  if (opts.isBash) special[36] = 1; // $
+  if (opts.isYaml) { special[38] = 1; special[42] = 1; } // & *
+
+  return Object.freeze({
+    id,
+    wordKinds,
+    minWordLen,
+    maxWordLen,
+    special,
+    ciKeywords: !!opts.ciKeywords,
+    hashComment: !!opts.hashComment,
+    slashComment: !!opts.slashComment,
+    dashComment: !!opts.dashComment,
+    blockComment: !!opts.blockComment,
+    htmlComment: !!opts.htmlComment,
+    tripleQuote: !!opts.tripleQuote,
+    backtickString: !!opts.backtickString,
+    jsxTags: !!opts.jsxTags,
+    isHtml: !!opts.isHtml,
+    isCss: !!opts.isCss,
+    isJson: !!opts.isJson,
+    isToml: !!opts.isToml,
+    isYaml: !!opts.isYaml,
+    isRust: !!opts.isRust,
+    isC: !!opts.isC,
+    isBash: !!opts.isBash,
+    autoPascalType: opts.autoPascalType !== false,
+    allowHyphenIdent: !!opts.allowHyphenIdent
+  });
+}
+
+const PROFILES = Object.freeze({
+  up: makeProfile("up", {
+    kw: ["func","class","enum","interface","import","from","export","return","if","else","for","in","while","break","continue","match","test","assert","with","as","is","try","catch","throw","struct","pub","const","let","var"],
+    ty: ["int","int32","int64","float","bool","str","byte","nil","List","Map","Set","StrBuf","Json","Ptr","UpStudioApp","LspClient"],
+    hashComment: true,
+    blockComment: true
+  }),
+  upx: makeProfile("upx", {
+    kw: ["import","from","export","function","const","let","var","return","if","else","for","of","in","while","async","await","new","class","type","interface","default","switch","case","break","try","catch","throw"],
+    ty: ["ColorChip","React","Promise","Record","Array","Map","Set","HTMLElement"],
+    slashComment: true,
+    blockComment: true,
+    htmlComment: true,
+    backtickString: true,
+    jsxTags: true
+  }),
+  typescript: makeProfile("typescript", {
+    kw: ["import","from","export","function","const","let","var","return","if","else","for","of","in","while","async","await","new","class","type","interface","readonly","throw","as","extends","implements","private","public","protected","switch","case","break","try","catch"],
+    ty: ["string","number","boolean","void","never","unknown","any","Promise","Record","Array","Map","Set","ThemePalette","Error","Uint8Array","Int32Array"],
+    slashComment: true,
+    blockComment: true,
+    backtickString: true
+  }),
+  rust: makeProfile("rust", {
+    kw: ["pub","fn","struct","enum","impl","trait","let","mut","const","static","if","else","for","in","while","loop","match","return","use","mod","async","await","where","type","ref","move","unsafe","crate","super"],
+    ty: ["u8","u16","u32","u64","u128","i8","i16","i32","i64","i128","usize","isize","f32","f64","bool","char","str","String","Vec","Option","Result","Box","Arc","Rgb","Self"],
+    slashComment: true,
+    blockComment: true,
+    isRust: true
+  }),
+  go: makeProfile("go", {
+    kw: ["package","import","type","struct","interface","func","var","const","if","else","for","range","return","go","defer","select","chan","map","switch","case","default","break","continue"],
+    ty: ["string","int","int32","int64","uint","uint8","uint32","uint64","float32","float64","bool","byte","rune","error","any","Target","WaitGroup"],
+    slashComment: true,
+    blockComment: true,
+    backtickString: true
+  }),
+  python: makeProfile("python", {
+    kw: ["from","import","class","def","return","if","elif","else","for","in","while","try","except","finally","raise","with","as","async","await","and","or","not","pass","break","continue","yield","lambda","is"],
+    ty: ["int","float","str","bool","bytes","list","dict","set","tuple","Swatch","Any","Optional"],
+    consts: CONSTANTS_PY,
+    hashComment: true,
+    tripleQuote: true
+  }),
+  swift: makeProfile("swift", {
+    kw: ["import","struct","class","enum","protocol","extension","func","init","let","var","if","else","for","in","while","return","guard","switch","case","default","async","await","throws","try","catch","public","private","internal","static"],
+    ty: ["String","Int","Double","Float","Bool","CGFloat","CALayer","StudioSurface","MainActor","Array","Dictionary","Optional"],
+    slashComment: true,
+    blockComment: true
+  }),
+  c: makeProfile("c", {
+    kw: ["const","static","extern","inline","struct","enum","union","typedef","return","if","else","for","while","do","switch","case","default","break","continue","sizeof","class","namespace","template","typename","auto","using","public","private","virtual","override","nullptr"],
+    ty: ["void","int","char","short","long","float","double","bool","unsigned","signed","size_t","uint8_t","uint16_t","uint32_t","uint64_t","int32_t","int64_t","FILE","RgbColor","Palette"],
+    slashComment: true,
+    blockComment: true,
+    isC: true
+  }),
+  json: makeProfile("json", {
+    isJson: true,
+    autoPascalType: false
+  }),
+  css: makeProfile("css", {
+    kw: ["@media","@keyframes","@supports","@import","@layer","from","to","and","not","only"],
+    blockComment: true,
+    isCss: true,
+    autoPascalType: false,
+    allowHyphenIdent: true
+  }),
+  sql: makeProfile("sql", {
+    kw: ["select","from","where","and","or","not","group","by","order","asc","desc","limit","offset","as","join","left","right","inner","outer","on","insert","into","values","update","set","delete","create","table","index","distinct","having","case","when","then","else","end","in","is","null"],
+    ty: ["count","round","avg","sum","min","max","coalesce","cast","varchar","integer","bigint","boolean","timestamp"],
+    ciKeywords: true,
+    dashComment: true,
+    blockComment: true,
+    autoPascalType: false
+  }),
+  bash: makeProfile("bash", {
+    kw: ["set","echo","printf","mkdir","cp","mv","rm","open","cat","grep","sed","awk","curl","chmod","export","local","readonly","if","then","elif","else","fi","for","in","do","done","while","case","esac","function","return","exit"],
+    hashComment: true,
+    backtickString: true,
+    isBash: true,
+    autoPascalType: false
+  }),
+  toml: makeProfile("toml", {
+    consts: CONSTANTS_TOML,
+    hashComment: true,
+    isToml: true,
+    autoPascalType: false,
+    allowHyphenIdent: true
+  }),
+  yaml: makeProfile("yaml", {
+    consts: CONSTANTS_YAML,
+    hashComment: true,
+    isYaml: true,
+    autoPascalType: false,
+    allowHyphenIdent: true
+  }),
+  html: makeProfile("html", {
+    htmlComment: true,
+    jsxTags: true,
+    isHtml: true,
+    autoPascalType: false,
+    allowHyphenIdent: true
+  })
+});
+
+const LANG_ALIASES = Object.freeze({
+  up: "up",
+  upx: "upx",
+  js: "upx",
+  jsx: "upx",
+  javascript: "upx",
+  ts: "typescript",
+  tsx: "typescript",
+  typescript: "typescript",
+  rs: "rust",
+  rust: "rust",
+  go: "go",
+  golang: "go",
+  py: "python",
+  python: "python",
+  swift: "swift",
+  c: "c",
+  h: "c",
+  cpp: "c",
+  "c++": "c",
+  cc: "c",
+  hpp: "c",
+  json: "json",
+  jsonc: "json",
+  css: "css",
+  scss: "css",
+  sql: "sql",
+  sh: "bash",
+  bash: "bash",
+  shell: "bash",
+  zsh: "bash",
+  toml: "toml",
+  yaml: "yaml",
+  yml: "yaml",
+  html: "html",
+  htm: "html",
+  xml: "html"
+});
+
+export const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(PROFILES));
+
+export function resolveLanguage(lang) {
+  if (!lang) return "up";
+  const direct = LANG_ALIASES[lang];
+  if (direct) return direct;
+  const key = String(lang).trim().toLowerCase();
+  return LANG_ALIASES[key] || "up";
+}
+
+function getProfile(lang) {
+  const direct = PROFILES[lang];
+  if (direct) return direct;
+  return PROFILES[resolveLanguage(lang)] || PROFILES.up;
+}
+
+function isPascalIdent(src, start, end) {
+  const c0 = src.charCodeAt(start);
+  if (c0 >= 128 || (CC[c0] & F_UPPER) === 0) return false;
+  let hasLower = false;
+  for (let k = start + 1; k < end; k++) {
+    const ck = src.charCodeAt(k);
+    if (ck >= 128) return false;
+    const fl = CC[ck];
+    if ((fl & F_ID_CONT) === 0) return false;
+    if ((fl & F_LOWER) !== 0) hasLower = true;
+  }
+  return hasLower || end - start === 1;
+}
+
+// Reusable scratch buffer for single-line / multi-line object materialization
+let SCRATCH_DATA = new Int32Array(2048 * 3);
+
+function ensureCap(sink, need) {
+  if (need <= sink.cap) return;
+  let nextCap = sink.cap * 2;
+  while (nextCap < need) nextCap *= 2;
+  const grown = new Int32Array(nextCap);
+  grown.set(sink.data.subarray(0, sink.pos));
+  sink.data = grown;
+  sink.cap = nextCap;
+}
+
+function pushSpan(sink, kindId, s, e) {
+  const pos = sink.pos;
+  if (pos + 3 > sink.cap) ensureCap(sink, pos + 3);
+  const d = sink.data;
+  d[pos] = kindId;
+  d[pos + 1] = s;
+  d[pos + 2] = e;
+  sink.pos = pos + 3;
+}
+
+// Monomorphic zero-closure core scanner writing [kindId, start, end] triples into sink
+function scanSegmentFlat(src, start, end, p, state, sink) {
+  let i = start;
+  let inHtmlTag = false;
+  const special = p.special;
+  const wordKinds = p.wordKinds;
+  const minWL = p.minWordLen;
+  const maxWL = p.maxWordLen;
+
+  if (state !== ST_NORMAL) {
+    if (state === ST_BLOCK_COMMENT) {
+      const closeIdx = src.indexOf("*/", i);
+      if (closeIdx === -1 || closeIdx >= end) {
+        if (i < end) pushSpan(sink, TK_COMMENT, i, end);
+        return ST_BLOCK_COMMENT;
+      }
+      pushSpan(sink, TK_COMMENT, i, closeIdx + 2);
+      i = closeIdx + 2;
+      state = ST_NORMAL;
+    } else if (state === ST_HTML_COMMENT) {
+      const closeIdx = src.indexOf("-->", i);
+      if (closeIdx === -1 || closeIdx >= end) {
+        if (i < end) pushSpan(sink, TK_COMMENT, i, end);
+        return ST_HTML_COMMENT;
+      }
+      pushSpan(sink, TK_COMMENT, i, closeIdx + 3);
+      i = closeIdx + 3;
+      state = ST_NORMAL;
+    } else if (state === ST_TRIPLE_DOUBLE || state === ST_TRIPLE_SINGLE) {
+      const delim = state === ST_TRIPLE_DOUBLE ? "\"\"\"" : "'''";
+      const closeIdx = src.indexOf(delim, i);
+      if (closeIdx === -1 || closeIdx >= end) {
+        if (i < end) pushSpan(sink, TK_STRING, i, end);
+        return state;
+      }
+      pushSpan(sink, TK_STRING, i, closeIdx + 3);
+      i = closeIdx + 3;
+      state = ST_NORMAL;
+    } else if (state === ST_BACKTICK) {
+      let j = i;
+      let closed = false;
+      while (j < end) {
+        const cj = src.charCodeAt(j);
+        if (cj === 92 && j + 1 < end) { j += 2; continue; }
+        if (cj === 96) { j++; closed = true; break; }
+        j++;
+      }
+      if (i < j) pushSpan(sink, TK_STRING, i, j);
+      if (!closed) return ST_BACKTICK;
+      i = j;
+      state = ST_NORMAL;
+    }
+  }
+
+  while (i < end) {
+    const c = src.charCodeAt(i);
+
+    // 1. Whitespace run
+    if (c === 32 || c === 9) {
+      let j = i + 1;
+      while (j < end) {
+        const cj = src.charCodeAt(j);
+        if (cj !== 32 && cj !== 9) break;
+        j++;
+      }
+      pushSpan(sink, TK_PLAIN, i, j);
+      i = j;
+      continue;
+    }
+
+    // 2. Identifiers (most frequent token class; checked early!)
+    if (c < 128 && (CC[c] & F_ID_START) !== 0 && !(p.isBash && c === 36)) {
+      let j = i + 1;
+      if (p.allowHyphenIdent) {
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if ((cj < 128 && (CC[cj] & F_ID_CONT) !== 0) || cj === 45) { j++; continue; }
+          break;
+        }
+      } else {
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj < 128 && (CC[cj] & F_ID_CONT) !== 0) { j++; continue; }
+          break;
+        }
+      }
+
+      // Rust macro invocation ident!
+      if (p.isRust && j < end && src.charCodeAt(j) === 33) {
+        pushSpan(sink, TK_DECORATOR, i, j + 1);
+        i = j + 1;
+        continue;
+      }
+
+      let kind = TK_VARIABLE;
+      if (p.isHtml && inHtmlTag) {
+        kind = TK_PROPERTY;
+      } else {
+        const wlen = j - i;
+        let mapped;
+        if (wlen >= minWL && wlen <= maxWL) {
+          const raw = src.slice(i, j);
+          mapped = wordKinds[p.ciKeywords ? raw.toLowerCase() : raw];
+        }
+        if (mapped !== undefined) {
+          kind = mapped;
+        } else if (p.autoPascalType && (CC[c] & F_UPPER) !== 0 && isPascalIdent(src, i, j)) {
+          kind = TK_TYPE;
+        } else if (j < end && src.charCodeAt(j) === 40) {
+          kind = TK_FUNC;
+        } else if (i > start && src.charCodeAt(i - 1) === 46 && !p.isCss) {
+          kind = TK_PROPERTY;
+        } else if (p.isCss && j < end && src.charCodeAt(j) === 58) {
+          kind = TK_PROPERTY;
+        } else if (p.isYaml || p.isToml) {
+          let k = j;
+          while (k < end && (src.charCodeAt(k) === 32 || src.charCodeAt(k) === 9)) k++;
+          if (k < end) {
+            const ck = src.charCodeAt(k);
+            if ((p.isYaml && ck === 58) || (p.isToml && ck === 61)) {
+              kind = TK_PROPERTY;
+            }
+          }
+        }
+      }
+
+      pushSpan(sink, kind, i, j);
+      i = j;
+      continue;
+    }
+
+    // 3. Numbers (decimal, hex 0x, bin 0b, oct 0o, scientific, CSS units)
+    if (c < 128 && (CC[c] & F_DIGIT) !== 0) {
+      let j = i + 1;
+      if (c === 48 && j < end) {
+        const c1 = src.charCodeAt(j);
+        if (c1 === 120 || c1 === 88 || c1 === 98 || c1 === 66 || c1 === 111 || c1 === 79) j++;
+      }
+      while (j < end) {
+        const cj = src.charCodeAt(j);
+        if ((cj < 128 && (CC[cj] & F_HEX) !== 0) || cj === 46 || cj === 95 || cj === 37) {
+          j++;
+          continue;
+        }
+        if ((cj === 43 || cj === 45) && j > i) {
+          const prev = src.charCodeAt(j - 1);
+          if (prev === 101 || prev === 69) { j++; continue; }
+        }
+        break;
+      }
+      if (p.isCss) {
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj >= 128 || (CC[cj] & F_LOWER) === 0) break;
+          j++;
+        }
+      }
+      pushSpan(sink, TK_NUMBER, i, j);
+      i = j;
+      continue;
+    }
+
+    // 4. Strings (triple-quoted Python, single/double quoted, backticks, Rust lifetimes)
+    if (c === 34 || c === 39 || (c === 96 && p.backtickString)) {
+      if (
+        p.tripleQuote &&
+        (c === 34 || c === 39) &&
+        i + 2 < end &&
+        src.charCodeAt(i + 1) === c &&
+        src.charCodeAt(i + 2) === c
+      ) {
+        const delim = c === 34 ? "\"\"\"" : "'''";
+        const closeIdx = src.indexOf(delim, i + 3);
+        if (closeIdx === -1 || closeIdx >= end) {
+          pushSpan(sink, TK_STRING, i, end);
+          return c === 34 ? ST_TRIPLE_DOUBLE : ST_TRIPLE_SINGLE;
+        }
+        pushSpan(sink, TK_STRING, i, closeIdx + 3);
+        i = closeIdx + 3;
+        continue;
+      }
+
+      if (p.isRust && c === 39 && i + 1 < end) {
+        const c1 = src.charCodeAt(i + 1);
+        if (c1 < 128 && (CC[c1] & F_ID_START) !== 0) {
+          let j = i + 2;
+          while (j < end) {
+            const cj = src.charCodeAt(j);
+            if (cj >= 128 || (CC[cj] & F_ID_CONT) === 0) break;
+            j++;
+          }
+          if (j >= end || src.charCodeAt(j) !== 39) {
+            pushSpan(sink, TK_TYPE, i, j);
+            i = j;
+            continue;
+          }
+        }
+      }
+
+      let j = i + 1;
+      let closed = false;
+      while (j < end) {
+        const cj = src.charCodeAt(j);
+        if (cj === 92 && j + 1 < end) { j += 2; continue; }
+        if (cj === c) { j++; closed = true; break; }
+        j++;
+      }
+      let kind = TK_STRING;
+      if (p.isJson && c === 34) {
+        let k = j;
+        while (k < end && (src.charCodeAt(k) === 32 || src.charCodeAt(k) === 9)) k++;
+        if (k < end && src.charCodeAt(k) === 58) kind = TK_PROPERTY;
+      }
+      pushSpan(sink, kind, i, j);
+      if (c === 96 && !closed) return ST_BACKTICK;
+      i = j;
+      continue;
+    }
+
+    // 5. HTML comments & JSX/HTML tags
+    if (c === 60 && (p.jsxTags || p.htmlComment) && i + 1 < end) {
+      const c1 = src.charCodeAt(i + 1);
+      if (
+        p.htmlComment &&
+        c1 === 33 &&
+        i + 3 < end &&
+        src.charCodeAt(i + 2) === 45 &&
+        src.charCodeAt(i + 3) === 45
+      ) {
+        const closeIdx = src.indexOf("-->", i + 4);
+        if (closeIdx === -1 || closeIdx >= end) {
+          pushSpan(sink, TK_COMMENT, i, end);
+          return ST_HTML_COMMENT;
+        }
+        pushSpan(sink, TK_COMMENT, i, closeIdx + 3);
+        i = closeIdx + 3;
+        continue;
+      }
+      if (
+        p.jsxTags &&
+        ((c1 < 128 && (CC[c1] & (F_UPPER | F_LOWER)) !== 0) || c1 === 47 || (p.isHtml && c1 === 33))
+      ) {
+        let j = i + 1;
+        if (c1 === 47 || c1 === 33) j++;
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj !== 45 && (cj >= 128 || (CC[cj] & F_ID_CONT) === 0)) break;
+          j++;
+        }
+        pushSpan(sink, TK_TAG, i, j);
+        if (p.isHtml) inHtmlTag = true;
+        i = j;
+        continue;
+      }
+    }
+    if (p.isHtml && c === 62) {
+      inHtmlTag = false;
+      pushSpan(sink, TK_TAG, i, i + 1);
+      i++;
+      continue;
+    }
+
+    // 6. Block comments /* ... */ and line comments //
+    if (c === 47 && i + 1 < end) {
+      const c1 = src.charCodeAt(i + 1);
+      if (p.blockComment && c1 === 42) {
+        const closeIdx = src.indexOf("*/", i + 2);
+        if (closeIdx === -1 || closeIdx >= end) {
+          pushSpan(sink, TK_COMMENT, i, end);
+          return ST_BLOCK_COMMENT;
+        }
+        pushSpan(sink, TK_COMMENT, i, closeIdx + 2);
+        i = closeIdx + 2;
+        continue;
+      }
+      if (p.slashComment && c1 === 47) {
+        pushSpan(sink, TK_COMMENT, i, end);
+        return ST_NORMAL;
+      }
+    }
+
+    // 7. Hash # (comments, Rust #[attr], C #directive, CSS #hex)
+    if (c === 35) {
+      if (p.isRust && i + 1 < end && src.charCodeAt(i + 1) === 91) {
+        let j = i + 2;
+        while (j < end && src.charCodeAt(j) !== 93) j++;
+        if (j < end) j++;
+        pushSpan(sink, TK_DECORATOR, i, j);
+        i = j;
+        continue;
+      }
+      if (p.isC) {
+        let j = i + 1;
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj >= 128 || (CC[cj] & F_ID_CONT) === 0) break;
+          j++;
+        }
+        pushSpan(sink, TK_DECORATOR, i, j);
+        i = j;
+        continue;
+      }
+      if (p.isCss) {
+        let j = i + 1;
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj >= 128 || (CC[cj] & F_HEX) === 0) break;
+          j++;
+        }
+        pushSpan(sink, TK_NUMBER, i, j);
+        i = j;
+        continue;
+      }
+      if (p.hashComment) {
+        pushSpan(sink, TK_COMMENT, i, end);
+        return ST_NORMAL;
+      }
+    }
+
+    // 8. Double dash -- (SQL line comment or CSS custom property)
+    if (c === 45 && i + 1 < end && src.charCodeAt(i + 1) === 45) {
+      if (p.dashComment) {
+        pushSpan(sink, TK_COMMENT, i, end);
+        return ST_NORMAL;
+      }
+      if (p.isCss) {
+        let j = i + 2;
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj !== 45 && (cj >= 128 || (CC[cj] & F_ID_CONT) === 0)) break;
+          j++;
+        }
+        pushSpan(sink, TK_PROPERTY, i, j);
+        i = j;
+        continue;
+      }
+    }
+
+    // 9. Decorators / CSS at-rules @name
+    if (c === 64) {
+      let j = i + 1;
+      while (j < end) {
+        const cj = src.charCodeAt(j);
+        if (cj !== 46 && cj !== 45 && (cj >= 128 || (CC[cj] & F_ID_CONT) === 0)) break;
+        j++;
+      }
+      pushSpan(sink, p.isCss ? TK_KEYWORD : TK_DECORATOR, i, j);
+      i = j;
+      continue;
+    }
+
+    // 10. TOML section header [section] or [[array]]
+    if (p.isToml && c === 91) {
+      let onlyWsBefore = true;
+      for (let k = start; k < i; k++) {
+        const ck = src.charCodeAt(k);
+        if (ck !== 32 && ck !== 9) { onlyWsBefore = false; break; }
+      }
+      if (onlyWsBefore) {
+        let j = i + 1;
+        while (j < end && src.charCodeAt(j) !== 93) j++;
+        if (j < end) j++;
+        if (j < end && src.charCodeAt(j) === 93) j++;
+        pushSpan(sink, TK_TAG, i, j);
+        i = j;
+        continue;
+      }
+    }
+
+    // 11. Shell variables $VAR / ${VAR}
+    if (p.isBash && c === 36) {
+      let j = i + 1;
+      if (j < end && src.charCodeAt(j) === 123) {
+        j++;
+        while (j < end && src.charCodeAt(j) !== 125) j++;
+        if (j < end) j++;
+      } else {
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj >= 128 || (CC[cj] & F_ID_CONT) === 0) break;
+          j++;
+        }
+      }
+      if (j > i + 1) {
+        pushSpan(sink, TK_PROPERTY, i, j);
+        i = j;
+        continue;
+      }
+    }
+
+    // 12. YAML anchors &name / aliases *name
+    if (p.isYaml && (c === 38 || c === 42) && i + 1 < end) {
+      const c1 = src.charCodeAt(i + 1);
+      if (c1 < 128 && (CC[c1] & F_ID_START) !== 0) {
+        let j = i + 2;
+        while (j < end) {
+          const cj = src.charCodeAt(j);
+          if (cj !== 45 && (cj >= 128 || (CC[cj] & F_ID_CONT) === 0)) break;
+          j++;
+        }
+        pushSpan(sink, TK_DECORATOR, i, j);
+        i = j;
+        continue;
+      }
+    }
+
+    // 13. Fast coalesced operator / punctuation run using per-language lookup table
+    let j = i + 1;
+    while (j < end) {
+      const cj = src.charCodeAt(j);
+      if (cj < 128 && special[cj] !== 0) break;
+      j++;
+    }
+    pushSpan(sink, TK_OPERATOR, i, j);
+    i = j;
+  }
+
+  return state;
+}
+
+const SHARED_SINK = { data: SCRATCH_DATA, cap: SCRATCH_DATA.length, pos: 0 };
+
+// Backwards-compatible single-line tokenizer
+export function tokenizeCodeLine(line, lang) {
+  const n = line.length;
+  if (n === 0) return [];
+  const p = getProfile(lang);
+  SHARED_SINK.pos = 0;
+  scanSegmentFlat(line, 0, n, p, ST_NORMAL, SHARED_SINK);
+  const d = SHARED_SINK.data;
+  const endPos = SHARED_SINK.pos;
+  const count = endPos / 3;
+  const out = new Array(count);
+  let p3 = 0;
+  for (let idx = 0; idx < count; idx++) {
+    out[idx] = { kind: TOKEN_KINDS[d[p3]], text: line.slice(d[p3 + 1], d[p3 + 2]) };
+    p3 += 3;
+  }
+  return out;
+}
+
+// Stateful multi-line tokenizer returning Array<Array<{ kind, text }>>
+export function tokenizeCode(code, lang) {
+  const p = getProfile(lang);
+  const linesOut = [];
+  const totalLen = code.length;
+  let lineStart = 0;
+  let state = ST_NORMAL;
+
+  while (lineStart <= totalLen) {
+    const nl = code.indexOf("\n", lineStart);
+    const lineEnd = nl === -1 ? totalLen : nl;
+    if (lineEnd > lineStart) {
+      SHARED_SINK.pos = 0;
+      state = scanSegmentFlat(code, lineStart, lineEnd, p, state, SHARED_SINK);
+      const d = SHARED_SINK.data;
+      const count = SHARED_SINK.pos / 3;
+      const row = new Array(count);
+      let p3 = 0;
+      for (let idx = 0; idx < count; idx++) {
+        row[idx] = { kind: TOKEN_KINDS[d[p3]], text: code.slice(d[p3 + 1], d[p3 + 2]) };
+        p3 += 3;
+      }
+      linesOut.push(row);
+    } else {
+      linesOut.push([]);
+    }
+    if (nl === -1) break;
+    lineStart = nl + 1;
+  }
+  return linesOut;
+}
+
+// Ultra-low-memory flat Int32Array tokenizer:
+// Emits [kindId, startOffset, endOffset] triples with zero string slicing or JS object allocation.
+export function tokenizeCodeFlat(code, lang, reuseBuf) {
+  const p = getProfile(lang);
+  const totalLen = code.length;
+  const initCap = reuseBuf && reuseBuf.length >= 192 ? reuseBuf.length : Math.max(192, (totalLen >> 1) * 3);
+  const sink = {
+    data: reuseBuf && reuseBuf.length >= initCap ? reuseBuf : new Int32Array(initCap),
+    cap: initCap,
+    pos: 0
+  };
+  let lineStart = 0;
+  let state = ST_NORMAL;
+
+  while (lineStart <= totalLen) {
+    const nl = code.indexOf("\n", lineStart);
+    const lineEnd = nl === -1 ? totalLen : nl;
+    if (lineEnd > lineStart) {
+      state = scanSegmentFlat(code, lineStart, lineEnd, p, state, sink);
+    }
+    if (nl === -1) break;
+    lineStart = nl + 1;
+  }
+
+  return { data: sink.data, length: sink.pos / 3 };
+}

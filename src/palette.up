@@ -413,6 +413,21 @@ func findUpLightTheme(id: str) -> UpLightTheme {
     return uplightDark()
 }
 
+func tokenColorForKind(t: UpLightTheme, kind: str) -> str {
+    res = t.textPrimary
+    if kind == "keyword" { res = t.synKeyword }
+    else if kind == "type" { res = t.synType }
+    else if kind == "func" { res = t.synFunc }
+    else if kind == "string" { res = t.synString }
+    else if kind == "number" { res = t.synNumber }
+    else if kind == "property" { res = t.synProperty }
+    else if kind == "decorator" { res = t.synDecorator }
+    else if kind == "operator" { res = t.synOperator }
+    else if kind == "comment" { res = t.synComment }
+    else if kind == "tag" { res = t.synTag }
+    return res
+}
+
 func auditThemeContrast(t: UpLightTheme) -> List<str> {
     issues: List<str> = []
     minPrimary = 12.0

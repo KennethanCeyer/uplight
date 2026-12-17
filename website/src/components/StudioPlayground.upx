@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { LANGUAGE_SAMPLES, tokenizeCodeLine } from "../data/samples.upx";
+import { useState, useRef, useMemo } from "react";
+import { LANGUAGE_SAMPLES, tokenizeCode } from "../data/samples.upx";
 import { UP_LOGO_PATH } from "../data/tokens.upx";
 
 export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
@@ -17,7 +17,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
 
   const sample = LANGUAGE_SAMPLES.find((s) => s.id === activeLang) || LANGUAGE_SAMPLES[0];
   const code = buffers[activeLang] ?? sample.code;
-  const lines = code.split("\n");
+  const tokenizedLines = useMemo(() => tokenizeCode(code, activeLang), [code, activeLang]);
   const bps = breakpoints[activeLang] || [];
 
   const updateCode = (next) => {
@@ -260,7 +260,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
 
             <div className="ul-code-stage">
               <div className="ul-code-gutter ul-tnum" style={{ color: ui.textMuted }}>
-                {lines.map((_, idx) => {
+                {tokenizedLines.map((_, idx) => {
                   const ln = idx + 1;
                   const hasBp = bps.includes(ln);
                   const isCur = cursorInfo.line === ln;
@@ -285,8 +285,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
 
               <div className="ul-editor-stack">
                 <pre ref={preRef} className="ul-code-highlight" aria-hidden="true">
-                  {lines.map((lineText, idx) => {
-                    const tokens = tokenizeCodeLine(lineText, activeLang);
+                  {tokenizedLines.map((tokens, idx) => {
                     const isCur = cursorInfo.line === idx + 1;
                     return (
                       <div

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { auditHtmlEntities, runSelfTest } from "./check-html-entities.mjs";
 
 const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const repoDir = path.resolve(rootDir, "..");
@@ -32,10 +33,15 @@ function hasAlphaWebp(filePath) {
 const forbiddenPunctuation = /[\u2013\u2014\u00B7\u2022\u30FB]/;
 const koreanChars = /[\uAC00-\uD7A3]/;
 
+const entityAudit = auditHtmlEntities({ rootDir, distDir });
+const entitySelfTest = runSelfTest();
+
 const checks = [
   ["dist/index.html exists", fs.existsSync(path.join(distDir, "index.html"))],
   ["dist/palette/index.html exists", fs.existsSync(path.join(distDir, "palette/index.html"))],
   ["dist/guides/index.html exists", fs.existsSync(path.join(distDir, "guides/index.html"))],
+  ["HTML entity guard self-test passes", entitySelfTest.ok],
+  ["zero literal or double-escaped HTML entities in .upx, HTML, and JS bundles", entityAudit.ok],
   ["favicon.svg exact up logo", fs.existsSync(path.join(distDir, "favicon.svg"))],
   ["zero CSS shadows in UI CSS", !/(box-shadow|drop-shadow|text-shadow)\s*:/i.test(css)],
   ["zero em/en-dash or middle dot in rendered HTML", !forbiddenPunctuation.test(indexHtml)],
@@ -51,6 +57,7 @@ const checks = [
   ["downloadable VS Code theme present", fs.existsSync(path.join(distDir, "themes/vscode/uplight-dark-color-theme.json"))],
   ["downloadable Windows Terminal bundle present", fs.existsSync(path.join(distDir, "themes/windows-terminal/uplight.json"))],
   ["downloadable JetBrains icls present", fs.existsSync(path.join(distDir, "themes/jetbrains/UpLight-Dark.icls"))],
+  ["downloadable Helix toml present", fs.existsSync(path.join(distDir, "themes/helix/uplight-dark.toml"))],
   ["downloadable UpTerm colortheme present", fs.existsSync(path.join(distDir, "themes/upterm/uplight-dark.colortheme"))],
   ["OG image present", fs.existsSync(path.join(distDir, "og-image.png"))],
   ...["iterm2", "vscode", "wt", "upstudio", "jetbrains", "terminal"].flatMap((id) =>

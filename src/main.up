@@ -1,18 +1,22 @@
-# uplight/src/main.up: CLI for theme inspection, contrast checks, and theme export
+# uplight/src/main.up: CLI for theme inspection, contrast checks, syntax highlighting, and theme export
 
 import os
+import file
 import allUpLightThemes, findUpLightTheme, auditThemeContrast, contrastRatio from palette
-import exportAllThemesToDir, exportUpStudioJson, exportUptermColorTheme, exportITerm2Colors, exportVsCodeTheme, exportWindowsTerminalBundle, exportJetBrainsIcls from exporters
+import exportAllThemesToDir, exportUpStudioJson, exportUptermColorTheme, exportITerm2Colors, exportVsCodeTheme, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportHelixToml, exportCssVariablesAll from exporters
+import supportedLanguages, detectLanguageFromPath, renderAnsiHighlight from tokenizer
 
 func printHelp() -> nil {
-    print("uplight 0.1.0, color theme generator for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal")
+    print("uplight 0.1.0, color theme generator and syntax highlighter for UpStudio, UpTerm, VS Code, JetBrains, Helix, iTerm2, and Microsoft Terminal")
     print("")
     print("Usage:")
-    print("  uplight --list                  List all built-in UpLight variants")
-    print("  uplight --audit                 Check WCAG contrast and ANSI slots for all variants")
-    print("  uplight --export <dir>          Generate themes for all 11 targets")
-    print("  uplight --show <id> [format]    Print theme (json|colortheme|vscode|iterm2|jetbrains|wt)")
-    print("  uplight --contrast <id>         Print WCAG 2.1 contrast ratios for a variant")
+    print("  uplight --list                         List all built-in UpLight variants")
+    print("  uplight --audit                        Check WCAG contrast and ANSI slots for all variants")
+    print("  uplight --export <dir>                 Generate themes for all 12 targets")
+    print("  uplight --show <id> [format]           Print theme (json|colortheme|vscode|iterm2|jetbrains|wt|helix|ghostty|alacritty|kitty|css)")
+    print("  uplight --contrast <id>                Print WCAG 2.1 contrast ratios for a variant")
+    print("  uplight --languages                    List all supported syntax tokenizer languages")
+    print("  uplight --highlight <file> [id] [lang] Highlight a source file with TrueColor ANSI")
 }
 
 func runCli(args: List<str>) -> int {
@@ -27,6 +31,11 @@ func runCli(args: List<str>) -> int {
             t = all[i]
             print(t.id + " (" + t.mode + "), " + t.name + ": " + t.tagline)
         }
+        return 0
+    }
+    if cmd == "--languages" {
+        langs = supportedLanguages()
+        print(langs.join(", "))
         return 0
     }
     if cmd == "--audit" {
@@ -80,7 +89,31 @@ func runCli(args: List<str>) -> int {
         else if fmt == "iterm2" { print(exportITerm2Colors(t)) }
         else if fmt == "jetbrains" { print(exportJetBrainsIcls(t)) }
         else if fmt == "wt" { print(exportWindowsTerminalBundle()) }
+        else if fmt == "helix" { print(exportHelixToml(t)) }
+        else if fmt == "ghostty" { print(exportGhosttyTheme(t)) }
+        else if fmt == "alacritty" { print(exportAlacrittyToml(t)) }
+        else if fmt == "kitty" { print(exportKittyConf(t)) }
+        else if fmt == "css" { print(exportCssVariablesAll()) }
         else { print(exportUpStudioJson(t)) }
+        return 0
+    }
+    if cmd == "--highlight" {
+        if len(args) <= 2 {
+            print("usage: uplight --highlight <file> [theme] [lang]")
+            return 1
+        }
+        targetPath = args[2]
+        if !file.exists(targetPath) {
+            print("file not found: " + targetPath)
+            return 1
+        }
+        themeId = "uplight-dark"
+        if len(args) > 3 { themeId = args[3] }
+        lang = detectLanguageFromPath(targetPath)
+        if len(args) > 4 { lang = args[4] }
+        src = file.readAll(targetPath)
+        t = findUpLightTheme(themeId)
+        print(renderAnsiHighlight(src, lang, t))
         return 0
     }
     print("unknown command: " + cmd)

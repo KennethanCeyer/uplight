@@ -6,8 +6,11 @@
   "description": "UpLight — Official standard color theme system for up, UpStudio, UpTerm, VS Code, JetBrains, iTerm2, and Microsoft Terminal.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "verify": "node scripts/verify-site.mjs",
-    "test": "node scripts/verify-site.mjs"
+    "check:entities": "node scripts/check-html-entities.mjs --self-test",
+    "test:tokenizer": "node scripts/test-tokenizer.mjs",
+    "bench:tokenizer": "node --expose-gc scripts/bench-tokenizer.mjs",
+    "verify": "node scripts/verify-site.mjs && node scripts/check-html-entities.mjs --self-test && node scripts/test-tokenizer.mjs",
+    "test": "npm run verify"
   },
   "dependencies": {
     "react": "^19.0.0",

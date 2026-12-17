@@ -1,10 +1,26 @@
-# uplight/tests/uplight_test.up: Tests for UpLight palette, contrast checks, and all 11 exporters
+# uplight/tests/uplight_test.up: Tests for UpLight palette, contrast checks, all 12 exporters, and native tokenizer
 
 import file
 import path
 import json
-import allUpLightThemes, findUpLightTheme, auditThemeContrast, parseHexColor, contrastRatio, rgbToHslString, hexWithoutHash from palette
-import exportUptermColorTheme, exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportITerm2Colors, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportCssVariablesAll, exportDesignTokensJson, exportTermrecBundleJson, exportJsModule, exportJsTypes, exportAllThemesToDir from exporters
+import allUpLightThemes, findUpLightTheme, auditThemeContrast, parseHexColor, contrastRatio, rgbToHslString, hexWithoutHash, tokenColorForKind from palette
+import exportUptermColorTheme, exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportITerm2Colors, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportHelixToml, exportCssVariablesAll, exportDesignTokensJson, exportTermrecBundleJson, exportJsModule, exportJsTypes, exportAllThemesToDir from exporters
+import CodeToken, supportedLanguages, resolveLanguage, detectLanguageFromPath, tokenizeLine, tokenizeSource, escapeHtmlText, renderAnsiHighlight, renderHtmlHighlight from tokenizer
+
+func joinTokenTexts(toks: List<CodeToken>) -> str {
+    parts: List<str> = []
+    for i in range(len(toks)) {
+        parts.push(toks[i].text)
+    }
+    return parts.join("")
+}
+
+func findTokenKind(toks: List<CodeToken>, target: str) -> str {
+    for i in range(len(toks)) {
+        if toks[i].text == target { return toks[i].kind }
+    }
+    return ""
+}
 
 test "all 4 UpLight variants pass WCAG AA+ contrast and 16 color ANSI checks" {
     themes = allUpLightThemes()
@@ -21,7 +37,7 @@ test "all 4 UpLight variants pass WCAG AA+ contrast and 16 color ANSI checks" {
     }
 }
 
-test "color math parsing RGB, HSL, luminance, and contrast" {
+test "color math parsing RGB, HSL, luminance, contrast, and tokenColorForKind" {
     c = parseHexColor("#60A5FA")
     assert c.r == 96
     assert c.g == 165
@@ -38,6 +54,19 @@ test "color math parsing RGB, HSL, luminance, and contrast" {
     assert rgbToHslString("#DC2626").startsWith("hsl(")
     assert contrastRatio("#FFFFFF", "#000000") > 20.9
     assert contrastRatio("#000000", "#FFFFFF") > 20.9
+
+    dk = findUpLightTheme("uplight-dark")
+    assert tokenColorForKind(dk, "keyword") == dk.synKeyword
+    assert tokenColorForKind(dk, "type") == dk.synType
+    assert tokenColorForKind(dk, "func") == dk.synFunc
+    assert tokenColorForKind(dk, "string") == dk.synString
+    assert tokenColorForKind(dk, "number") == dk.synNumber
+    assert tokenColorForKind(dk, "property") == dk.synProperty
+    assert tokenColorForKind(dk, "decorator") == dk.synDecorator
+    assert tokenColorForKind(dk, "operator") == dk.synOperator
+    assert tokenColorForKind(dk, "comment") == dk.synComment
+    assert tokenColorForKind(dk, "tag") == dk.synTag
+    assert tokenColorForKind(dk, "variable") == dk.textPrimary
 }
 
 test "findUpLightTheme resolves dark, light, dusk, paper and fallback" {
@@ -48,7 +77,7 @@ test "findUpLightTheme resolves dark, light, dusk, paper and fallback" {
     assert findUpLightTheme("unknown").id == "uplight-dark"
 }
 
-test "all target exporters emit valid syntax and required keys" {
+test "all target exporters emit valid syntax and required keys including Helix" {
     dk = findUpLightTheme("uplight-dark")
     lt = findUpLightTheme("uplight-light")
 
@@ -90,6 +119,9 @@ test "all target exporters emit valid syntax and required keys" {
     assert exportGhosttyTheme(dk).contains("palette = 15=")
     assert exportAlacrittyToml(dk).contains("[colors.bright]")
     assert exportKittyConf(dk).contains("color15 ")
+    hx = exportHelixToml(dk)
+    assert hx.contains("\"ui.background\"")
+    assert hx.contains("\"keyword\" = { fg = \"#6EB8FF\" }")
     assert exportCssVariablesAll().contains(":root[data-uplight=\"uplight-dark\"]")
     assert exportCssVariablesAll().contains("--ul-ansi-15:")
     assert exportCssVariablesAll().contains("[data-theme=\"dark\"]")
@@ -109,10 +141,10 @@ test "all target exporters emit valid syntax and required keys" {
     assert exportJsTypes().contains("export interface UpLightThemeSpec")
 }
 
-test "exportAllThemesToDir writes all 39 theme files cleanly to temp dir" {
+test "exportAllThemesToDir writes all 43 theme files cleanly to temp dir" {
     outDir = path.join(file.tempDir(), "uplight_export_test")
     n = exportAllThemesToDir(outDir)
-    assert n == 39
+    assert n == 43
     assert file.exists(path.join(outDir, "upterm/uplight-dark.colortheme"))
     assert file.exists(path.join(outDir, "upterm/uplight-light.colortheme"))
     assert file.exists(path.join(outDir, "iterm2/UpLight-Dark.itermcolors"))
@@ -120,9 +152,161 @@ test "exportAllThemesToDir writes all 39 theme files cleanly to temp dir" {
     assert file.exists(path.join(outDir, "vscode/package.json"))
     assert file.exists(path.join(outDir, "windows-terminal/uplight.json"))
     assert file.exists(path.join(outDir, "jetbrains/UpLight-Dark.icls"))
+    assert file.exists(path.join(outDir, "helix/uplight-dark.toml"))
     assert file.exists(path.join(outDir, "css/uplight.css"))
     assert file.exists(path.join(outDir, "tokens/uplight.json"))
     assert file.exists(path.join(outDir, "termrec/uplight.json"))
     assert file.exists(path.join(outDir, "js/uplight.mjs"))
     assert file.exists(path.join(outDir, "js/uplight.d.ts"))
+}
+
+test "tokenizer language resolution, path detection, and lossless single-line scanning" {
+    langs = supportedLanguages()
+    assert len(langs) == 15
+    assert resolveLanguage("ts") == "typescript"
+    assert resolveLanguage("js") == "upx"
+    assert resolveLanguage("rs") == "rust"
+    assert resolveLanguage("golang") == "go"
+    assert resolveLanguage("py") == "python"
+    assert resolveLanguage("swift") == "swift"
+    assert resolveLanguage("cpp") == "c"
+    assert resolveLanguage("json") == "json"
+    assert resolveLanguage("scss") == "css"
+    assert resolveLanguage("sql") == "sql"
+    assert resolveLanguage("sh") == "bash"
+    assert resolveLanguage("toml") == "toml"
+    assert resolveLanguage("yml") == "yaml"
+    assert resolveLanguage("htm") == "html"
+    assert resolveLanguage("unknown") == "up"
+
+    assert detectLanguageFromPath("src/main.up") == "up"
+    assert detectLanguageFromPath("web/App.tsx") == "typescript"
+    assert detectLanguageFromPath("Cargo.toml") == "toml"
+    assert detectLanguageFromPath("Makefile") == "up"
+
+    upLine = "@export func open(x: int) -> bool { return this.ok && true } # note"
+    upToks = tokenizeLine(upLine, "up")
+    assert joinTokenTexts(upToks) == upLine
+    assert findTokenKind(upToks, "@export") == "decorator"
+    assert findTokenKind(upToks, "func") == "keyword"
+    assert findTokenKind(upToks, "open") == "func"
+    assert findTokenKind(upToks, "int") == "type"
+    assert findTokenKind(upToks, "this") == "number"
+    assert findTokenKind(upToks, "ok") == "property"
+    assert findTokenKind(upToks, "# note") == "comment"
+
+    rsLine = "#[derive(Debug)] pub fn demo(x: u8) { println!(\"hi\\n\"); }"
+    rsToks = tokenizeLine(rsLine, "rust")
+    assert joinTokenTexts(rsToks) == rsLine
+    assert findTokenKind(rsToks, "#[derive(Debug)]") == "decorator"
+    assert findTokenKind(rsToks, "pub") == "keyword"
+    assert findTokenKind(rsToks, "u8") == "type"
+    assert findTokenKind(rsToks, "println!") == "decorator"
+
+    cLine = "#include <stdint.h> // 0xFF"
+    cToks = tokenizeLine(cLine, "c")
+    assert joinTokenTexts(cToks) == cLine
+    assert findTokenKind(cToks, "#include") == "decorator"
+    assert findTokenKind(cToks, "// 0xFF") == "comment"
+
+    cNum = "const uint32_t m = 0xFF;"
+    cNumToks = tokenizeLine(cNum, "c")
+    assert findTokenKind(cNumToks, "const") == "keyword"
+    assert findTokenKind(cNumToks, "uint32_t") == "type"
+    assert findTokenKind(cNumToks, "0xFF") == "number"
+
+    goToks = tokenizeLine("package main // go", "go")
+    assert findTokenKind(goToks, "package") == "keyword"
+    goTypeToks = tokenizeLine("var s string = \"ok\"", "go")
+    assert findTokenKind(goTypeToks, "string") == "type"
+
+    swToks = tokenizeLine("struct StudioSurface { let n = 1 }", "swift")
+    assert findTokenKind(swToks, "struct") == "keyword"
+    assert findTokenKind(swToks, "StudioSurface") == "type"
+
+    cssLine = "@media (min-width: 16px) { --ul-bg: #0A0C10; }"
+    cssToks = tokenizeLine(cssLine, "css")
+    assert joinTokenTexts(cssToks) == cssLine
+    assert findTokenKind(cssToks, "@media") == "keyword"
+    assert findTokenKind(cssToks, "16px") == "number"
+    assert findTokenKind(cssToks, "--ul-bg") == "property"
+    assert findTokenKind(cssToks, "#0A0C10") == "number"
+
+    sqlToks = tokenizeLine("select count(*) from runs -- ok", "sql")
+    assert findTokenKind(sqlToks, "select") == "keyword"
+    assert findTokenKind(sqlToks, "count") == "type"
+    assert findTokenKind(sqlToks, "-- ok") == "comment"
+
+    shToks = tokenizeLine("echo $THEME ${HOME}", "bash")
+    assert findTokenKind(shToks, "echo") == "keyword"
+    assert findTokenKind(shToks, "$THEME") == "property"
+    assert findTokenKind(shToks, "${HOME}") == "property"
+
+    jsonToks = tokenizeLine("  \"keyword\": \"#6EB8FF\"", "json")
+    assert findTokenKind(jsonToks, "\"keyword\"") == "property"
+    assert findTokenKind(jsonToks, "\"#6EB8FF\"") == "string"
+
+    tomlToks = tokenizeLine("[toolchain]", "toml")
+    assert findTokenKind(tomlToks, "[toolchain]") == "tag"
+    tomlKv = tokenizeLine("up = \"0.3.0\"", "toml")
+    assert findTokenKind(tomlKv, "up") == "property"
+
+    yamlToks = tokenizeLine("name: uplight", "yaml")
+    assert findTokenKind(yamlToks, "name") == "property"
+
+    upxToks = tokenizeLine("const el = <Button /> /* inline */", "upx")
+    assert findTokenKind(upxToks, "const") == "keyword"
+    assert findTokenKind(upxToks, "<Button") == "tag"
+    assert findTokenKind(upxToks, "/* inline */") == "comment"
+
+    tsToks = tokenizeLine("const s: string = `hi`;", "typescript")
+    assert findTokenKind(tsToks, "string") == "type"
+}
+
+func findTokenKindOnLine(toks: List<CodeToken>, lineNo: int, target: str) -> str {
+    for i in range(len(toks)) {
+        if toks[i].line == lineNo && toks[i].text == target { return toks[i].kind }
+    }
+    return ""
+}
+
+test "tokenizer multi-line comments, triple quotes, ANSI and safe HTML highlighting" {
+    blockSrc = "const a = /* c1\nc2\nc3 */ 42;"
+    blockToks = tokenizeSource(blockSrc, "typescript")
+    assert findTokenKindOnLine(blockToks, 0, "const") == "keyword"
+    assert findTokenKindOnLine(blockToks, 1, "c2") == "comment"
+    assert findTokenKindOnLine(blockToks, 2, "42") == "number"
+
+    htmlSrc = "<!-- h1\nh2 -->\n<div class=\"box\">hi</div>"
+    htmlToks = tokenizeSource(htmlSrc, "html")
+    assert findTokenKindOnLine(htmlToks, 0, "<!-- h1") == "comment"
+    assert findTokenKindOnLine(htmlToks, 1, "h2 -->") == "comment"
+    assert findTokenKindOnLine(htmlToks, 2, "<div") == "tag"
+    assert findTokenKindOnLine(htmlToks, 2, "class") == "property"
+
+    pySrc = "def f(x: int):\n    \"\"\"doc1\n    doc2\"\"\"\n    return x"
+    pyToks = tokenizeSource(pySrc, "python")
+    assert findTokenKindOnLine(pyToks, 0, "def") == "keyword"
+    assert findTokenKindOnLine(pyToks, 0, "int") == "type"
+    assert findTokenKindOnLine(pyToks, 1, "\"\"\"doc1") == "string"
+    assert findTokenKindOnLine(pyToks, 2, "    doc2\"\"\"") == "string"
+
+    pySingleDoc = "\"\"\"one-line\"\"\""
+    pySingleToks = tokenizeLine(pySingleDoc, "python")
+    assert findTokenKind(pySingleToks, "\"\"\"one-line\"\"\"") == "string"
+
+    htmlSingleComment = "<!-- one -->"
+    assert findTokenKind(tokenizeLine(htmlSingleComment, "html"), "<!-- one -->") == "comment"
+
+    dk = findUpLightTheme("uplight-dark")
+    ansiOut = renderAnsiHighlight("func f() -> bool { return a && b }", "up", dk)
+    assert ansiOut.contains("\x1b[38;2;110;184;255mfunc\x1b[0m")
+
+    htmlOut = renderHtmlHighlight("<a title=\"x\">a & b</a>", "html", dk)
+    assert htmlOut.contains("&lt;a")
+    assert htmlOut.contains("&quot;x&quot;")
+    assert htmlOut.contains("&amp;")
+    assert !htmlOut.contains("&amp;lt;")
+    assert !htmlOut.contains("&amp;amp;")
+    assert escapeHtmlText("plain") == "plain"
 }

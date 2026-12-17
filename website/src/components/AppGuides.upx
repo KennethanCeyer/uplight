@@ -316,7 +316,8 @@ done`
       downloads: [
         { label: `Ghostty (${slug})`, href: `/themes/ghostty/${slug}` },
         { label: `Alacritty (${slug}.toml)`, href: `/themes/alacritty/${slug}.toml` },
-        { label: `Kitty (${slug}.conf)`, href: `/themes/kitty/${slug}.conf` }
+        { label: `Kitty (${slug}.conf)`, href: `/themes/kitty/${slug}.conf` },
+        { label: `Helix (${slug}.toml)`, href: `/themes/helix/${slug}.toml` }
       ],
       paths: {
         macOS: "~/.config/ghostty/themes/, ~/.config/alacritty/themes/, ~/.config/kitty/",
@@ -392,7 +393,7 @@ echo "include ${slug}.conf" >> ~/.config/kitty/kitty.conf`
           "Clone https://github.com/KennethanCeyer/uplight and build with `up build -O3 -o dist/uplight src/main.up`.",
           "Run `./dist/uplight --audit` to check WCAG contrast ratios across all 4 variants.",
           "Run `./dist/uplight --contrast uplight-dark` to print per-token ratios.",
-          "Run `./dist/uplight --export themes` to regenerate all 36 theme files."
+          "Run `./dist/uplight --export themes` to regenerate all 43 theme files."
         ]
       },
       snippetByOs: {
