@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.4.1"
-  UPTRANS_VERSION: "0.2.0"
+  UP_VERSION: "0.4.2"
+  UPTRANS_VERSION: "0.2.2"
 
 jobs:
   build-and-test:
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install standalone up v0.4.1 (Unix)
+      - name: Install standalone up v0.4.2 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -44,7 +44,7 @@ jobs:
           "$HOME/.local/bin/up" version | grep -q "up ${UP_VERSION}"
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.4.1 (Windows)
+      - name: Install standalone up v0.4.2 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -64,7 +64,7 @@ jobs:
           }
           & $UpExe env
 
-      - name: Check, lint, test (>=95% coverage) & audit (Unix)
+      - name: Check, lint, test (>=95% coverage) & WCAG contrast gate (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -74,9 +74,12 @@ jobs:
           up test --coverage --min-coverage 95 --no-cache tests/
           mkdir -p dist
           up build -O2 -o dist/uplight src/main.up
-          ./dist/uplight --audit
+          ./dist/uplight --version
+          NO_COLOR=1 ./dist/uplight --audit
+          ./dist/uplight check-contrast --json | grep -q '"pass":true'
+          ./dist/uplight export --format css | grep -q -- '--ul-bg-canvas:'
 
-      - name: Check, lint, test (>=95% coverage) & audit (Windows)
+      - name: Check, lint, test (>=95% coverage) & WCAG contrast gate (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -90,8 +93,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           & up.exe build -O2 -o dist\uplight.exe src/main.up
           if ($LASTEXITCODE -ne 0) { throw "up build failed" }
+          & .\dist\uplight.exe --version
+          if ($LASTEXITCODE -ne 0) { throw "uplight --version failed" }
+          $env:NO_COLOR = "1"
           & .\dist\uplight.exe --audit
           if ($LASTEXITCODE -ne 0) { throw "uplight --audit failed" }
+          $JsonOut = (& .\dist\uplight.exe check-contrast --json | Out-String)
+          if ($LASTEXITCODE -ne 0 -or ($JsonOut -notmatch '"pass":true')) {
+            throw "uplight check-contrast --json failed"
+          }
 
   website-verify:
     name: Website SSR Build & Verify

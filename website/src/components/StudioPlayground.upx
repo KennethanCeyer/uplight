@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from "react";
 import { LANGUAGE_SAMPLES, tokenizeCode } from "../data/samples.upx";
 import { UP_LOGO_PATH } from "../data/tokens.upx";
 
-export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
+export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) {
   const [activeLang, setActiveLang] = useState("up");
   const [buffers, setBuffers] = useState(() => {
     const map = {};
@@ -20,6 +20,8 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
   const code = buffers[activeLang] ?? sample.code;
   const tokenizedLines = useMemo(() => tokenizeCode(code, activeLang), [code, activeLang]);
   const bps = breakpoints[activeLang] || [];
+  const primarySwatch = (theme.swatches || []).find((s) => s.token === "textPrimary");
+  const primaryContrast = primarySwatch ? `${primarySwatch.contrast}:1 ${primarySwatch.grade || "AAA"}` : "WCAG AA+";
 
   const updateCode = (next) => {
     setBuffers((prev) => ({ ...prev, [activeLang]: next }));
@@ -27,14 +29,16 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
 
   const resetCode = () => {
     setBuffers((prev) => ({ ...prev, [activeLang]: sample.code }));
+    if (onNotify) onNotify(`Reset ${sample.filename} sample`, theme.syntax.keyword);
   };
 
   const handleCopy = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
     }
+    setCopied(true);
+    if (onNotify) onNotify(`Copied ${sample.filename} (${sample.label})`, theme.syntax.func);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   const toggleBreakpoint = (lineNo) => {
@@ -350,12 +354,12 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
                 <span style={{ color: theme.ansi[2] }}>➜</span>{" "}
                 <span style={{ color: theme.ansi[6] }}>uplight</span>{" "}
                 <span style={{ color: theme.ansi[5] }}>git:(main)</span>{" "}
-                <span style={{ color: ui.textPrimary }}>uplight --audit</span>
+                <span style={{ color: ui.textPrimary }}>uplight check-contrast</span>
               </div>
               <div>
                 <span style={{ color: theme.ansi[2] }}>PASS</span>{" "}
                 <span style={{ color: ui.textPrimary }}>{theme.id}</span>{" "}
-                <span style={{ color: ui.textSecondary }}>40 swatches, 16 ANSI, WCAG AA+</span>{" "}
+                <span style={{ color: ui.textSecondary }}>26/26 WCAG 2.1 AA/AAA, 40 swatches, 16 ANSI</span>{" "}
                 <span style={{ color: theme.ansi[3] }}>(8.2ms)</span>
               </div>
             </div>
@@ -367,6 +371,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
         <div className="ul-status-group">
           <span><i className="ri-git-branch-line" style={{ color: theme.syntax.keyword }} /> main</span>
           <span><i className="ri-checkbox-circle-line" style={{ color: sem.success }} /> 0E 0W</span>
+          <span><i className="ri-contrast-2-line" style={{ color: theme.syntax.type }} /> {primaryContrast}</span>
           <span><i className="ri-bug-line" style={{ color: sem.error }} /> {bps.length} bp</span>
         </div>
         <div className="ul-status-group">

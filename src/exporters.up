@@ -3,7 +3,7 @@
 import file
 import path
 import json
-import UpLightTheme, parseHexColor, hexWithoutHash, contrastRatio, rgbToHslString, allUpLightThemes from palette
+import UpLightTheme, parseHexColor, hexWithoutHash, contrastRatio, contrastGrade, round1, rgbToHslString, rgbToOklchString, allUpLightThemes, evaluateThemeContrast from palette
 
 func exportUptermColorTheme(t: UpLightTheme) -> str {
     lines = [
@@ -665,7 +665,7 @@ func exportDesignTokensJson() -> str {
             sw = sws[j]
             c = parseHexColor(sw.hex)
             ratio = contrastRatio(sw.hex, t.bgCanvas)
-            ratioRounded = float(int(ratio * 10.0 + 0.5)) / 10.0
+            ratioRounded = round1(ratio)
             so = json.object()
             so.setStr("group", sw.group)
             so.setStr("token", sw.token)
@@ -673,8 +673,15 @@ func exportDesignTokensJson() -> str {
             so.setStr("hex", sw.hex)
             so.setStr("rgb", c.toRgbString())
             so.setStr("hsl", rgbToHslString(sw.hex))
+            so.setStr("oklch", rgbToOklchString(sw.hex))
             so.setStr("role", sw.role)
             so.setFloat("contrast", ratioRounded)
+            so.setStr("grade", contrastGrade(ratio))
+            if sw.group == "ui" && sw.token.startsWith("bg") {
+                inkRatio = contrastRatio(t.textPrimary, sw.hex)
+                so.setFloat("inkContrast", round1(inkRatio))
+                so.setStr("inkGrade", contrastGrade(inkRatio))
+            }
             swArr.push(so)
         }
         obj.set("swatches", swArr)
@@ -682,6 +689,80 @@ func exportDesignTokensJson() -> str {
     }
     root.set("themes", arr)
     return root.stringify()
+}
+
+func exportContrastReportJson(themes: List<UpLightTheme>) -> str {
+    root = json.object()
+    root.setStr("version", "0.1.0")
+    root.setStr("standard", "WCAG 2.1")
+    totalChecks = 0
+    passedChecks = 0
+    failedChecks = 0
+    themeArr = json.array()
+    for i in range(len(themes)) {
+        t = themes[i]
+        checks = evaluateThemeContrast(t)
+        tPassed = len(t.ansi) == 16
+        cArr = json.array()
+        for j in range(len(checks)) {
+            item = checks[j]
+            totalChecks += 1
+            if item.passed {
+                passedChecks += 1
+            } else {
+                failedChecks += 1
+                tPassed = false
+            }
+            co = json.object()
+            co.setStr("token", item.token)
+            co.setStr("fg", item.fg)
+            co.setStr("bg", item.bg)
+            co.setFloat("ratio", round1(item.ratio))
+            co.setFloat("minRatio", item.minRatio)
+            co.setStr("grade", item.grade)
+            co.setStr("required", item.requiredGrade)
+            co.setBool("pass", item.passed)
+            cArr.push(co)
+        }
+        to = json.object()
+        to.setStr("id", t.id)
+        to.setStr("name", t.name)
+        to.setStr("mode", t.mode)
+        to.setInt("ansiCount", len(t.ansi))
+        to.setBool("pass", tPassed)
+        to.set("checks", cArr)
+        themeArr.push(to)
+    }
+    root.setBool("pass", failedChecks == 0)
+    root.setInt("totalChecks", totalChecks)
+    root.setInt("passedChecks", passedChecks)
+    root.setInt("failedChecks", failedChecks)
+    root.set("themes", themeArr)
+    return root.stringify()
+}
+
+func supportedExportFormats() -> List<str> {
+    return [
+        "css", "vscode", "iterm", "alacritty", "upterm", "json",
+        "tokens", "jetbrains", "wt", "helix", "ghostty", "kitty"
+    ]
+}
+
+func exportThemeByFormat(t: UpLightTheme, rawFmt: str) -> str {
+    fmt = rawFmt.trim().toLower()
+    if fmt == "css" { return exportCssVariablesAll() }
+    if fmt == "vscode" { return exportVsCodeTheme(t) }
+    if fmt == "iterm" || fmt == "iterm2" { return exportITerm2Colors(t) }
+    if fmt == "alacritty" { return exportAlacrittyToml(t) }
+    if fmt == "upterm" || fmt == "colortheme" { return exportUptermColorTheme(t) }
+    if fmt == "json" || fmt == "upstudio" { return exportUpStudioJson(t) }
+    if fmt == "tokens" { return exportDesignTokensJson() }
+    if fmt == "jetbrains" || fmt == "icls" { return exportJetBrainsIcls(t) }
+    if fmt == "wt" || fmt == "windows-terminal" { return exportWindowsTerminalBundle() }
+    if fmt == "helix" { return exportHelixToml(t) }
+    if fmt == "ghostty" { return exportGhosttyTheme(t) }
+    if fmt == "kitty" { return exportKittyConf(t) }
+    return ""
 }
 
 func writeExportFile(outDir: str, relPath: str, content: str) -> bool {

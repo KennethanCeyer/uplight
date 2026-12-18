@@ -12,8 +12,15 @@ const GROUPS = [
 const FORMATS = [
   { id: "hex", label: "HEX" },
   { id: "rgb", label: "RGB" },
+  { id: "oklch", label: "OKLCH" },
   { id: "hsl", label: "HSL" },
   { id: "css", label: "CSS" }
+];
+
+const QUICK_FORMATS = [
+  { id: "hex", label: "HEX" },
+  { id: "rgb", label: "RGB" },
+  { id: "oklch", label: "OKLCH" }
 ];
 
 const SYNTAX_PREVIEW = {
@@ -36,6 +43,7 @@ const ANSI_SHORT_NAMES = [
 
 function formatSwatchValue(sw, fmt) {
   if (fmt === "rgb") return sw.rgb;
+  if (fmt === "oklch") return sw.oklch || sw.hex.toUpperCase();
   if (fmt === "hsl") return sw.hsl;
   if (fmt === "css") return `var(--ul-${sw.token.replace(/([A-Z])/g, "-$1").toLowerCase()})`;
   return sw.hex.toUpperCase();
@@ -48,7 +56,20 @@ function contrastGrade(ratio) {
   return "UI";
 }
 
-export function PaletteCards({ theme, allThemes, onSelectTheme }) {
+function wcagBadgeClass(grade) {
+  if (grade === "AAA") return "ul-wcag-badge is-aaa";
+  if (grade === "AA") return "ul-wcag-badge is-aa";
+  if (grade === "AA18") return "ul-wcag-badge is-large";
+  return "ul-wcag-badge is-ui";
+}
+
+function copyTextToClipboard(text) {
+  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+}
+
+export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify }) {
   const [group, setGroup] = useState("all");
   const [fmt, setFmt] = useState("hex");
   const [copiedKey, setCopiedKey] = useState("");
@@ -72,14 +93,17 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
   const activeSpectrum =
     spectrumSwatches.find((s) => s.token === selectedSpectrumToken) || spectrumSwatches[0];
 
-  const copySwatch = (sw) => {
-    const val = formatSwatchValue(sw, fmt);
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(val);
+  const copySwatch = (sw, overrideFmt) => {
+    const activeFmt = overrideFmt || fmt;
+    const val = formatSwatchValue(sw, activeFmt);
+    const key = overrideFmt ? `${sw.token}:${overrideFmt}` : sw.token;
+    copyTextToClipboard(val);
+    setCopiedKey(key);
+    if (onNotify) {
+      onNotify(`Copied ${sw.label} (${activeFmt.toUpperCase()}): ${val}`, sw.hex);
     }
-    setCopiedKey(sw.token);
     setTimeout(() => {
-      setCopiedKey((cur) => (cur === sw.token ? "" : cur));
+      setCopiedKey((cur) => (cur === key ? "" : cur));
     }, 1500);
   };
 
@@ -96,7 +120,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
         <div>
           <HeadingAnchor id="palette-heading" as="h2">Palette</HeadingAnchor>
           <p className="ul-lead">
-            Click any swatch to copy as {fmt.toUpperCase()}.
+            Click any swatch or HEX, RGB, OKLCH pill to copy with WCAG 2.1 contrast ratios.
           </p>
         </div>
 
@@ -141,7 +165,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
             <span style={{ color: theme.ui.textSecondary }}>{theme.tagline}</span>
           </div>
           <span className="ul-spectrum-meta ul-tnum" style={{ color: theme.ui.textMuted }}>
-            {allSwatches.length} tokens, WCAG AA+
+            {allSwatches.length} tokens, WCAG 2.1 AA/AAA
           </span>
         </div>
 
@@ -186,7 +210,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
                   Copied
                 </span>
               )}
-              <span className="ul-spectrum-inspector-grade ul-tnum" style={{ color: theme.ui.textMuted }}>
+              <span className={`${wcagBadgeClass(contrastGrade(activeSpectrum.contrast))} ul-tnum ul-spectrum-inspector-grade`}>
                 {contrastGrade(activeSpectrum.contrast)} {activeSpectrum.contrast}:1
               </span>
             </div>
@@ -224,46 +248,71 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
           <div className="ul-syntax-grid">
             {syntaxSwatches.map((sw) => {
               const val = formatSwatchValue(sw, fmt);
-              const isCopied = copiedKey === sw.token;
+              const isCopied = copiedKey === sw.token || copiedKey.startsWith(`${sw.token}:`);
               const grade = contrastGrade(sw.contrast);
               const preview = SYNTAX_PREVIEW[sw.token] || sw.label;
               return (
-                <button
+                <div
                   key={sw.token}
-                  type="button"
                   className={`ul-syntax-card ${isCopied ? "is-copied" : ""}`}
-                  onClick={() => copySwatch(sw)}
-                  title={`Copy ${val}`}
                 >
-                  <div className="ul-syntax-preview" style={{ background: theme.ui.bgCanvas }}>
-                    <span className="ul-syntax-swatch-pill" style={{ background: sw.hex }} />
-                    <code
-                      className="ul-syntax-sample"
-                      style={{
-                        color: sw.hex,
-                        fontStyle: sw.token === "synComment" ? "italic" : "normal",
-                        fontWeight: sw.token === "synKeyword" ? 600 : 500
-                      }}
-                    >
-                      {preview}
-                    </code>
-                    <span
-                      className="ul-syntax-contrast ul-tnum"
-                      style={{ color: theme.ui.textMuted }}
-                    >
-                      {grade} {sw.contrast}:1
-                    </span>
-                  </div>
-                  <div className="ul-syntax-foot">
-                    <div className="ul-swatch-top">
-                      <strong>{sw.label}</strong>
-                      <code className="ul-swatch-code ul-tnum">
-                        {isCopied ? "Copied" : val}
+                  <button
+                    type="button"
+                    className="ul-swatch-main-btn"
+                    onClick={() => copySwatch(sw)}
+                    title={`Copy ${val}`}
+                    aria-label={`Copy ${sw.label} ${val}`}
+                  >
+                    <div className="ul-syntax-preview" style={{ background: theme.ui.bgCanvas }}>
+                      <div className="ul-syntax-preview-top">
+                        <span className="ul-syntax-swatch-pill" style={{ background: sw.hex }} />
+                        <span
+                          className={`${wcagBadgeClass(grade)} ul-tnum`}
+                          title={`WCAG 2.1 ${grade} contrast ratio ${sw.contrast}:1 against ${theme.ui.bgCanvas}`}
+                        >
+                          {grade} {sw.contrast}:1
+                        </span>
+                      </div>
+                      <code
+                        className="ul-syntax-sample"
+                        style={{
+                          color: sw.hex,
+                          fontStyle: sw.token === "synComment" ? "italic" : "normal",
+                          fontWeight: sw.token === "synKeyword" ? 600 : 500
+                        }}
+                      >
+                        {preview}
                       </code>
                     </div>
-                    <span className="ul-swatch-role">{sw.role}</span>
+                    <div className="ul-syntax-foot">
+                      <div className="ul-swatch-top">
+                        <strong>{sw.label}</strong>
+                        <code className="ul-swatch-code ul-tnum">
+                          {copiedKey === sw.token ? "Copied" : val}
+                        </code>
+                      </div>
+                      <span className="ul-swatch-role">{sw.role}</span>
+                    </div>
+                  </button>
+                  <div className="ul-quick-copy-row" role="group" aria-label={`Copy ${sw.label} format`}>
+                    {QUICK_FORMATS.map((qf) => {
+                      const qVal = formatSwatchValue(sw, qf.id);
+                      const qCopied = copiedKey === `${sw.token}:${qf.id}`;
+                      return (
+                        <button
+                          key={qf.id}
+                          type="button"
+                          className={`ul-quick-copy-btn ${qCopied ? "is-copied" : ""}`}
+                          title={`Copy ${sw.label} as ${qf.label}: ${qVal}`}
+                          aria-label={`Copy ${sw.label} as ${qf.label}`}
+                          onClick={() => copySwatch(sw, qf.id)}
+                        >
+                          {qCopied ? "Copied" : qf.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -275,13 +324,15 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
         <div className="ul-pal-group">
           <div className="ul-pal-group-hdr">
             <h3>Surfaces and Ink</h3>
-            <span>Chrome to selection steps</span>
+            <span>Chrome to selection steps with primary text WCAG contrast</span>
           </div>
 
           <div className="ul-surface-ladder">
             {surfaceLadder.map((sw, idx) => {
               const val = formatSwatchValue(sw, fmt);
               const isCopied = copiedKey === sw.token;
+              const sRatio = sw.inkContrast || sw.contrast;
+              const sGrade = sw.inkGrade || contrastGrade(sRatio);
               return (
                 <button
                   key={sw.token}
@@ -289,9 +340,12 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
                   className={`ul-ladder-step ${isCopied ? "is-copied" : ""}`}
                   style={{ background: sw.hex, color: theme.ui.textPrimary }}
                   onClick={() => copySwatch(sw)}
-                  title={`Copy ${val}`}
+                  title={`Copy ${val} (primary ink contrast ${sRatio}:1 ${sGrade})`}
                 >
-                  <span className="ul-ladder-idx ul-tnum" style={{ color: theme.ui.textMuted }}>0{idx + 1}</span>
+                  <div className="ul-ladder-head">
+                    <span className="ul-ladder-idx ul-tnum" style={{ color: theme.ui.textMuted }}>0{idx + 1}</span>
+                    <span className={`${wcagBadgeClass(sGrade)} ul-tnum`}>{sGrade} {sRatio}:1</span>
+                  </div>
                   <strong>{sw.label}</strong>
                   <code className="ul-tnum" style={{ color: theme.ui.textSecondary }}>{isCopied ? "Copied" : val}</code>
                 </button>
@@ -302,24 +356,44 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
           <div className="ul-ink-row">
             {inkAndAccent.map((sw) => {
               const val = formatSwatchValue(sw, fmt);
-              const isCopied = copiedKey === sw.token;
+              const isCopied = copiedKey === sw.token || copiedKey.startsWith(`${sw.token}:`);
+              const grade = contrastGrade(sw.contrast);
               return (
-                <button
-                  key={sw.token}
-                  type="button"
-                  className={`ul-ink-card ${isCopied ? "is-copied" : ""}`}
-                  onClick={() => copySwatch(sw)}
-                  title={`Copy ${val}`}
-                >
-                  <span className="ul-ink-dot" style={{ background: sw.hex }} />
-                  <div className="ul-ink-info">
-                    <div className="ul-swatch-top">
-                      <strong>{sw.label}</strong>
-                      <code className="ul-swatch-code ul-tnum">{isCopied ? "Copied" : val}</code>
+                <div key={sw.token} className={`ul-ink-card ${isCopied ? "is-copied" : ""}`}>
+                  <button
+                    type="button"
+                    className="ul-ink-main-btn"
+                    onClick={() => copySwatch(sw)}
+                    title={`Copy ${val}`}
+                    aria-label={`Copy ${sw.label} ${val}`}
+                  >
+                    <span className="ul-ink-dot" style={{ background: sw.hex }} />
+                    <div className="ul-ink-info">
+                      <div className="ul-swatch-top">
+                        <strong>{sw.label}</strong>
+                        <span className={`${wcagBadgeClass(grade)} ul-tnum`}>{grade} {sw.contrast}:1</span>
+                      </div>
+                      <code className="ul-swatch-code ul-tnum">{copiedKey === sw.token ? "Copied" : val}</code>
+                      <span className="ul-swatch-role">{sw.role}</span>
                     </div>
-                    <span className="ul-swatch-role">{sw.role}</span>
+                  </button>
+                  <div className="ul-quick-copy-row" role="group" aria-label={`Copy ${sw.label} format`}>
+                    {QUICK_FORMATS.map((qf) => {
+                      const qCopied = copiedKey === `${sw.token}:${qf.id}`;
+                      return (
+                        <button
+                          key={qf.id}
+                          type="button"
+                          className={`ul-quick-copy-btn ${qCopied ? "is-copied" : ""}`}
+                          aria-label={`Copy ${sw.label} as ${qf.label}`}
+                          onClick={() => copySwatch(sw, qf.id)}
+                        >
+                          {qCopied ? "Copied" : qf.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -336,24 +410,44 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
           <div className="ul-semantic-grid">
             {semanticSwatches.map((sw) => {
               const val = formatSwatchValue(sw, fmt);
-              const isCopied = copiedKey === sw.token;
+              const isCopied = copiedKey === sw.token || copiedKey.startsWith(`${sw.token}:`);
+              const grade = contrastGrade(sw.contrast);
               return (
-                <button
-                  key={sw.token}
-                  type="button"
-                  className={`ul-semantic-card ${isCopied ? "is-copied" : ""}`}
-                  onClick={() => copySwatch(sw)}
-                  title={`Copy ${val}`}
-                >
+                <div key={sw.token} className={`ul-semantic-card ${isCopied ? "is-copied" : ""}`}>
                   <span className="ul-semantic-bar" style={{ background: sw.hex }} />
                   <div className="ul-semantic-body">
-                    <div className="ul-swatch-top">
-                      <strong>{sw.label}</strong>
-                      <code className="ul-swatch-code ul-tnum">{isCopied ? "Copied" : val}</code>
+                    <button
+                      type="button"
+                      className="ul-semantic-main-btn"
+                      onClick={() => copySwatch(sw)}
+                      title={`Copy ${val}`}
+                      aria-label={`Copy ${sw.label} ${val}`}
+                    >
+                      <div className="ul-swatch-top">
+                        <strong>{sw.label}</strong>
+                        <span className={`${wcagBadgeClass(grade)} ul-tnum`}>{grade} {sw.contrast}:1</span>
+                      </div>
+                      <code className="ul-swatch-code ul-tnum">{copiedKey === sw.token ? "Copied" : val}</code>
+                      <span className="ul-swatch-role">{sw.role}</span>
+                    </button>
+                    <div className="ul-quick-copy-row" role="group" aria-label={`Copy ${sw.label} format`}>
+                      {QUICK_FORMATS.map((qf) => {
+                        const qCopied = copiedKey === `${sw.token}:${qf.id}`;
+                        return (
+                          <button
+                            key={qf.id}
+                            type="button"
+                            className={`ul-quick-copy-btn ${qCopied ? "is-copied" : ""}`}
+                            aria-label={`Copy ${sw.label} as ${qf.label}`}
+                            onClick={() => copySwatch(sw, qf.id)}
+                          >
+                            {qCopied ? "Copied" : qf.label}
+                          </button>
+                        );
+                      })}
                     </div>
-                    <span className="ul-swatch-role">{sw.role}</span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -380,6 +474,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
                   {[norm, bright].map((sw, rowIdx) => {
                     const val = formatSwatchValue(sw, fmt);
                     const isCopied = copiedKey === sw.token;
+                    const grade = contrastGrade(sw.contrast);
                     return (
                       <button
                         key={sw.token}
@@ -387,13 +482,18 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
                         className={`ul-ansi-cell ${isCopied ? "is-copied" : ""}`}
                         style={{ background: theme.ui.bgSubtle, color: theme.ui.textPrimary }}
                         onClick={() => copySwatch(sw)}
-                        title={`${sw.label}, ${val}`}
+                        title={`${sw.label}, ${val}, WCAG ${grade} ${sw.contrast}:1`}
                       >
                         <span className="ul-ansi-chip" style={{ background: sw.hex }} />
                         <span className="ul-ansi-cell-meta ul-tnum">
-                          <small style={{ color: theme.ui.textMuted }}>
-                            {rowIdx === 0 ? `ANSI ${colIdx}` : `Bright ${colIdx + 8}`}
-                          </small>
+                          <span className="ul-ansi-meta-top">
+                            <small style={{ color: theme.ui.textMuted }}>
+                              {rowIdx === 0 ? `ANSI ${colIdx}` : `Bright ${colIdx + 8}`}
+                            </small>
+                            <span className={`ul-ansi-grade ${grade === "AAA" ? "is-aaa" : grade === "AA" ? "is-aa" : ""}`}>
+                              {grade}
+                            </span>
+                          </span>
                           <code>{isCopied ? "Copied" : sw.hex.toUpperCase()}</code>
                         </span>
                       </button>

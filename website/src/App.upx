@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { SiteHeader, SiteFooter, scrollToElementById } from "wrapup";
 import { UPLIGHT_DATA, UP_LOGO_PATH } from "./data/tokens.upx";
 import { StudioPlayground } from "./components/StudioPlayground.upx";
@@ -38,6 +38,9 @@ export function App() {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [siteMode, setSiteMode] = useState("dark");
   const [selectedThemeId, setSelectedThemeId] = useState("uplight-dark");
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+  const transitionTimerRef = useRef(null);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -47,10 +50,41 @@ export function App() {
         setSelectedThemeId(cur === "light" ? "uplight-light" : "uplight-dark");
       }
     }
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    };
+  }, []);
+
+  const notify = useCallback((message, swatch) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, swatch: swatch || "", id: Date.now() });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 2400);
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast(null);
+  }, []);
+
+  const triggerThemeTransition = useCallback(() => {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const root = document.documentElement;
+    root.classList.add("ul-theme-transitioning");
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = setTimeout(() => {
+      root.classList.remove("ul-theme-transitioning");
+    }, 220);
   }, []);
 
   const toggleSiteMode = () => {
     const next = siteMode === "dark" ? "light" : "dark";
+    triggerThemeTransition();
     setSiteMode(next);
     setSelectedThemeId(next === "light" ? "uplight-light" : "uplight-dark");
     if (typeof document !== "undefined") {
@@ -58,6 +92,11 @@ export function App() {
       try { localStorage.setItem("uplight-site-theme", next); } catch {}
     }
   };
+
+  const selectThemeVariant = useCallback((nextId) => {
+    triggerThemeTransition();
+    setSelectedThemeId(nextId);
+  }, [triggerThemeTransition]);
 
   const navigate = (href) => {
     if (typeof window === "undefined") return;
@@ -68,7 +107,8 @@ export function App() {
       }
       scrollToElementById(id, 88);
     } else if (href === "/") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     }
   };
 
@@ -89,11 +129,14 @@ export function App() {
         navigate={navigate}
         theme={siteMode}
         toggleTheme={toggleSiteMode}
+        showSkipLink={true}
+        skipToContentHref="#main-content"
+        skipToContentLabel="Skip to main content"
         repoUrl="https://github.com/KennethanCeyer/uplight"
         repoTitle="GitHub: KennethanCeyer/uplight"
       />
 
-      <main className="ul-wrap">
+      <main id="main-content" tabIndex={-1} className="ul-wrap">
         <section id="playground" className="ul-hero">
           <div className="ul-hero-top">
             <div>
@@ -115,20 +158,23 @@ export function App() {
           <StudioPlayground
             theme={activeTheme}
             allThemes={allThemes}
-            onSelectTheme={setSelectedThemeId}
+            onSelectTheme={selectThemeVariant}
+            onNotify={notify}
           />
         </section>
 
         <PaletteCards
           theme={activeTheme}
           allThemes={allThemes}
-          onSelectTheme={setSelectedThemeId}
+          onSelectTheme={selectThemeVariant}
+          onNotify={notify}
         />
 
         <AppGuides
           siteMode={siteMode}
           selectedThemeId={selectedThemeId}
-          onSelectTheme={setSelectedThemeId}
+          onSelectTheme={selectThemeVariant}
+          onNotify={notify}
         />
       </main>
 
@@ -144,6 +190,26 @@ export function App() {
         ecosystemCurrent="uplight"
         navigate={navigate}
       />
+
+      <div className="ul-toast-region" role="status" aria-live="polite" aria-atomic="true">
+        {toast && (
+          <div key={toast.id} className="ul-toast">
+            {toast.swatch && (
+              <span className="ul-toast-swatch" style={{ background: toast.swatch }} aria-hidden="true" />
+            )}
+            <i className="ri-check-line ul-toast-icon" aria-hidden="true" />
+            <span className="ul-toast-msg">{toast.message}</span>
+            <button
+              type="button"
+              className="ul-toast-close"
+              aria-label="Dismiss notification"
+              onClick={dismissToast}
+            >
+              <i className="ri-close-line" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

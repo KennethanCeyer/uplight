@@ -264,6 +264,8 @@ const LANG_ALIASES = Object.freeze({
   css: "css",
   scss: "css",
   sql: "sql",
+  upquery: "sql",
+  upq: "sql",
   sh: "bash",
   bash: "bash",
   shell: "bash",

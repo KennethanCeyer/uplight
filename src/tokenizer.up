@@ -37,7 +37,7 @@ func resolveLanguage(lang: str) -> str {
     if low == "c" || low == "h" || low == "cpp" || low == "c++" || low == "cc" || low == "hpp" { return "c" }
     if low == "json" || low == "jsonc" { return "json" }
     if low == "css" || low == "scss" { return "css" }
-    if low == "sql" { return "sql" }
+    if low == "sql" || low == "upquery" || low == "upq" { return "sql" }
     if low == "bash" || low == "sh" || low == "shell" || low == "zsh" { return "bash" }
     if low == "toml" { return "toml" }
     if low == "yaml" || low == "yml" { return "yaml" }
@@ -204,6 +204,130 @@ class LineScanResult {
     }
 }
 
+func tryScanRustRawString(line: str, start: int) -> int {
+    n = len(line)
+    j = start
+    if j < n && line.byteAt(j) == 98 { j += 1 }
+    if j >= n || line.byteAt(j) != 114 { return -1 }
+    j += 1
+    hashes = 0
+    while j < n && line.byteAt(j) == 35 {
+        hashes += 1
+        j += 1
+    }
+    if j >= n || line.byteAt(j) != 34 { return -1 }
+    j += 1
+    while j < n {
+        if line.byteAt(j) == 34 {
+            matched = true
+            k = 0
+            while k < hashes {
+                if j + 1 + k >= n || line.byteAt(j + 1 + k) != 35 {
+                    matched = false
+                    break
+                }
+                k += 1
+            }
+            if matched { return j + 1 + hashes }
+        }
+        j += 1
+    }
+    return n
+}
+
+func isPythonStringPrefixByte(b: int) -> bool {
+    return b == 114 || b == 82 || b == 102 || b == 70 || b == 98 || b == 66 || b == 117 || b == 85
+}
+
+func scanSimpleQuoted(line: str, start: int, quoteByte: int) -> int {
+    n = len(line)
+    j = start + 1
+    while j < n {
+        bj = line.byteAt(j)
+        if bj == 92 && j + 1 < n {
+            j += 2
+            continue
+        }
+        if bj == quoteByte { return j + 1 }
+        j += 1
+    }
+    return n
+}
+
+func scanTemplateLiteral(line: str, start: int) -> int {
+    n = len(line)
+    j = start + 1
+    while j < n {
+        bj = line.byteAt(j)
+        if bj == 92 && j + 1 < n {
+            j += 2
+            continue
+        }
+        if bj == 36 && j + 1 < n && line.byteAt(j + 1) == 123 {
+            j += 2
+            depth = 1
+            while j < n && depth > 0 {
+                cb = line.byteAt(j)
+                if cb == 123 {
+                    depth += 1
+                    j += 1
+                } else if cb == 125 {
+                    depth -= 1
+                    j += 1
+                } else if cb == 34 || cb == 39 {
+                    j = scanSimpleQuoted(line, j, cb)
+                } else if cb == 96 {
+                    nestedEnd = scanTemplateLiteral(line, j)
+                    if nestedEnd < 0 { return -1 }
+                    j = nestedEnd
+                } else {
+                    j += 1
+                }
+            }
+            continue
+        }
+        if bj == 96 { return j + 1 }
+        j += 1
+    }
+    return -1
+}
+
+func scanBashDoubleQuoted(line: str, start: int) -> int {
+    n = len(line)
+    j = start + 1
+    while j < n {
+        bj = line.byteAt(j)
+        if bj == 92 && j + 1 < n {
+            j += 2
+            continue
+        }
+        if bj == 36 && j + 1 < n && line.byteAt(j + 1) == 40 {
+            j += 2
+            depth = 1
+            while j < n && depth > 0 {
+                cb = line.byteAt(j)
+                if cb == 40 {
+                    depth += 1
+                    j += 1
+                } else if cb == 41 {
+                    depth -= 1
+                    j += 1
+                } else if cb == 34 {
+                    j = scanBashDoubleQuoted(line, j)
+                } else if cb == 39 {
+                    j = scanSimpleQuoted(line, j, 39)
+                } else {
+                    j += 1
+                }
+            }
+            continue
+        }
+        if bj == 34 { return j + 1 }
+        j += 1
+    }
+    return n
+}
+
 func scanLineWithState(line: str, lineNo: int, rawLang: str, initState: int) -> LineScanResult {
     lang = resolveLanguage(rawLang)
     out: List<CodeToken> = []
@@ -212,7 +336,9 @@ func scanLineWithState(line: str, lineNo: int, rawLang: str, initState: int) -> 
     state = initState
     inHtmlTag = false
 
-    # Active multi-line state continuation (1=block comment, 2=html comment, 3=triple double quote)
+    # Active multi-line state continuation:
+    # 1 = /* ... */ block comment, 2 = <!-- ... --> HTML comment,
+    # 3 = Python """...""", 4 = Python '''...''', 5 = backtick template/raw string
     if state == 1 {
         closeIdx = findSubstrFrom(line, "*/", 0)
         if closeIdx < 0 {
@@ -239,6 +365,29 @@ func scanLineWithState(line: str, lineNo: int, rawLang: str, initState: int) -> 
         }
         out.push(CodeToken(lineNo, "string", 0, closeIdx + 3, sliceRange(line, 0, closeIdx + 3)))
         i = closeIdx + 3
+        state = 0
+    } else if state == 4 {
+        closeIdx = findSubstrFrom(line, "'''", 0)
+        if closeIdx < 0 {
+            if n > 0 { out.push(CodeToken(lineNo, "string", 0, n, line)) }
+            return LineScanResult(out, 4)
+        }
+        out.push(CodeToken(lineNo, "string", 0, closeIdx + 3, sliceRange(line, 0, closeIdx + 3)))
+        i = closeIdx + 3
+        state = 0
+    } else if state == 5 {
+        endIdx = scanTemplateLiteral(line, -1)
+        if lang == "go" {
+            closeIdx = findSubstrFrom(line, "`", 0)
+            if closeIdx >= 0 { endIdx = closeIdx + 1 }
+            else { endIdx = -1 }
+        }
+        if endIdx < 0 {
+            if n > 0 { out.push(CodeToken(lineNo, "string", 0, n, line)) }
+            return LineScanResult(out, 5)
+        }
+        out.push(CodeToken(lineNo, "string", 0, endIdx, sliceRange(line, 0, endIdx)))
+        i = endIdx
         state = 0
     }
 
@@ -366,22 +515,97 @@ func scanLineWithState(line: str, lineNo: int, rawLang: str, initState: int) -> 
             continue
         }
 
-        # Strings & Python triple quotes
+        # Rust raw strings: r"...", r#"..."#, br#"..."#
+        if lang == "rust" && (b == 114 || b == 98) {
+            rawEnd = tryScanRustRawString(line, i)
+            if rawEnd > i {
+                out.push(CodeToken(lineNo, "string", i, rawEnd, sliceRange(line, i, rawEnd)))
+                i = rawEnd
+                continue
+            }
+        }
+
+        # Python prefixed strings: r"...", f"...", fr"...", b'...'
+        if lang == "python" && isPythonStringPrefixByte(b) {
+            pEnd = i + 1
+            if pEnd < n && isPythonStringPrefixByte(line.byteAt(pEnd)) { pEnd += 1 }
+            if pEnd < n && (line.byteAt(pEnd) == 34 || line.byteAt(pEnd) == 39) {
+                qByte = line.byteAt(pEnd)
+                if pEnd + 2 < n && line.byteAt(pEnd + 1) == qByte && line.byteAt(pEnd + 2) == qByte {
+                    delim = "\"\"\""
+                    nextState = 3
+                    if qByte == 39 {
+                        delim = "'''"
+                        nextState = 4
+                    }
+                    closeIdx = findSubstrFrom(line, delim, pEnd + 3)
+                    if closeIdx < 0 {
+                        out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
+                        return LineScanResult(out, nextState)
+                    }
+                    out.push(CodeToken(lineNo, "string", i, closeIdx + 3, sliceRange(line, i, closeIdx + 3)))
+                    i = closeIdx + 3
+                    continue
+                }
+                endIdx = scanSimpleQuoted(line, pEnd, qByte)
+                out.push(CodeToken(lineNo, "string", i, endIdx, sliceRange(line, i, endIdx)))
+                i = endIdx
+                continue
+            }
+        }
+
+        # Strings, template literals, raw backticks, and Python triple quotes
         if b == 34 || b == 39 || b == 96 {
-            if lang == "python" && b == 34 && i + 2 < n && line.byteAt(i + 1) == 34 && line.byteAt(i + 2) == 34 {
-                closeIdx = findSubstrFrom(line, "\"\"\"", i + 3)
+            if lang == "python" && (b == 34 || b == 39) && i + 2 < n && line.byteAt(i + 1) == b && line.byteAt(i + 2) == b {
+                delim = "\"\"\""
+                nextState = 3
+                if b == 39 {
+                    delim = "'''"
+                    nextState = 4
+                }
+                closeIdx = findSubstrFrom(line, delim, i + 3)
                 if closeIdx < 0 {
                     out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
-                    return LineScanResult(out, 3)
+                    return LineScanResult(out, nextState)
                 }
                 out.push(CodeToken(lineNo, "string", i, closeIdx + 3, sliceRange(line, i, closeIdx + 3)))
                 i = closeIdx + 3
                 continue
             }
+            if b == 96 && (lang == "typescript" || lang == "upx") {
+                endIdx = scanTemplateLiteral(line, i)
+                if endIdx < 0 {
+                    out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
+                    return LineScanResult(out, 5)
+                }
+                out.push(CodeToken(lineNo, "string", i, endIdx, sliceRange(line, i, endIdx)))
+                i = endIdx
+                continue
+            }
+            if b == 96 && lang == "go" {
+                closeIdx = findSubstrFrom(line, "`", i + 1)
+                if closeIdx < 0 {
+                    out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
+                    return LineScanResult(out, 5)
+                }
+                out.push(CodeToken(lineNo, "string", i, closeIdx + 1, sliceRange(line, i, closeIdx + 1)))
+                i = closeIdx + 1
+                continue
+            }
+            if b == 34 && lang == "bash" {
+                endIdx = scanBashDoubleQuoted(line, i)
+                out.push(CodeToken(lineNo, "string", i, endIdx, sliceRange(line, i, endIdx)))
+                i = endIdx
+                continue
+            }
             j = i + 1
             while j < n {
                 bj = line.byteAt(j)
-                if bj == 92 && j + 1 < n {
+                if lang == "sql" && b == 39 && bj == 39 && j + 1 < n && line.byteAt(j + 1) == 39 {
+                    j += 2
+                    continue
+                }
+                if !(lang == "bash" && b == 39) && bj == 92 && j + 1 < n {
                     j += 2
                     continue
                 }

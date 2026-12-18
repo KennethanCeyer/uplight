@@ -13,7 +13,7 @@
   <a href="https://uplight.uplang.dev"><img src="https://img.shields.io/badge/website-uplight.uplang.dev-555555?style=flat&labelColor=222222" alt="Website" /></a>
   <a href="https://github.com/KennethanCeyer/uplight/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/KennethanCeyer/uplight/ci.yml?branch=main&style=flat&label=CI&labelColor=222222" alt="CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555?style=flat&labelColor=222222" alt="License" /></a>
-  <a href="https://github.com/KennethanCeyer/up/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/built%20with-up%20v0.3.0-555555?style=flat&labelColor=222222" alt="Built with up v0.3.0" /></a>
+  <a href="https://github.com/KennethanCeyer/up/releases/tag/v0.4.2"><img src="https://img.shields.io/badge/built%20with-up%20v0.4.2-555555?style=flat&labelColor=222222" alt="Built with up v0.4.2" /></a>
 </p>
 
 <p align="center">
@@ -167,17 +167,19 @@ echo "include uplight-dark.conf" >> ~/.config/kitty/kitty.conf
 Import [`themes/css/uplight.css`](./themes/css/uplight.css) and set `data-uplight="uplight-dark"` on the `html` element, or consume [`themes/tokens/uplight.json`](./themes/tokens/uplight.json) directly for HEX, RGB, HSL, and contrast values.
 
 <details>
-<summary>CLI, capture framing, and building from source (standalone up v0.3.0)</summary>
+<summary>CLI, capture framing, and building from source (standalone up v0.4.2)</summary>
 
-`uplight` pins `up = "0.3.0"` under `[toolchain]` in [`upkg.toml`](./upkg.toml). Install the standalone `up v0.3.0` toolchain (with embedded LLVM 18 + LLD, no Zig or external C compiler required):
+`uplight` pins `up = "0.4.2"` under `[toolchain]` in [`upkg.toml`](./upkg.toml). Install the standalone `up v0.4.2` toolchain (with embedded LLVM 18 + LLD, no Zig or external C compiler required):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.3.0/install.sh | UP_VERSION=0.3.0 sh
+curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.4.2/install.sh | UP_VERSION=0.4.2 sh
 up version --verbose
 up build -O3 -o dist/uplight src/main.up
+./dist/uplight --version
 ./dist/uplight --list
-./dist/uplight --audit
-./dist/uplight --contrast uplight-dark
+./dist/uplight check-contrast --json
+./dist/uplight export --format css
+./dist/uplight export --format vscode --theme uplight-light
 ./dist/uplight --export themes
 ```
 

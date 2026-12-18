@@ -419,7 +419,7 @@ up build -O3 -o dist/uplight src/main.up
   ];
 }
 
-export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
+export function AppGuides({ siteMode, selectedThemeId, onSelectTheme, onNotify }) {
   const [activeId, setActiveId] = useState("upstudio-upterm");
   const [osChoice, setOsChoice] = useState("");
   const [copiedId, setCopiedId] = useState("");
@@ -436,11 +436,12 @@ export function AppGuides({ siteMode, selectedThemeId, onSelectTheme }) {
   const imgSrc = isLightVariant ? guide.imageLight : guide.imageDark;
 
   const copySnippet = () => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(snippet);
-      setCopiedId(`${guide.id}-${activeOs}`);
-      setTimeout(() => setCopiedId(""), 1500);
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(snippet).catch(() => {});
     }
+    setCopiedId(`${guide.id}-${activeOs}`);
+    if (onNotify) onNotify(`Copied ${guide.name} (${activeOs}) setup snippet`);
+    setTimeout(() => setCopiedId(""), 1500);
   };
 
   return (

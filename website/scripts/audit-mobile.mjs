@@ -448,7 +448,7 @@ async function main() {
       record(`${vp.w}x${vp.h} CSS format & all 8 install guides`, guidesStress.ok, JSON.stringify(guidesStress));
     }
 
-    // 3. Desktop 1280x800 sanity check
+    // 3. Desktop 1280x800 sanity check + UX/A11y verification
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 1280,
       height: 800,
@@ -470,6 +470,41 @@ async function main() {
     if (!desktopOk) {
       console.log("  details:", JSON.stringify({ outOfBounds: desktopAudit.outOfBounds, silentClipped: desktopAudit.silentClipped }, null, 2));
     }
+
+    // 4. WCAG badges, OKLCH one-click copy + aria-live polite toast, Skip-to-Content, and Light/Dark toggle
+    const uxAudit = await cdp.evalJs(`(async () => {
+      const skip = document.querySelector('a.wu-skip-link[href="#main-content"]');
+      const main = document.querySelector("main#main-content");
+      const badges = Array.from(document.querySelectorAll(".ul-wcag-badge"));
+      const hasAAA = badges.some((b) => /AAA\\s+\\d+\\.\\d+:1/.test(b.textContent || ""));
+      const hasAA = badges.some((b) => /\\bAA\\s+\\d+\\.\\d+:1/.test(b.textContent || ""));
+      const toastRegion = document.querySelector('.ul-toast-region[aria-live="polite"]');
+
+      // Click one-click OKLCH button on first syntax card and verify polite toast
+      const oklchBtn = document.querySelector('.ul-quick-copy-btn[aria-label$="as OKLCH"]');
+      if (oklchBtn) oklchBtn.click();
+      await new Promise((r) => setTimeout(r, 120));
+      const toastText = toastRegion ? toastRegion.textContent.trim() : "";
+
+      // Toggle Light/Dark via header button and verify data-theme changes cleanly
+      const beforeTheme = document.documentElement.getAttribute("data-theme");
+      const themeBtn = document.querySelector('button[aria-label*="Switch to"], button[aria-label*="theme"], .theme-toggle');
+      if (themeBtn) themeBtn.click();
+      await new Promise((r) => setTimeout(r, 120));
+      const afterTheme = document.documentElement.getAttribute("data-theme");
+
+      return {
+        ok: Boolean(skip && main && badges.length >= 20 && hasAAA && hasAA && toastRegion && toastText.includes("OKLCH") && toastText.includes("oklch(") && beforeTheme && afterTheme && beforeTheme !== afterTheme),
+        hasSkip: Boolean(skip),
+        hasMain: Boolean(main),
+        badgeCount: badges.length,
+        hasAAA,
+        hasAA,
+        toastText: toastText.slice(0, 80),
+        themeSwitch: beforeTheme + "->" + afterTheme,
+      };
+    })()`);
+    record("1280x800 UX: WCAG badges, OKLCH copy toast, Skip-to-Content, Light/Dark switch", uxAudit.ok, JSON.stringify(uxAudit));
   } finally {
     cdp.close();
     server.close();

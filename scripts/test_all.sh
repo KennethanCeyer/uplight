@@ -13,11 +13,14 @@ up lint src/ tests/
 echo "[3/6] Running native tests with >=95% LLVM coverage..."
 up test --coverage --min-coverage 95 --no-cache tests/
 
-echo "[4/6] Building -O3 native binary & verifying WCAG contrast audit..."
+echo "[4/6] Building -O3 native binary & verifying WCAG 2.1 AA/AAA contrast gate..."
 mkdir -p dist
 up build -O3 -o dist/uplight src/main.up
+./dist/uplight --version
 ./dist/uplight --list
-./dist/uplight --audit
+NO_COLOR=1 ./dist/uplight --audit
+./dist/uplight check-contrast --json | grep -q '"pass":true'
+./dist/uplight export --format css | grep -q -- '--ul-bg-canvas:'
 
 echo "[5/6] Exporting all 43 theme files & syncing assets..."
 ./dist/uplight --export themes

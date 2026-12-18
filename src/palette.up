@@ -222,6 +222,75 @@ func contrastRatio(hexA: str, hexB: str) -> float {
     return (hi + 0.05) / (lo + 0.05)
 }
 
+func contrastGrade(ratio: float) -> str {
+    if ratio >= 7.0 { return "AAA" }
+    if ratio >= 4.5 { return "AA" }
+    if ratio >= 3.0 { return "AA-Large" }
+    return "FAIL"
+}
+
+func round1(v: float) -> float {
+    return float(int(v * 10.0 + 0.5)) / 10.0
+}
+
+func formatDecimal1(v: float) -> str {
+    tenths = int(v * 10.0 + 0.5)
+    whole = tenths / 10
+    frac = tenths - whole * 10
+    return str(whole) + "." + str(frac)
+}
+
+func formatDecimal3(v: float) -> str {
+    clamped = v
+    if clamped < 0.0 { clamped = 0.0 }
+    thou = int(clamped * 1000.0 + 0.5)
+    whole = thou / 1000
+    rem = thou - whole * 1000
+    pad = ""
+    if rem < 10 { pad = "00" }
+    else if rem < 100 { pad = "0" }
+    return str(whole) + "." + pad + str(rem)
+}
+
+func cbrtNonNeg(x: float) -> float {
+    if x <= 0.0 { return 0.0 }
+    return math.pow(x, 1.0 / 3.0)
+}
+
+func rgbToOklchString(hexStr: str) -> str {
+    c = parseHexColor(hexStr)
+    r = srgbChannelLinear(c.toFloatR())
+    g = srgbChannelLinear(c.toFloatG())
+    b = srgbChannelLinear(c.toFloatB())
+
+    lLin = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
+    mLin = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
+    sLin = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
+
+    lCube = cbrtNonNeg(lLin)
+    mCube = cbrtNonNeg(mLin)
+    sCube = cbrtNonNeg(sLin)
+
+    okL = 0.2104542553 * lCube + 0.7936177850 * mCube - 0.0040720468 * sCube
+    okA = 1.9779984951 * lCube - 2.4285922050 * mCube + 0.4505937099 * sCube
+    okB = 0.0259040371 * lCube + 0.7827717662 * mCube - 0.8086757660 * sCube
+
+    chroma = math.sqrt(okA * okA + okB * okB)
+    hue = 0.0
+    if chroma >= 0.0005 {
+        hue = math.atan2(okB, okA) * 180.0 / 3.141592653589793
+        if hue < 0.0 { hue += 360.0 }
+    } else {
+        chroma = 0.0
+    }
+    lPct = okL * 100.0
+    if lPct < 0.0 { lPct = 0.0 }
+    if lPct > 100.0 { lPct = 100.0 }
+    hueInt = int(hue + 0.5)
+    if hueInt >= 360 { hueInt = 0 }
+    return "oklch(" + formatDecimal1(lPct) + "% " + formatDecimal3(chroma) + " " + str(hueInt) + ")"
+}
+
 func rgbToHslString(hexStr: str) -> str {
     c = parseHexColor(hexStr)
     rf = c.toFloatR()
@@ -428,46 +497,80 @@ func tokenColorForKind(t: UpLightTheme, kind: str) -> str {
     return res
 }
 
+class ContrastCheckItem {
+    token: str
+    fg: str
+    bg: str
+    ratio: float
+    minRatio: float
+    grade: str
+    requiredGrade: str
+    passed: bool
+
+    func init(token: str, fg: str, bg: str, minRatio: float, requiredGrade: str) {
+        this.token = token
+        this.fg = fg
+        this.bg = bg
+        this.ratio = contrastRatio(fg, bg)
+        this.minRatio = minRatio
+        this.grade = contrastGrade(this.ratio)
+        this.requiredGrade = requiredGrade
+        this.passed = this.ratio >= minRatio
+    }
+}
+
+func evaluateThemeContrast(t: UpLightTheme) -> List<ContrastCheckItem> {
+    checks: List<ContrastCheckItem> = []
+    # High-contrast primary & secondary ink pairs (WCAG 2.1 AAA >= 7.0:1)
+    checks.push(ContrastCheckItem("textPrimary", t.textPrimary, t.bgCanvas, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textSecondary", t.textSecondary, t.bgCanvas, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textPrimary@bgSubtle", t.textPrimary, t.bgSubtle, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textPrimary@bgElevated", t.textPrimary, t.bgElevated, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textPrimary@bgSelection", t.textPrimary, t.bgSelection, 7.0, "AAA"))
+
+    # UI muted, accent, and cursor (WCAG 2.1 AA >= 4.5:1)
+    checks.push(ContrastCheckItem("textMuted", t.textMuted, t.bgCanvas, 4.5, "AA"))
+    checks.push(ContrastCheckItem("accent", t.accent, t.bgCanvas, 4.5, "AA"))
+    checks.push(ContrastCheckItem("cursor", t.cursor, t.bgCanvas, 4.5, "AA"))
+
+    # Syntax tokens on canvas (WCAG 2.1 AA >= 4.5:1; AAA for dark/dusk non-comment)
+    synMin = 4.5
+    synReq = "AA"
+    if t.mode == "dark" {
+        synMin = 7.0
+        synReq = "AAA"
+    }
+    checks.push(ContrastCheckItem("synKeyword", t.synKeyword, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synType", t.synType, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synFunc", t.synFunc, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synString", t.synString, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synNumber", t.synNumber, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synProperty", t.synProperty, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synDecorator", t.synDecorator, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synOperator", t.synOperator, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synVariable", t.synVariable, t.bgCanvas, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("synTag", t.synTag, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synComment", t.synComment, t.bgCanvas, 4.5, "AA"))
+
+    # Semantic diagnostics and Git diff tokens on canvas (WCAG 2.1 AA >= 4.5:1; AAA for dark/dusk)
+    checks.push(ContrastCheckItem("statusError", t.statusError, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("statusWarning", t.statusWarning, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("statusSuccess", t.statusSuccess, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("statusInfo", t.statusInfo, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("diffAdded", t.diffAdded, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("diffModified", t.diffModified, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("diffDeleted", t.diffDeleted, t.bgCanvas, synMin, synReq))
+    return checks
+}
+
 func auditThemeContrast(t: UpLightTheme) -> List<str> {
     issues: List<str> = []
-    minPrimary = 12.0
-    minSecondary = 7.0
-    minSyntax = 4.5
-    if contrastRatio(t.textPrimary, t.bgCanvas) < minPrimary {
-        issues.push(t.id + ": textPrimary contrast below 12.0")
-    }
-    if contrastRatio(t.textSecondary, t.bgCanvas) < minSecondary {
-        issues.push(t.id + ": textSecondary contrast below 7.0")
-    }
-    if contrastRatio(t.textMuted, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": textMuted contrast below 4.5")
-    }
-    if contrastRatio(t.synComment, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synComment contrast below 4.5")
-    }
-    if contrastRatio(t.synKeyword, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synKeyword contrast below 4.5")
-    }
-    if contrastRatio(t.synType, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synType contrast below 4.5")
-    }
-    if contrastRatio(t.synFunc, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synFunc contrast below 4.5")
-    }
-    if contrastRatio(t.synString, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synString contrast below 4.5")
-    }
-    if contrastRatio(t.synNumber, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synNumber contrast below 4.5")
-    }
-    if contrastRatio(t.synProperty, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synProperty contrast below 4.5")
-    }
-    if contrastRatio(t.synDecorator, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synDecorator contrast below 4.5")
-    }
-    if contrastRatio(t.synTag, t.bgCanvas) < minSyntax {
-        issues.push(t.id + ": synTag contrast below 4.5")
+    checks = evaluateThemeContrast(t)
+    for i in range(len(checks)) {
+        item = checks[i]
+        if !item.passed {
+            issues.push(t.id + ": " + item.token + " contrast " + formatDecimal1(item.ratio) + ":1 below " + formatDecimal1(item.minRatio) + ":1 (" + item.requiredGrade + ")")
+        }
     }
     if len(t.ansi) != 16 {
         issues.push(t.id + ": ansi palette must have 16 entries")

@@ -71,8 +71,12 @@ export const UPLIGHT_DATA = {
           "hex": "#06070A",
           "rgb": "rgb(6, 7, 10)",
           "hsl": "hsl(225, 25%, 3%)",
+          "oklch": "oklch(12.9% 0.008 269)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1
+          "contrast": 1,
+          "grade": "FAIL",
+          "inkContrast": 18.4,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -81,8 +85,12 @@ export const UPLIGHT_DATA = {
           "hex": "#0A0C10",
           "rgb": "rgb(10, 12, 16)",
           "hsl": "hsl(220, 23%, 5%)",
+          "oklch": "oklch(15.4% 0.009 264)",
           "role": "Editor and terminal background",
-          "contrast": 1
+          "contrast": 1,
+          "grade": "FAIL",
+          "inkContrast": 17.9,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -91,8 +99,12 @@ export const UPLIGHT_DATA = {
           "hex": "#101217",
           "rgb": "rgb(16, 18, 23)",
           "hsl": "hsl(223, 18%, 8%)",
+          "oklch": "oklch(18.2% 0.011 268)",
           "role": "Sidebars and secondary panels",
-          "contrast": 1
+          "contrast": 1,
+          "grade": "FAIL",
+          "inkContrast": 17.1,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -101,8 +113,12 @@ export const UPLIGHT_DATA = {
           "hex": "#161920",
           "rgb": "rgb(22, 25, 32)",
           "hsl": "hsl(222, 19%, 11%)",
+          "oklch": "oklch(21.3% 0.015 267)",
           "role": "Active tab, hover states, and popovers",
-          "contrast": 1.1
+          "contrast": 1.1,
+          "grade": "FAIL",
+          "inkContrast": 16.1,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -111,8 +127,12 @@ export const UPLIGHT_DATA = {
           "hex": "#1F242D",
           "rgb": "rgb(31, 36, 45)",
           "hsl": "hsl(219, 18%, 15%)",
+          "oklch": "oklch(25.9% 0.018 262)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.3
+          "contrast": 1.3,
+          "grade": "FAIL",
+          "inkContrast": 14.3,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -121,8 +141,12 @@ export const UPLIGHT_DATA = {
           "hex": "#1A3252",
           "rgb": "rgb(26, 50, 82)",
           "hsl": "hsl(214, 52%, 21%)",
+          "oklch": "oklch(31.5% 0.065 256)",
           "role": "Editor and terminal text selection",
-          "contrast": 1.5
+          "contrast": 1.5,
+          "grade": "FAIL",
+          "inkContrast": 11.8,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -131,8 +155,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F2F5FA",
           "rgb": "rgb(242, 245, 250)",
           "hsl": "hsl(217, 44%, 96%)",
+          "oklch": "oklch(96.9% 0.007 261)",
           "role": "Code identifiers and headings",
-          "contrast": 17.9
+          "contrast": 17.9,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -141,8 +167,10 @@ export const UPLIGHT_DATA = {
           "hex": "#AAB4C4",
           "rgb": "rgb(170, 180, 196)",
           "hsl": "hsl(217, 18%, 72%)",
+          "oklch": "oklch(76.7% 0.025 260)",
           "role": "Labels and breadcrumbs",
-          "contrast": 9.4
+          "contrast": 9.4,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -151,8 +179,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7A8496",
           "rgb": "rgb(122, 132, 150)",
           "hsl": "hsl(219, 12%, 53%)",
+          "oklch": "oklch(61.1% 0.030 262)",
           "role": "Line numbers and placeholders",
-          "contrast": 5.2
+          "contrast": 5.2,
+          "grade": "AA"
         },
         {
           "group": "ui",
@@ -161,8 +191,10 @@ export const UPLIGHT_DATA = {
           "hex": "#6EB8FF",
           "rgb": "rgb(110, 184, 255)",
           "hsl": "hsl(209, 100%, 72%)",
+          "oklch": "oklch(76.3% 0.127 249)",
           "role": "Focus indicator and cursor",
-          "contrast": 9.3
+          "contrast": 9.3,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -171,8 +203,10 @@ export const UPLIGHT_DATA = {
           "hex": "#6EB8FF",
           "rgb": "rgb(110, 184, 255)",
           "hsl": "hsl(209, 100%, 72%)",
+          "oklch": "oklch(76.3% 0.127 249)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 9.3
+          "contrast": 9.3,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -181,8 +215,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7FE5F2",
           "rgb": "rgb(127, 229, 242)",
           "hsl": "hsl(187, 82%, 72%)",
+          "oklch": "oklch(86.5% 0.097 206)",
           "role": "Function declarations and calls",
-          "contrast": 13.4
+          "contrast": 13.4,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -191,8 +227,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7BE5C2",
           "rgb": "rgb(123, 229, 194)",
           "hsl": "hsl(160, 67%, 69%)",
+          "oklch": "oklch(84.8% 0.112 170)",
           "role": "Types, classes, and structs",
-          "contrast": 12.9
+          "contrast": 12.9,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -201,8 +239,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A6E89F",
           "rgb": "rgb(166, 232, 159)",
           "hsl": "hsl(114, 61%, 77%)",
+          "oklch": "oklch(86.9% 0.119 142)",
           "role": "String literals",
-          "contrast": 13.7
+          "contrast": 13.7,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -211,8 +251,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F9C48C",
           "rgb": "rgb(249, 196, 140)",
           "hsl": "hsl(31, 90%, 76%)",
+          "oklch": "oklch(85.5% 0.094 68)",
           "role": "Numeric literals and constants",
-          "contrast": 12.4
+          "contrast": 12.4,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -221,8 +263,10 @@ export const UPLIGHT_DATA = {
           "hex": "#C5DCFA",
           "rgb": "rgb(197, 220, 250)",
           "hsl": "hsl(214, 84%, 88%)",
+          "oklch": "oklch(88.7% 0.048 255)",
           "role": "Fields and object keys",
-          "contrast": 14
+          "contrast": 14,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -231,8 +275,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7A6BE",
           "rgb": "rgb(247, 166, 190)",
           "hsl": "hsl(342, 84%, 81%)",
+          "oklch": "oklch(81.1% 0.100 0)",
           "role": "Attributes and macros",
-          "contrast": 10.4
+          "contrast": 10.4,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -241,8 +287,10 @@ export const UPLIGHT_DATA = {
           "hex": "#9BA7B8",
           "rgb": "rgb(155, 167, 184)",
           "hsl": "hsl(215, 17%, 66%)",
+          "oklch": "oklch(72.4% 0.028 257)",
           "role": "Operators and punctuation",
-          "contrast": 8
+          "contrast": 8,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -251,8 +299,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7D889B",
           "rgb": "rgb(125, 136, 155)",
           "hsl": "hsl(218, 13%, 55%)",
+          "oklch": "oklch(62.4% 0.031 261)",
           "role": "Comments and docstrings",
-          "contrast": 5.5
+          "contrast": 5.5,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -261,8 +311,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7969B",
           "rgb": "rgb(247, 150, 155)",
           "hsl": "hsl(357, 86%, 78%)",
+          "oklch": "oklch(77.5% 0.117 17)",
           "role": "Markup tags and diagnostics",
-          "contrast": 9.1
+          "contrast": 9.1,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -271,8 +323,10 @@ export const UPLIGHT_DATA = {
           "hex": "#82E5B4",
           "rgb": "rgb(130, 229, 180)",
           "hsl": "hsl(150, 66%, 70%)",
+          "oklch": "oklch(84.8% 0.117 161)",
           "role": "Passing checks and added diff lines",
-          "contrast": 12.9
+          "contrast": 12.9,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -281,8 +335,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7DA8C",
           "rgb": "rgb(247, 218, 140)",
           "hsl": "hsl(44, 87%, 76%)",
+          "oklch": "oklch(89.6% 0.102 90)",
           "role": "Compiler warnings",
-          "contrast": 14.3
+          "contrast": 14.3,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -291,8 +347,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7969B",
           "rgb": "rgb(247, 150, 155)",
           "hsl": "hsl(357, 86%, 78%)",
+          "oklch": "oklch(77.5% 0.117 17)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 9.1
+          "contrast": 9.1,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -301,8 +359,10 @@ export const UPLIGHT_DATA = {
           "hex": "#6EB8FF",
           "rgb": "rgb(110, 184, 255)",
           "hsl": "hsl(209, 100%, 72%)",
+          "oklch": "oklch(76.3% 0.127 249)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 9.3
+          "contrast": 9.3,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -311,8 +371,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1A1E26",
           "rgb": "rgb(26, 30, 38)",
           "hsl": "hsl(220, 19%, 13%)",
+          "oklch": "oklch(23.5% 0.017 264)",
           "role": "Terminal color slot 0",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL"
         },
         {
           "group": "ansi",
@@ -321,8 +383,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7969B",
           "rgb": "rgb(247, 150, 155)",
           "hsl": "hsl(357, 86%, 78%)",
+          "oklch": "oklch(77.5% 0.117 17)",
           "role": "Terminal color slot 1",
-          "contrast": 9.1
+          "contrast": 9.1,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -331,8 +395,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A6E89F",
           "rgb": "rgb(166, 232, 159)",
           "hsl": "hsl(114, 61%, 77%)",
+          "oklch": "oklch(86.9% 0.119 142)",
           "role": "Terminal color slot 2",
-          "contrast": 13.7
+          "contrast": 13.7,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -341,8 +407,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7DA8C",
           "rgb": "rgb(247, 218, 140)",
           "hsl": "hsl(44, 87%, 76%)",
+          "oklch": "oklch(89.6% 0.102 90)",
           "role": "Terminal color slot 3",
-          "contrast": 14.3
+          "contrast": 14.3,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -351,8 +419,10 @@ export const UPLIGHT_DATA = {
           "hex": "#6EB8FF",
           "rgb": "rgb(110, 184, 255)",
           "hsl": "hsl(209, 100%, 72%)",
+          "oklch": "oklch(76.3% 0.127 249)",
           "role": "Terminal color slot 4",
-          "contrast": 9.3
+          "contrast": 9.3,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -361,8 +431,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7A6BE",
           "rgb": "rgb(247, 166, 190)",
           "hsl": "hsl(342, 84%, 81%)",
+          "oklch": "oklch(81.1% 0.100 0)",
           "role": "Terminal color slot 5",
-          "contrast": 10.4
+          "contrast": 10.4,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -371,8 +443,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7FE5F2",
           "rgb": "rgb(127, 229, 242)",
           "hsl": "hsl(187, 82%, 72%)",
+          "oklch": "oklch(86.5% 0.097 206)",
           "role": "Terminal color slot 6",
-          "contrast": 13.4
+          "contrast": 13.4,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -381,8 +455,10 @@ export const UPLIGHT_DATA = {
           "hex": "#E2E8F2",
           "rgb": "rgb(226, 232, 242)",
           "hsl": "hsl(217, 38%, 92%)",
+          "oklch": "oklch(92.9% 0.015 261)",
           "role": "Terminal color slot 7",
-          "contrast": 15.9
+          "contrast": 15.9,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -391,8 +467,10 @@ export const UPLIGHT_DATA = {
           "hex": "#768092",
           "rgb": "rgb(118, 128, 146)",
           "hsl": "hsl(219, 11%, 52%)",
+          "oklch": "oklch(59.8% 0.030 262)",
           "role": "Terminal color slot 8",
-          "contrast": 4.9
+          "contrast": 4.9,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -401,8 +479,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FBB5B9",
           "rgb": "rgb(251, 181, 185)",
           "hsl": "hsl(357, 90%, 85%)",
+          "oklch": "oklch(83.9% 0.082 15)",
           "role": "Terminal color slot 9",
-          "contrast": 11.6
+          "contrast": 11.6,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -411,8 +491,10 @@ export const UPLIGHT_DATA = {
           "hex": "#C2F2BC",
           "rgb": "rgb(194, 242, 188)",
           "hsl": "hsl(113, 67%, 84%)",
+          "oklch": "oklch(91.4% 0.088 142)",
           "role": "Terminal color slot 10",
-          "contrast": 15.6
+          "contrast": 15.6,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -421,8 +503,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FCE8AD",
           "rgb": "rgb(252, 232, 173)",
           "hsl": "hsl(45, 93%, 83%)",
+          "oklch": "oklch(93.3% 0.078 92)",
           "role": "Terminal color slot 11",
-          "contrast": 16.1
+          "contrast": 16.1,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -431,8 +515,10 @@ export const UPLIGHT_DATA = {
           "hex": "#99CEFF",
           "rgb": "rgb(153, 206, 255)",
           "hsl": "hsl(209, 100%, 80%)",
+          "oklch": "oklch(83.2% 0.089 247)",
           "role": "Terminal color slot 12",
-          "contrast": 11.8
+          "contrast": 11.8,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -441,8 +527,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FBC4D4",
           "rgb": "rgb(251, 196, 212)",
           "hsl": "hsl(343, 87%, 88%)",
+          "oklch": "oklch(87.4% 0.066 359)",
           "role": "Terminal color slot 13",
-          "contrast": 13
+          "contrast": 13,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -451,8 +539,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A8F0F8",
           "rgb": "rgb(168, 240, 248)",
           "hsl": "hsl(186, 85%, 82%)",
+          "oklch": "oklch(91.0% 0.072 205)",
           "role": "Terminal color slot 14",
-          "contrast": 15.4
+          "contrast": 15.4,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -461,8 +551,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7FAFE",
           "rgb": "rgb(247, 250, 254)",
           "hsl": "hsl(214, 78%, 98%)",
+          "oklch": "oklch(98.4% 0.006 255)",
           "role": "Terminal color slot 15",
-          "contrast": 18.7
+          "contrast": 18.7,
+          "grade": "AAA"
         }
       ]
     },
@@ -535,8 +627,12 @@ export const UPLIGHT_DATA = {
           "hex": "#EAECEF",
           "rgb": "rgb(234, 236, 239)",
           "hsl": "hsl(216, 14%, 93%)",
+          "oklch": "oklch(94.2% 0.005 258)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL",
+          "inkContrast": 15.7,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -545,8 +641,12 @@ export const UPLIGHT_DATA = {
           "hex": "#FFFFFF",
           "rgb": "rgb(255, 255, 255)",
           "hsl": "hsl(0, 0%, 100%)",
+          "oklch": "oklch(100.0% 0.000 0)",
           "role": "Editor and terminal background",
-          "contrast": 1
+          "contrast": 1,
+          "grade": "FAIL",
+          "inkContrast": 18.6,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -555,8 +655,12 @@ export const UPLIGHT_DATA = {
           "hex": "#F3F4F6",
           "rgb": "rgb(243, 244, 246)",
           "hsl": "hsl(220, 14%, 96%)",
+          "oklch": "oklch(96.7% 0.003 265)",
           "role": "Sidebars and secondary panels",
-          "contrast": 1.1
+          "contrast": 1.1,
+          "grade": "FAIL",
+          "inkContrast": 16.9,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -565,8 +669,12 @@ export const UPLIGHT_DATA = {
           "hex": "#E8EAEE",
           "rgb": "rgb(232, 234, 238)",
           "hsl": "hsl(220, 15%, 92%)",
+          "oklch": "oklch(93.7% 0.006 265)",
           "role": "Active tab, hover states, and popovers",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL",
+          "inkContrast": 15.5,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -575,8 +683,12 @@ export const UPLIGHT_DATA = {
           "hex": "#DCE0E6",
           "rgb": "rgb(220, 224, 230)",
           "hsl": "hsl(216, 17%, 88%)",
+          "oklch": "oklch(90.5% 0.009 258)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.3
+          "contrast": 1.3,
+          "grade": "FAIL",
+          "inkContrast": 14.1,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -585,8 +697,12 @@ export const UPLIGHT_DATA = {
           "hex": "#CCE2FF",
           "rgb": "rgb(204, 226, 255)",
           "hsl": "hsl(214, 100%, 90%)",
+          "oklch": "oklch(90.6% 0.046 255)",
           "role": "Editor and terminal text selection",
-          "contrast": 1.3
+          "contrast": 1.3,
+          "grade": "FAIL",
+          "inkContrast": 14.1,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -595,8 +711,10 @@ export const UPLIGHT_DATA = {
           "hex": "#0E131B",
           "rgb": "rgb(14, 19, 27)",
           "hsl": "hsl(217, 32%, 8%)",
+          "oklch": "oklch(18.6% 0.018 260)",
           "role": "Code identifiers and headings",
-          "contrast": 18.6
+          "contrast": 18.6,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -605,8 +723,10 @@ export const UPLIGHT_DATA = {
           "hex": "#3D4858",
           "rgb": "rgb(61, 72, 88)",
           "hsl": "hsl(216, 18%, 29%)",
+          "oklch": "oklch(39.8% 0.031 258)",
           "role": "Labels and breadcrumbs",
-          "contrast": 9.3
+          "contrast": 9.3,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -615,8 +735,10 @@ export const UPLIGHT_DATA = {
           "hex": "#596577",
           "rgb": "rgb(89, 101, 119)",
           "hsl": "hsl(216, 14%, 41%)",
+          "oklch": "oklch(50.3% 0.032 258)",
           "role": "Line numbers and placeholders",
-          "contrast": 5.9
+          "contrast": 5.9,
+          "grade": "AA"
         },
         {
           "group": "ui",
@@ -625,8 +747,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1864CF",
           "rgb": "rgb(24, 100, 207)",
           "hsl": "hsl(215, 79%, 45%)",
+          "oklch": "oklch(52.3% 0.181 259)",
           "role": "Focus indicator and cursor",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -635,8 +759,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1864CF",
           "rgb": "rgb(24, 100, 207)",
           "hsl": "hsl(215, 79%, 45%)",
+          "oklch": "oklch(52.3% 0.181 259)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -645,8 +771,10 @@ export const UPLIGHT_DATA = {
           "hex": "#07718A",
           "rgb": "rgb(7, 113, 138)",
           "hsl": "hsl(191, 90%, 28%)",
+          "oklch": "oklch(50.8% 0.091 221)",
           "role": "Function declarations and calls",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -655,8 +783,10 @@ export const UPLIGHT_DATA = {
           "hex": "#0A7568",
           "rgb": "rgb(10, 117, 104)",
           "hsl": "hsl(173, 84%, 25%)",
+          "oklch": "oklch(50.6% 0.089 181)",
           "role": "Types, classes, and structs",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -665,8 +795,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1E753E",
           "rgb": "rgb(30, 117, 62)",
           "hsl": "hsl(142, 59%, 29%)",
+          "oklch": "oklch(49.8% 0.118 151)",
           "role": "String literals",
-          "contrast": 5.7
+          "contrast": 5.7,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -675,8 +807,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B04E18",
           "rgb": "rgb(176, 78, 24)",
           "hsl": "hsl(21, 76%, 39%)",
+          "oklch": "oklch(54.2% 0.143 45)",
           "role": "Numeric literals and constants",
-          "contrast": 5.3
+          "contrast": 5.3,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -685,8 +819,10 @@ export const UPLIGHT_DATA = {
           "hex": "#2858AD",
           "rgb": "rgb(40, 88, 173)",
           "hsl": "hsl(218, 62%, 42%)",
+          "oklch": "oklch(47.6% 0.146 261)",
           "role": "Fields and object keys",
-          "contrast": 6.8
+          "contrast": 6.8,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -695,8 +831,10 @@ export const UPLIGHT_DATA = {
           "hex": "#AE3762",
           "rgb": "rgb(174, 55, 98)",
           "hsl": "hsl(338, 52%, 45%)",
+          "oklch": "oklch(52.2% 0.158 2)",
           "role": "Attributes and macros",
-          "contrast": 6
+          "contrast": 6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -705,8 +843,10 @@ export const UPLIGHT_DATA = {
           "hex": "#4B5768",
           "rgb": "rgb(75, 87, 104)",
           "hsl": "hsl(215, 16%, 35%)",
+          "oklch": "oklch(45.3% 0.032 257)",
           "role": "Operators and punctuation",
-          "contrast": 7.3
+          "contrast": 7.3,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -715,8 +855,10 @@ export const UPLIGHT_DATA = {
           "hex": "#5A6678",
           "rgb": "rgb(90, 102, 120)",
           "hsl": "hsl(216, 14%, 41%)",
+          "oklch": "oklch(50.7% 0.032 258)",
           "role": "Comments and docstrings",
-          "contrast": 5.8
+          "contrast": 5.8,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -725,8 +867,10 @@ export const UPLIGHT_DATA = {
           "hex": "#BE3445",
           "rgb": "rgb(190, 52, 69)",
           "hsl": "hsl(353, 57%, 47%)",
+          "oklch": "oklch(53.9% 0.174 19)",
           "role": "Markup tags and diagnostics",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -735,8 +879,10 @@ export const UPLIGHT_DATA = {
           "hex": "#13734A",
           "rgb": "rgb(19, 115, 74)",
           "hsl": "hsl(154, 72%, 26%)",
+          "oklch": "oklch(49.3% 0.107 159)",
           "role": "Passing checks and added diff lines",
-          "contrast": 5.9
+          "contrast": 5.9,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -745,8 +891,10 @@ export const UPLIGHT_DATA = {
           "hex": "#9A5D06",
           "rgb": "rgb(154, 93, 6)",
           "hsl": "hsl(35, 93%, 31%)",
+          "oklch": "oklch(53.5% 0.117 66)",
           "role": "Compiler warnings",
-          "contrast": 5.3
+          "contrast": 5.3,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -755,8 +903,10 @@ export const UPLIGHT_DATA = {
           "hex": "#BE3445",
           "rgb": "rgb(190, 52, 69)",
           "hsl": "hsl(353, 57%, 47%)",
+          "oklch": "oklch(53.9% 0.174 19)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -765,8 +915,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1864CF",
           "rgb": "rgb(24, 100, 207)",
           "hsl": "hsl(215, 79%, 45%)",
+          "oklch": "oklch(52.3% 0.181 259)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -775,8 +927,10 @@ export const UPLIGHT_DATA = {
           "hex": "#171D26",
           "rgb": "rgb(23, 29, 38)",
           "hsl": "hsl(216, 25%, 12%)",
+          "oklch": "oklch(22.9% 0.020 258)",
           "role": "Terminal color slot 0",
-          "contrast": 16.9
+          "contrast": 16.9,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -785,8 +939,10 @@ export const UPLIGHT_DATA = {
           "hex": "#BE3445",
           "rgb": "rgb(190, 52, 69)",
           "hsl": "hsl(353, 57%, 47%)",
+          "oklch": "oklch(53.9% 0.174 19)",
           "role": "Terminal color slot 1",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -795,8 +951,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1E753E",
           "rgb": "rgb(30, 117, 62)",
           "hsl": "hsl(142, 59%, 29%)",
+          "oklch": "oklch(49.8% 0.118 151)",
           "role": "Terminal color slot 2",
-          "contrast": 5.7
+          "contrast": 5.7,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -805,8 +963,10 @@ export const UPLIGHT_DATA = {
           "hex": "#9A5D06",
           "rgb": "rgb(154, 93, 6)",
           "hsl": "hsl(35, 93%, 31%)",
+          "oklch": "oklch(53.5% 0.117 66)",
           "role": "Terminal color slot 3",
-          "contrast": 5.3
+          "contrast": 5.3,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -815,8 +975,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1864CF",
           "rgb": "rgb(24, 100, 207)",
           "hsl": "hsl(215, 79%, 45%)",
+          "oklch": "oklch(52.3% 0.181 259)",
           "role": "Terminal color slot 4",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -825,8 +987,10 @@ export const UPLIGHT_DATA = {
           "hex": "#AE3762",
           "rgb": "rgb(174, 55, 98)",
           "hsl": "hsl(338, 52%, 45%)",
+          "oklch": "oklch(52.2% 0.158 2)",
           "role": "Terminal color slot 5",
-          "contrast": 6
+          "contrast": 6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -835,8 +999,10 @@ export const UPLIGHT_DATA = {
           "hex": "#07718A",
           "rgb": "rgb(7, 113, 138)",
           "hsl": "hsl(191, 90%, 28%)",
+          "oklch": "oklch(50.8% 0.091 221)",
           "role": "Terminal color slot 6",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -845,8 +1011,10 @@ export const UPLIGHT_DATA = {
           "hex": "#E6E8EC",
           "rgb": "rgb(230, 232, 236)",
           "hsl": "hsl(220, 14%, 91%)",
+          "oklch": "oklch(93.1% 0.006 265)",
           "role": "Terminal color slot 7",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL"
         },
         {
           "group": "ansi",
@@ -855,8 +1023,10 @@ export const UPLIGHT_DATA = {
           "hex": "#5B6778",
           "rgb": "rgb(91, 103, 120)",
           "hsl": "hsl(215, 14%, 41%)",
+          "oklch": "oklch(51.0% 0.031 257)",
           "role": "Terminal color slot 8",
-          "contrast": 5.7
+          "contrast": 5.7,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -865,8 +1035,10 @@ export const UPLIGHT_DATA = {
           "hex": "#D44859",
           "rgb": "rgb(212, 72, 89)",
           "hsl": "hsl(353, 62%, 56%)",
+          "oklch": "oklch(60.0% 0.175 17)",
           "role": "Terminal color slot 9",
-          "contrast": 4.3
+          "contrast": 4.3,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -875,8 +1047,10 @@ export const UPLIGHT_DATA = {
           "hex": "#288D4E",
           "rgb": "rgb(40, 141, 78)",
           "hsl": "hsl(143, 56%, 35%)",
+          "oklch": "oklch(57.1% 0.133 152)",
           "role": "Terminal color slot 10",
-          "contrast": 4.2
+          "contrast": 4.2,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -885,8 +1059,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B4710E",
           "rgb": "rgb(180, 113, 14)",
           "hsl": "hsl(36, 86%, 38%)",
+          "oklch": "oklch(60.7% 0.129 68)",
           "role": "Terminal color slot 11",
-          "contrast": 4
+          "contrast": 4,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -895,8 +1071,10 @@ export const UPLIGHT_DATA = {
           "hex": "#327BE6",
           "rgb": "rgb(50, 123, 230)",
           "hsl": "hsl(216, 78%, 55%)",
+          "oklch": "oklch(59.5% 0.178 258)",
           "role": "Terminal color slot 12",
-          "contrast": 4.1
+          "contrast": 4.1,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -905,8 +1083,10 @@ export const UPLIGHT_DATA = {
           "hex": "#C54E78",
           "rgb": "rgb(197, 78, 120)",
           "hsl": "hsl(339, 51%, 54%)",
+          "oklch": "oklch(59.2% 0.157 1)",
           "role": "Terminal color slot 13",
-          "contrast": 4.4
+          "contrast": 4.4,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -915,8 +1095,10 @@ export const UPLIGHT_DATA = {
           "hex": "#108AA6",
           "rgb": "rgb(16, 138, 166)",
           "hsl": "hsl(191, 82%, 36%)",
+          "oklch": "oklch(58.7% 0.103 219)",
           "role": "Terminal color slot 14",
-          "contrast": 4
+          "contrast": 4,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -925,8 +1107,10 @@ export const UPLIGHT_DATA = {
           "hex": "#0E131B",
           "rgb": "rgb(14, 19, 27)",
           "hsl": "hsl(217, 32%, 8%)",
+          "oklch": "oklch(18.6% 0.018 260)",
           "role": "Terminal color slot 15",
-          "contrast": 18.6
+          "contrast": 18.6,
+          "grade": "AAA"
         }
       ]
     },
@@ -999,8 +1183,12 @@ export const UPLIGHT_DATA = {
           "hex": "#0C0E14",
           "rgb": "rgb(12, 14, 20)",
           "hsl": "hsl(225, 25%, 6%)",
+          "oklch": "oklch(16.5% 0.013 271)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1
+          "contrast": 1,
+          "grade": "FAIL",
+          "inkContrast": 17.8,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1009,8 +1197,12 @@ export const UPLIGHT_DATA = {
           "hex": "#11141B",
           "rgb": "rgb(17, 20, 27)",
           "hsl": "hsl(222, 23%, 9%)",
+          "oklch": "oklch(19.1% 0.015 267)",
           "role": "Editor and terminal background",
-          "contrast": 1
+          "contrast": 1,
+          "grade": "FAIL",
+          "inkContrast": 17,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1019,8 +1211,12 @@ export const UPLIGHT_DATA = {
           "hex": "#161A23",
           "rgb": "rgb(22, 26, 35)",
           "hsl": "hsl(222, 23%, 11%)",
+          "oklch": "oklch(21.8% 0.019 266)",
           "role": "Sidebars and secondary panels",
-          "contrast": 1.1
+          "contrast": 1.1,
+          "grade": "FAIL",
+          "inkContrast": 16.1,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1029,8 +1225,12 @@ export const UPLIGHT_DATA = {
           "hex": "#1D222D",
           "rgb": "rgb(29, 34, 45)",
           "hsl": "hsl(221, 22%, 15%)",
+          "oklch": "oklch(25.2% 0.022 266)",
           "role": "Active tab, hover states, and popovers",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL",
+          "inkContrast": 14.7,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1039,8 +1239,12 @@ export const UPLIGHT_DATA = {
           "hex": "#262D3B",
           "rgb": "rgb(38, 45, 59)",
           "hsl": "hsl(220, 22%, 19%)",
+          "oklch": "oklch(29.7% 0.027 264)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.3
+          "contrast": 1.3,
+          "grade": "FAIL",
+          "inkContrast": 12.8,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1049,8 +1253,12 @@ export const UPLIGHT_DATA = {
           "hex": "#20395C",
           "rgb": "rgb(32, 57, 92)",
           "hsl": "hsl(215, 48%, 24%)",
+          "oklch": "oklch(34.3% 0.069 257)",
           "role": "Editor and terminal text selection",
-          "contrast": 1.6
+          "contrast": 1.6,
+          "grade": "FAIL",
+          "inkContrast": 10.8,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1059,8 +1267,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F3F6FC",
           "rgb": "rgb(243, 246, 252)",
           "hsl": "hsl(220, 60%, 97%)",
+          "oklch": "oklch(97.3% 0.009 265)",
           "role": "Code identifiers and headings",
-          "contrast": 17
+          "contrast": 17,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -1069,8 +1279,10 @@ export const UPLIGHT_DATA = {
           "hex": "#AEB8C8",
           "rgb": "rgb(174, 184, 200)",
           "hsl": "hsl(217, 19%, 73%)",
+          "oklch": "oklch(78.0% 0.025 260)",
           "role": "Labels and breadcrumbs",
-          "contrast": 9.2
+          "contrast": 9.2,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -1079,8 +1291,10 @@ export const UPLIGHT_DATA = {
           "hex": "#808B9E",
           "rgb": "rgb(128, 139, 158)",
           "hsl": "hsl(218, 13%, 56%)",
+          "oklch": "oklch(63.4% 0.031 261)",
           "role": "Line numbers and placeholders",
-          "contrast": 5.4
+          "contrast": 5.4,
+          "grade": "AA"
         },
         {
           "group": "ui",
@@ -1089,8 +1303,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7EC2FF",
           "rgb": "rgb(126, 194, 255)",
           "hsl": "hsl(208, 100%, 75%)",
+          "oklch": "oklch(79.2% 0.111 247)",
           "role": "Focus indicator and cursor",
-          "contrast": 9.7
+          "contrast": 9.7,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1099,8 +1315,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7EC2FF",
           "rgb": "rgb(126, 194, 255)",
           "hsl": "hsl(208, 100%, 75%)",
+          "oklch": "oklch(79.2% 0.111 247)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 9.7
+          "contrast": 9.7,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1109,8 +1327,10 @@ export const UPLIGHT_DATA = {
           "hex": "#8AEAF6",
           "rgb": "rgb(138, 234, 246)",
           "hsl": "hsl(187, 86%, 75%)",
+          "oklch": "oklch(88.2% 0.092 206)",
           "role": "Function declarations and calls",
-          "contrast": 13.3
+          "contrast": 13.3,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1119,8 +1339,10 @@ export const UPLIGHT_DATA = {
           "hex": "#87ECCB",
           "rgb": "rgb(135, 236, 203)",
           "hsl": "hsl(160, 73%, 73%)",
+          "oklch": "oklch(87.2% 0.107 171)",
           "role": "Types, classes, and structs",
-          "contrast": 13.1
+          "contrast": 13.1,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1129,8 +1351,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B2EDA9",
           "rgb": "rgb(178, 237, 169)",
           "hsl": "hsl(112, 65%, 80%)",
+          "oklch": "oklch(88.9% 0.109 141)",
           "role": "String literals",
-          "contrast": 13.7
+          "contrast": 13.7,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1139,8 +1363,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FAD09E",
           "rgb": "rgb(250, 208, 158)",
           "hsl": "hsl(33, 90%, 80%)",
+          "oklch": "oklch(88.2% 0.080 71)",
           "role": "Numeric literals and constants",
-          "contrast": 12.8
+          "contrast": 12.8,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1149,8 +1375,10 @@ export const UPLIGHT_DATA = {
           "hex": "#CFE2FC",
           "rgb": "rgb(207, 226, 252)",
           "hsl": "hsl(215, 88%, 90%)",
+          "oklch": "oklch(90.7% 0.041 256)",
           "role": "Fields and object keys",
-          "contrast": 14
+          "contrast": 14,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1159,8 +1387,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F9B4C9",
           "rgb": "rgb(249, 180, 201)",
           "hsl": "hsl(342, 85%, 84%)",
+          "oklch": "oklch(84.0% 0.084 359)",
           "role": "Attributes and macros",
-          "contrast": 10.9
+          "contrast": 10.9,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1169,8 +1399,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A2AEBF",
           "rgb": "rgb(162, 174, 191)",
           "hsl": "hsl(215, 18%, 69%)",
+          "oklch": "oklch(74.7% 0.028 257)",
           "role": "Operators and punctuation",
-          "contrast": 8.2
+          "contrast": 8.2,
+          "grade": "AAA"
         },
         {
           "group": "syntax",
@@ -1179,8 +1411,10 @@ export const UPLIGHT_DATA = {
           "hex": "#8490A4",
           "rgb": "rgb(132, 144, 164)",
           "hsl": "hsl(218, 15%, 58%)",
+          "oklch": "oklch(65.0% 0.033 261)",
           "role": "Comments and docstrings",
-          "contrast": 5.7
+          "contrast": 5.7,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1189,8 +1423,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F9A3A8",
           "rgb": "rgb(249, 163, 168)",
           "hsl": "hsl(357, 88%, 81%)",
+          "oklch": "oklch(80.2% 0.102 16)",
           "role": "Markup tags and diagnostics",
-          "contrast": 9.5
+          "contrast": 9.5,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -1199,8 +1435,10 @@ export const UPLIGHT_DATA = {
           "hex": "#90ECBF",
           "rgb": "rgb(144, 236, 191)",
           "hsl": "hsl(151, 71%, 75%)",
+          "oklch": "oklch(87.3% 0.109 162)",
           "role": "Passing checks and added diff lines",
-          "contrast": 13.1
+          "contrast": 13.1,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -1209,8 +1447,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FAE19B",
           "rgb": "rgb(250, 225, 155)",
           "hsl": "hsl(44, 90%, 79%)",
+          "oklch": "oklch(91.4% 0.092 91)",
           "role": "Compiler warnings",
-          "contrast": 14.3
+          "contrast": 14.3,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -1219,8 +1459,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F9A3A8",
           "rgb": "rgb(249, 163, 168)",
           "hsl": "hsl(357, 88%, 81%)",
+          "oklch": "oklch(80.2% 0.102 16)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 9.5
+          "contrast": 9.5,
+          "grade": "AAA"
         },
         {
           "group": "semantic",
@@ -1229,8 +1471,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7EC2FF",
           "rgb": "rgb(126, 194, 255)",
           "hsl": "hsl(208, 100%, 75%)",
+          "oklch": "oklch(79.2% 0.111 247)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 9.7
+          "contrast": 9.7,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1239,8 +1483,10 @@ export const UPLIGHT_DATA = {
           "hex": "#202530",
           "rgb": "rgb(32, 37, 48)",
           "hsl": "hsl(221, 20%, 16%)",
+          "oklch": "oklch(26.4% 0.022 266)",
           "role": "Terminal color slot 0",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL"
         },
         {
           "group": "ansi",
@@ -1249,8 +1495,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F9A3A8",
           "rgb": "rgb(249, 163, 168)",
           "hsl": "hsl(357, 88%, 81%)",
+          "oklch": "oklch(80.2% 0.102 16)",
           "role": "Terminal color slot 1",
-          "contrast": 9.5
+          "contrast": 9.5,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1259,8 +1507,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B2EDA9",
           "rgb": "rgb(178, 237, 169)",
           "hsl": "hsl(112, 65%, 80%)",
+          "oklch": "oklch(88.9% 0.109 141)",
           "role": "Terminal color slot 2",
-          "contrast": 13.7
+          "contrast": 13.7,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1269,8 +1519,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FAE19B",
           "rgb": "rgb(250, 225, 155)",
           "hsl": "hsl(44, 90%, 79%)",
+          "oklch": "oklch(91.4% 0.092 91)",
           "role": "Terminal color slot 3",
-          "contrast": 14.3
+          "contrast": 14.3,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1279,8 +1531,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7EC2FF",
           "rgb": "rgb(126, 194, 255)",
           "hsl": "hsl(208, 100%, 75%)",
+          "oklch": "oklch(79.2% 0.111 247)",
           "role": "Terminal color slot 4",
-          "contrast": 9.7
+          "contrast": 9.7,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1289,8 +1543,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F9B4C9",
           "rgb": "rgb(249, 180, 201)",
           "hsl": "hsl(342, 85%, 84%)",
+          "oklch": "oklch(84.0% 0.084 359)",
           "role": "Terminal color slot 5",
-          "contrast": 10.9
+          "contrast": 10.9,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1299,8 +1555,10 @@ export const UPLIGHT_DATA = {
           "hex": "#8AEAF6",
           "rgb": "rgb(138, 234, 246)",
           "hsl": "hsl(187, 86%, 75%)",
+          "oklch": "oklch(88.2% 0.092 206)",
           "role": "Terminal color slot 6",
-          "contrast": 13.3
+          "contrast": 13.3,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1309,8 +1567,10 @@ export const UPLIGHT_DATA = {
           "hex": "#E5ECF6",
           "rgb": "rgb(229, 236, 246)",
           "hsl": "hsl(215, 49%, 93%)",
+          "oklch": "oklch(94.1% 0.015 257)",
           "role": "Terminal color slot 7",
-          "contrast": 15.5
+          "contrast": 15.5,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1319,8 +1579,10 @@ export const UPLIGHT_DATA = {
           "hex": "#7C879B",
           "rgb": "rgb(124, 135, 155)",
           "hsl": "hsl(219, 13%, 55%)",
+          "oklch": "oklch(62.1% 0.033 262)",
           "role": "Terminal color slot 8",
-          "contrast": 5.1
+          "contrast": 5.1,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1329,8 +1591,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FCC0C4",
           "rgb": "rgb(252, 192, 196)",
           "hsl": "hsl(356, 91%, 87%)",
+          "oklch": "oklch(86.3% 0.069 14)",
           "role": "Terminal color slot 9",
-          "contrast": 11.8
+          "contrast": 11.8,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1339,8 +1603,10 @@ export const UPLIGHT_DATA = {
           "hex": "#CCF5C5",
           "rgb": "rgb(204, 245, 197)",
           "hsl": "hsl(111, 71%, 87%)",
+          "oklch": "oklch(92.9% 0.077 141)",
           "role": "Terminal color slot 10",
-          "contrast": 15.3
+          "contrast": 15.3,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1349,8 +1615,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FDECB8",
           "rgb": "rgb(253, 236, 184)",
           "hsl": "hsl(45, 95%, 86%)",
+          "oklch": "oklch(94.4% 0.069 92)",
           "role": "Terminal color slot 11",
-          "contrast": 15.7
+          "contrast": 15.7,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1359,8 +1627,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A6D6FF",
           "rgb": "rgb(166, 214, 255)",
           "hsl": "hsl(208, 100%, 83%)",
+          "oklch": "oklch(85.7% 0.076 245)",
           "role": "Terminal color slot 12",
-          "contrast": 12
+          "contrast": 12,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1369,8 +1639,10 @@ export const UPLIGHT_DATA = {
           "hex": "#FDD0DF",
           "rgb": "rgb(253, 208, 223)",
           "hsl": "hsl(340, 92%, 90%)",
+          "oklch": "oklch(90.0% 0.054 356)",
           "role": "Terminal color slot 13",
-          "contrast": 13.4
+          "contrast": 13.4,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1379,8 +1651,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B2F2FA",
           "rgb": "rgb(178, 242, 250)",
           "hsl": "hsl(187, 88%, 84%)",
+          "oklch": "oklch(92.1% 0.065 206)",
           "role": "Terminal color slot 14",
-          "contrast": 14.9
+          "contrast": 14.9,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1389,8 +1663,10 @@ export const UPLIGHT_DATA = {
           "hex": "#F7FAFE",
           "rgb": "rgb(247, 250, 254)",
           "hsl": "hsl(214, 78%, 98%)",
+          "oklch": "oklch(98.4% 0.006 255)",
           "role": "Terminal color slot 15",
-          "contrast": 17.6
+          "contrast": 17.6,
+          "grade": "AAA"
         }
       ]
     },
@@ -1463,8 +1739,12 @@ export const UPLIGHT_DATA = {
           "hex": "#EAE7E0",
           "rgb": "rgb(234, 231, 224)",
           "hsl": "hsl(42, 19%, 90%)",
+          "oklch": "oklch(92.8% 0.010 87)",
           "role": "Outer rail, titlebar, and statusbar",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL",
+          "inkContrast": 14.4,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1473,8 +1753,12 @@ export const UPLIGHT_DATA = {
           "hex": "#FAF8F5",
           "rgb": "rgb(250, 248, 245)",
           "hsl": "hsl(36, 33%, 97%)",
+          "oklch": "oklch(98.0% 0.005 78)",
           "role": "Editor and terminal background",
-          "contrast": 1
+          "contrast": 1,
+          "grade": "FAIL",
+          "inkContrast": 16.8,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1483,8 +1767,12 @@ export const UPLIGHT_DATA = {
           "hex": "#F1EFE9",
           "rgb": "rgb(241, 239, 233)",
           "hsl": "hsl(45, 22%, 93%)",
+          "oklch": "oklch(95.2% 0.008 91)",
           "role": "Sidebars and secondary panels",
-          "contrast": 1.1
+          "contrast": 1.1,
+          "grade": "FAIL",
+          "inkContrast": 15.5,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1493,8 +1781,12 @@ export const UPLIGHT_DATA = {
           "hex": "#E6E3DB",
           "rgb": "rgb(230, 227, 219)",
           "hsl": "hsl(44, 18%, 88%)",
+          "oklch": "oklch(91.6% 0.011 90)",
           "role": "Active tab, hover states, and popovers",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL",
+          "inkContrast": 13.9,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1503,8 +1795,12 @@ export const UPLIGHT_DATA = {
           "hex": "#DAD6CC",
           "rgb": "rgb(218, 214, 204)",
           "hsl": "hsl(43, 16%, 83%)",
+          "oklch": "oklch(87.6% 0.014 89)",
           "role": "Selected list rows and active controls",
-          "contrast": 1.4
+          "contrast": 1.4,
+          "grade": "FAIL",
+          "inkContrast": 12.3,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1513,8 +1809,12 @@ export const UPLIGHT_DATA = {
           "hex": "#CFE2FA",
           "rgb": "rgb(207, 226, 250)",
           "hsl": "hsl(213, 81%, 90%)",
+          "oklch": "oklch(90.6% 0.039 254)",
           "role": "Editor and terminal text selection",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL",
+          "inkContrast": 13.5,
+          "inkGrade": "AAA"
         },
         {
           "group": "ui",
@@ -1523,8 +1823,10 @@ export const UPLIGHT_DATA = {
           "hex": "#131820",
           "rgb": "rgb(19, 24, 32)",
           "hsl": "hsl(217, 25%, 10%)",
+          "oklch": "oklch(20.8% 0.018 260)",
           "role": "Code identifiers and headings",
-          "contrast": 16.8
+          "contrast": 16.8,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -1533,8 +1835,10 @@ export const UPLIGHT_DATA = {
           "hex": "#414A59",
           "rgb": "rgb(65, 74, 89)",
           "hsl": "hsl(217, 16%, 30%)",
+          "oklch": "oklch(40.7% 0.028 261)",
           "role": "Labels and breadcrumbs",
-          "contrast": 8.4
+          "contrast": 8.4,
+          "grade": "AAA"
         },
         {
           "group": "ui",
@@ -1543,8 +1847,10 @@ export const UPLIGHT_DATA = {
           "hex": "#5C6675",
           "rgb": "rgb(92, 102, 117)",
           "hsl": "hsl(216, 12%, 41%)",
+          "oklch": "oklch(50.7% 0.027 258)",
           "role": "Line numbers and placeholders",
-          "contrast": 5.5
+          "contrast": 5.5,
+          "grade": "AA"
         },
         {
           "group": "ui",
@@ -1553,8 +1859,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1760C6",
           "rgb": "rgb(23, 96, 198)",
           "hsl": "hsl(215, 79%, 43%)",
+          "oklch": "oklch(50.7% 0.174 258)",
           "role": "Focus indicator and cursor",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1563,8 +1871,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1760C6",
           "rgb": "rgb(23, 96, 198)",
           "hsl": "hsl(215, 79%, 43%)",
+          "oklch": "oklch(50.7% 0.174 258)",
           "role": "Keywords: func, class, import, return",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1573,8 +1883,10 @@ export const UPLIGHT_DATA = {
           "hex": "#076C84",
           "rgb": "rgb(7, 108, 132)",
           "hsl": "hsl(192, 90%, 27%)",
+          "oklch": "oklch(49.2% 0.088 221)",
           "role": "Function declarations and calls",
-          "contrast": 5.7
+          "contrast": 5.7,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1583,8 +1895,10 @@ export const UPLIGHT_DATA = {
           "hex": "#0A7063",
           "rgb": "rgb(10, 112, 99)",
           "hsl": "hsl(172, 84%, 24%)",
+          "oklch": "oklch(49.0% 0.086 181)",
           "role": "Types, classes, and structs",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1593,8 +1907,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1C703B",
           "rgb": "rgb(28, 112, 59)",
           "hsl": "hsl(142, 60%, 27%)",
+          "oklch": "oklch(48.3% 0.115 151)",
           "role": "String literals",
-          "contrast": 5.8
+          "contrast": 5.8,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1603,8 +1919,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A94A16",
           "rgb": "rgb(169, 74, 22)",
           "hsl": "hsl(21, 77%, 37%)",
+          "oklch": "oklch(52.5% 0.139 45)",
           "role": "Numeric literals and constants",
-          "contrast": 5.4
+          "contrast": 5.4,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1613,8 +1931,10 @@ export const UPLIGHT_DATA = {
           "hex": "#2653A4",
           "rgb": "rgb(38, 83, 164)",
           "hsl": "hsl(219, 62%, 40%)",
+          "oklch": "oklch(45.7% 0.140 261)",
           "role": "Fields and object keys",
-          "contrast": 6.9
+          "contrast": 6.9,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1623,8 +1943,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A8355E",
           "rgb": "rgb(168, 53, 94)",
           "hsl": "hsl(339, 52%, 43%)",
+          "oklch": "oklch(50.9% 0.154 2)",
           "role": "Attributes and macros",
-          "contrast": 5.9
+          "contrast": 5.9,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1633,8 +1955,10 @@ export const UPLIGHT_DATA = {
           "hex": "#4E5868",
           "rgb": "rgb(78, 88, 104)",
           "hsl": "hsl(217, 14%, 36%)",
+          "oklch": "oklch(45.8% 0.029 260)",
           "role": "Operators and punctuation",
-          "contrast": 6.8
+          "contrast": 6.8,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1643,8 +1967,10 @@ export const UPLIGHT_DATA = {
           "hex": "#5C6675",
           "rgb": "rgb(92, 102, 117)",
           "hsl": "hsl(216, 12%, 41%)",
+          "oklch": "oklch(50.7% 0.027 258)",
           "role": "Comments and docstrings",
-          "contrast": 5.5
+          "contrast": 5.5,
+          "grade": "AA"
         },
         {
           "group": "syntax",
@@ -1653,8 +1979,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B73242",
           "rgb": "rgb(183, 50, 66)",
           "hsl": "hsl(353, 57%, 46%)",
+          "oklch": "oklch(52.4% 0.169 19)",
           "role": "Markup tags and diagnostics",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -1663,8 +1991,10 @@ export const UPLIGHT_DATA = {
           "hex": "#126E47",
           "rgb": "rgb(18, 110, 71)",
           "hsl": "hsl(155, 72%, 25%)",
+          "oklch": "oklch(47.7% 0.103 159)",
           "role": "Passing checks and added diff lines",
-          "contrast": 5.9
+          "contrast": 5.9,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -1673,8 +2003,10 @@ export const UPLIGHT_DATA = {
           "hex": "#945906",
           "rgb": "rgb(148, 89, 6)",
           "hsl": "hsl(35, 92%, 30%)",
+          "oklch": "oklch(51.9% 0.114 66)",
           "role": "Compiler warnings",
-          "contrast": 5.4
+          "contrast": 5.4,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -1683,8 +2015,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B73242",
           "rgb": "rgb(183, 50, 66)",
           "hsl": "hsl(353, 57%, 46%)",
+          "oklch": "oklch(52.4% 0.169 19)",
           "role": "Errors, breakpoints, and deleted lines",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "semantic",
@@ -1693,8 +2027,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1760C6",
           "rgb": "rgb(23, 96, 198)",
           "hsl": "hsl(215, 79%, 43%)",
+          "oklch": "oklch(50.7% 0.174 258)",
           "role": "LSP hints and modified diff lines",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1703,8 +2039,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1E242E",
           "rgb": "rgb(30, 36, 46)",
           "hsl": "hsl(218, 21%, 15%)",
+          "oklch": "oklch(25.9% 0.021 261)",
           "role": "Terminal color slot 0",
-          "contrast": 14.7
+          "contrast": 14.7,
+          "grade": "AAA"
         },
         {
           "group": "ansi",
@@ -1713,8 +2051,10 @@ export const UPLIGHT_DATA = {
           "hex": "#B73242",
           "rgb": "rgb(183, 50, 66)",
           "hsl": "hsl(353, 57%, 46%)",
+          "oklch": "oklch(52.4% 0.169 19)",
           "role": "Terminal color slot 1",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1723,8 +2063,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1C703B",
           "rgb": "rgb(28, 112, 59)",
           "hsl": "hsl(142, 60%, 27%)",
+          "oklch": "oklch(48.3% 0.115 151)",
           "role": "Terminal color slot 2",
-          "contrast": 5.8
+          "contrast": 5.8,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1733,8 +2075,10 @@ export const UPLIGHT_DATA = {
           "hex": "#945906",
           "rgb": "rgb(148, 89, 6)",
           "hsl": "hsl(35, 92%, 30%)",
+          "oklch": "oklch(51.9% 0.114 66)",
           "role": "Terminal color slot 3",
-          "contrast": 5.4
+          "contrast": 5.4,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1743,8 +2087,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1760C6",
           "rgb": "rgb(23, 96, 198)",
           "hsl": "hsl(215, 79%, 43%)",
+          "oklch": "oklch(50.7% 0.174 258)",
           "role": "Terminal color slot 4",
-          "contrast": 5.6
+          "contrast": 5.6,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1753,8 +2099,10 @@ export const UPLIGHT_DATA = {
           "hex": "#A8355E",
           "rgb": "rgb(168, 53, 94)",
           "hsl": "hsl(339, 52%, 43%)",
+          "oklch": "oklch(50.9% 0.154 2)",
           "role": "Terminal color slot 5",
-          "contrast": 5.9
+          "contrast": 5.9,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1763,8 +2111,10 @@ export const UPLIGHT_DATA = {
           "hex": "#076C84",
           "rgb": "rgb(7, 108, 132)",
           "hsl": "hsl(192, 90%, 27%)",
+          "oklch": "oklch(49.2% 0.088 221)",
           "role": "Terminal color slot 6",
-          "contrast": 5.7
+          "contrast": 5.7,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1773,8 +2123,10 @@ export const UPLIGHT_DATA = {
           "hex": "#E8E4DC",
           "rgb": "rgb(232, 228, 220)",
           "hsl": "hsl(40, 21%, 89%)",
+          "oklch": "oklch(92.0% 0.012 85)",
           "role": "Terminal color slot 7",
-          "contrast": 1.2
+          "contrast": 1.2,
+          "grade": "FAIL"
         },
         {
           "group": "ansi",
@@ -1783,8 +2135,10 @@ export const UPLIGHT_DATA = {
           "hex": "#5C6675",
           "rgb": "rgb(92, 102, 117)",
           "hsl": "hsl(216, 12%, 41%)",
+          "oklch": "oklch(50.7% 0.027 258)",
           "role": "Terminal color slot 8",
-          "contrast": 5.5
+          "contrast": 5.5,
+          "grade": "AA"
         },
         {
           "group": "ansi",
@@ -1793,8 +2147,10 @@ export const UPLIGHT_DATA = {
           "hex": "#CE4858",
           "rgb": "rgb(206, 72, 88)",
           "hsl": "hsl(353, 58%, 55%)",
+          "oklch": "oklch(59.0% 0.169 17)",
           "role": "Terminal color slot 9",
-          "contrast": 4.2
+          "contrast": 4.2,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -1803,8 +2159,10 @@ export const UPLIGHT_DATA = {
           "hex": "#27884B",
           "rgb": "rgb(39, 136, 75)",
           "hsl": "hsl(142, 55%, 34%)",
+          "oklch": "oklch(55.6% 0.129 152)",
           "role": "Terminal color slot 10",
-          "contrast": 4.2
+          "contrast": 4.2,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -1813,8 +2171,10 @@ export const UPLIGHT_DATA = {
           "hex": "#AE6E0E",
           "rgb": "rgb(174, 110, 14)",
           "hsl": "hsl(36, 85%, 37%)",
+          "oklch": "oklch(59.3% 0.126 69)",
           "role": "Terminal color slot 11",
-          "contrast": 3.9
+          "contrast": 3.9,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -1823,8 +2183,10 @@ export const UPLIGHT_DATA = {
           "hex": "#3178DC",
           "rgb": "rgb(49, 120, 220)",
           "hsl": "hsl(215, 71%, 53%)",
+          "oklch": "oklch(58.1% 0.168 258)",
           "role": "Terminal color slot 12",
-          "contrast": 4.1
+          "contrast": 4.1,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -1833,8 +2195,10 @@ export const UPLIGHT_DATA = {
           "hex": "#BE4D75",
           "rgb": "rgb(190, 77, 117)",
           "hsl": "hsl(339, 47%, 52%)",
+          "oklch": "oklch(57.9% 0.150 1)",
           "role": "Terminal color slot 13",
-          "contrast": 4.4
+          "contrast": 4.4,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -1843,8 +2207,10 @@ export const UPLIGHT_DATA = {
           "hex": "#1185A0",
           "rgb": "rgb(17, 133, 160)",
           "hsl": "hsl(191, 81%, 35%)",
+          "oklch": "oklch(57.1% 0.100 219)",
           "role": "Terminal color slot 14",
-          "contrast": 4.1
+          "contrast": 4.1,
+          "grade": "AA-Large"
         },
         {
           "group": "ansi",
@@ -1853,8 +2219,10 @@ export const UPLIGHT_DATA = {
           "hex": "#131820",
           "rgb": "rgb(19, 24, 32)",
           "hsl": "hsl(217, 25%, 10%)",
+          "oklch": "oklch(20.8% 0.018 260)",
           "role": "Terminal color slot 15",
-          "contrast": 16.8
+          "contrast": 16.8,
+          "grade": "AAA"
         }
       ]
     }
