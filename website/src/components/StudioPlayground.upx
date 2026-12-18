@@ -14,6 +14,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
   const [copied, setCopied] = useState(false);
   const [activeRail, setActiveRail] = useState("explorer");
   const preRef = useRef(null);
+  const gutterRef = useRef(null);
 
   const sample = LANGUAGE_SAMPLES.find((s) => s.id === activeLang) || LANGUAGE_SAMPLES[0];
   const code = buffers[activeLang] ?? sample.code;
@@ -55,6 +56,9 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
     if (preRef.current) {
       preRef.current.scrollTop = el.scrollTop;
       preRef.current.scrollLeft = el.scrollLeft;
+    }
+    if (gutterRef.current) {
+      gutterRef.current.scrollTop = el.scrollTop;
     }
   };
 
@@ -259,7 +263,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme }) {
             </div>
 
             <div className="ul-code-stage">
-              <div className="ul-code-gutter ul-tnum" style={{ color: ui.textMuted }}>
+              <div ref={gutterRef} className="ul-code-gutter ul-tnum" style={{ color: ui.textMuted }}>
                 {tokenizedLines.map((_, idx) => {
                   const ln = idx + 1;
                   const hasBp = bps.includes(ln);

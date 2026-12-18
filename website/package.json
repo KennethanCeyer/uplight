@@ -9,6 +9,7 @@
     "check:entities": "node scripts/check-html-entities.mjs --self-test",
     "test:tokenizer": "node scripts/test-tokenizer.mjs",
     "bench:tokenizer": "node --expose-gc scripts/bench-tokenizer.mjs",
+    "audit:mobile": "node scripts/audit-mobile.mjs",
     "verify": "node scripts/verify-site.mjs && node scripts/check-html-entities.mjs --self-test && node scripts/test-tokenizer.mjs",
     "test": "npm run verify"
   },

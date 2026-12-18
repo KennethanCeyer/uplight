@@ -52,6 +52,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
   const [group, setGroup] = useState("all");
   const [fmt, setFmt] = useState("hex");
   const [copiedKey, setCopiedKey] = useState("");
+  const [selectedSpectrumToken, setSelectedSpectrumToken] = useState("synKeyword");
 
   const allSwatches = theme.swatches || [];
   const syntaxSwatches = allSwatches.filter((sw) => sw.group === "syntax");
@@ -68,6 +69,9 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
     .map((tok) => syntaxSwatches.find((s) => s.token === tok))
     .filter(Boolean);
 
+  const activeSpectrum =
+    spectrumSwatches.find((s) => s.token === selectedSpectrumToken) || spectrumSwatches[0];
+
   const copySwatch = (sw) => {
     const val = formatSwatchValue(sw, fmt);
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -77,6 +81,11 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
     setTimeout(() => {
       setCopiedKey((cur) => (cur === sw.token ? "" : cur));
     }, 1500);
+  };
+
+  const selectSpectrum = (sw) => {
+    setSelectedSpectrumToken(sw.token);
+    copySwatch(sw);
   };
 
   const showSection = (id) => group === "all" || group === id;
@@ -139,16 +148,19 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
         <div className="ul-spectrum-bar" role="list" aria-label="Syntax color spectrum">
           {spectrumSwatches.map((sw) => {
             const isCopied = copiedKey === sw.token;
+            const isSelected = activeSpectrum && activeSpectrum.token === sw.token;
             const val = formatSwatchValue(sw, fmt);
             return (
               <button
                 key={sw.token}
                 type="button"
                 role="listitem"
-                className="ul-spectrum-band"
+                aria-label={`${sw.label} ${val}`}
+                aria-pressed={isSelected}
+                className={`ul-spectrum-band ${isSelected ? "is-selected" : ""}`}
                 style={{ background: sw.hex }}
                 title={`${sw.label}, ${val}`}
-                onClick={() => copySwatch(sw)}
+                onClick={() => selectSpectrum(sw)}
               >
                 <span className="ul-spectrum-tip" style={{ background: theme.ui.bgChrome, color: theme.ui.textPrimary }}>
                   {isCopied ? "Copied" : `${sw.label} ${sw.hex}`}
@@ -157,6 +169,32 @@ export function PaletteCards({ theme, allThemes, onSelectTheme }) {
             );
           })}
         </div>
+
+        {activeSpectrum && (
+          <div
+            className="ul-spectrum-inspector"
+            style={{ background: theme.ui.bgSubtle, color: theme.ui.textPrimary }}
+          >
+            <div className="ul-spectrum-inspector-main">
+              <span className="ul-spectrum-inspector-dot" style={{ background: activeSpectrum.hex }} />
+              <strong>{activeSpectrum.label}</strong>
+              <code className="ul-spectrum-inspector-val ul-tnum" style={{ color: activeSpectrum.hex }}>
+                {formatSwatchValue(activeSpectrum, fmt)}
+              </code>
+              {copiedKey === activeSpectrum.token && (
+                <span className="ul-spectrum-copied" style={{ background: theme.ui.bgActive, color: theme.ui.textPrimary }}>
+                  Copied
+                </span>
+              )}
+              <span className="ul-spectrum-inspector-grade ul-tnum" style={{ color: theme.ui.textMuted }}>
+                {contrastGrade(activeSpectrum.contrast)} {activeSpectrum.contrast}:1
+              </span>
+            </div>
+            <span className="ul-spectrum-inspector-role" style={{ color: theme.ui.textSecondary }}>
+              {activeSpectrum.role}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Group Tabs */}
