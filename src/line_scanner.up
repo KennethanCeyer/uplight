@@ -1,0 +1,499 @@
+# uplight/src/line_scanner.up: Fast O(N) byte-dispatched state-machine line scanner supporting CodeToken and zero-alloc flat span output
+
+import LexState, initialLexState, pushInterpolation, incTopInterpDepth, decTopInterpDepth from state_stack
+import languageId, isKeywordForLangId, isTypeForLangId, isConstantForLangId, hasHashCommentId, hasSlashCommentId, hasBlockCommentId, supportsNestedBlockCommentsId, supportsRegexLiteralsId, supportsTemplateLiteralsId, supportsTripleQuoteStringsId, supportsGenericsId, allowsPascalTypesId, taggedTemplateLanguage from grammars.registry
+import detectHtmlOpenInjection from grammars.markup
+import CodeToken, makeToken, kindToId, isByteSpace, isByteDigit, isByteUpper, isByteHex, isByteIdentStart, isByteIdentCont, sliceRange, findSubstrFrom, isPascalCase, isPythonStringPrefixByte, scanSimpleQuoted, scanBashDoubleQuoted, scanNestedBlockComment, scanRustRawBody, tryStartRustRawString, scanLuaLongBody, tryStartLuaLongBracket, tryStartCppRawString, scanRegexLiteral, checkGenericArgList, scanNumberToken, isRegexTriggerKeyword, isOperatorBreak from lexer_core
+
+class ScanCtx {
+    lineLen: int
+    lineNo: int
+    offset: int
+    lang: str
+    lid: int
+    pos: int
+    inHtmlTag: bool
+    canStartRegex: bool
+    genericDepth: int
+    noGenericUntil: int
+    prevWord: str
+    flatMode: bool
+    out: List<CodeToken>
+    spans: List<int>
+
+    func init(lineLen: int, lineNo: int, offset: int, lang: str, flatMode: bool, out: List<CodeToken>, spans: List<int>) {
+        this.lineLen = lineLen; this.lineNo = lineNo; this.offset = offset
+        this.lang = lang; this.lid = languageId(lang); this.pos = 0
+        this.inHtmlTag = false; this.canStartRegex = true
+        this.genericDepth = 0; this.noGenericUntil = 0
+        this.prevWord = ""; this.flatMode = flatMode
+        this.out = out; this.spans = spans
+    }
+}
+
+func emitTok(ctx: ScanCtx, line: str, kind: str, start: int, end: int) {
+    off = ctx.offset
+    if ctx.flatMode {
+        ctx.spans.push(kindToId(kind))
+        ctx.spans.push(start + off)
+        ctx.spans.push(end + off)
+        return
+    }
+    ctx.out.push(makeToken(ctx.lineNo, kind, start + off, end + off, line.slice(start, end), ctx.lang))
+}
+
+func emitInjected(ctx: ScanCtx, chunk: str, offset: int, lang: str) {
+    if len(chunk) == 0 { return }
+    subSt = initialLexState()
+    if ctx.flatMode { scanCodeLineFlat(chunk, ctx.lineNo, offset, lang, subSt, ctx.spans) }
+    else { scanCodeLine(chunk, ctx.lineNo, offset, lang, subSt, ctx.out) }
+}
+
+func scanTemplateSegment(ctx: ScanCtx, line: str, st: LexState, segStart: int, scanFrom: int) -> int {
+    n = ctx.lineLen
+    lid = ctx.lid
+    off = ctx.offset
+    tmplLang = st.templateLang
+    if lid == 6 {
+        closeIdx = findSubstrFrom(line, "`", scanFrom)
+        if closeIdx < 0 {
+            if segStart < n { emitTok(ctx, line, "string", segStart, n) }
+            return n
+        }
+        emitTok(ctx, line, "string", segStart, closeIdx + 1)
+        st.mode = 0; st.templateLang = ""
+        return closeIdx + 1
+    }
+    j = scanFrom
+    while j < n {
+        b = line.byteAt(j)
+        if b == 92 && j + 1 < n { j += 2; continue }
+        if b == 96 {
+            if tmplLang != "" {
+                if j > segStart { emitInjected(ctx, sliceRange(line, segStart, j), segStart + off, tmplLang) }
+                emitTok(ctx, line, "string", j, j + 1)
+            } else { emitTok(ctx, line, "string", segStart, j + 1) }
+            st.mode = 0; st.templateLang = ""
+            return j + 1
+        }
+        if b == 36 && j + 1 < n && line.byteAt(j + 1) == 123 {
+            if j > segStart {
+                if tmplLang != "" { emitInjected(ctx, sliceRange(line, segStart, j), segStart + off, tmplLang) }
+                else { emitTok(ctx, line, "string", segStart, j) }
+            }
+            emitTok(ctx, line, "operator", j, j + 2)
+            pushInterpolation(st, tmplLang)
+            return j + 2
+        }
+        j += 1
+    }
+    if n > segStart {
+        if tmplLang != "" { emitInjected(ctx, line.slice(segStart, n), segStart + off, tmplLang) }
+        else { emitTok(ctx, line, "string", segStart, n) }
+    }
+    return n
+}
+
+func resumeActiveState(ctx: ScanCtx, line: str, st: LexState) -> int {
+    mode = st.mode
+    n = ctx.lineLen
+    if mode == 0 || n == 0 { return 0 }
+    lid = ctx.lid
+    resPos = 0
+    if mode == 1 {
+        resPos = scanNestedBlockComment(line, 0, supportsNestedBlockCommentsId(lid), st)
+        emitTok(ctx, line, "comment", 0, resPos)
+    } else if mode == 2 {
+        closeIdx = findSubstrFrom(line, "-->", 0)
+        resPos = n
+        if closeIdx >= 0 { resPos = closeIdx + 3; st.mode = 0 }
+        emitTok(ctx, line, "comment", 0, resPos)
+    } else if mode == 3 || mode == 4 {
+        delim = "\"\"\""
+        if mode == 4 { delim = "'''" }
+        closeIdx = findSubstrFrom(line, delim, 0)
+        resPos = n
+        if closeIdx >= 0 { resPos = closeIdx + 3; st.mode = 0 }
+        emitTok(ctx, line, "string", 0, resPos)
+    } else if mode == 5 {
+        resPos = scanTemplateSegment(ctx, line, st, 0, 0)
+    } else if mode == 6 {
+        if lid == 13 { resPos = scanLuaLongBody(line, 0, st.rawCount, st) }
+        else { resPos = scanRustRawBody(line, 0, st.rawCount, st) }
+        emitTok(ctx, line, "string", 0, resPos)
+    } else if mode == 7 {
+        resPos = scanLuaLongBody(line, 0, st.rawCount, st)
+        emitTok(ctx, line, "comment", 0, resPos)
+    } else if mode == 8 {
+        rawDelim = st.rawDelim
+        closeIdx = findSubstrFrom(line, rawDelim, 0)
+        resPos = n
+        if closeIdx >= 0 { resPos = closeIdx + len(rawDelim); st.mode = 0; st.rawDelim = "" }
+        emitTok(ctx, line, "string", 0, resPos)
+    }
+    if len(line) < 0 { return 0 }
+    return resPos
+}
+
+func tryScanSlashOrHash(ctx: ScanCtx, line: str, st: LexState, b: int) -> bool {
+    n = ctx.lineLen; i = ctx.pos; lid = ctx.lid
+    if b == 47 {
+        if i + 1 < n {
+            b1 = line.byteAt(i + 1)
+            if hasBlockCommentId(lid) && b1 == 42 {
+                st.mode = 1; st.depth = 1
+                endIdx = scanNestedBlockComment(line, i + 2, supportsNestedBlockCommentsId(lid), st)
+                emitTok(ctx, line, "comment", i, endIdx); ctx.pos = endIdx; return true
+            }
+            if hasSlashCommentId(lid) && b1 == 47 {
+                emitTok(ctx, line, "comment", i, n); ctx.pos = n; return true
+            }
+        }
+        if supportsRegexLiteralsId(lid) && ctx.canStartRegex {
+            endIdx = scanRegexLiteral(line, i)
+            emitTok(ctx, line, "regex", i, endIdx)
+            ctx.canStartRegex = false; ctx.prevWord = ""; ctx.pos = endIdx; return true
+        }
+        return false
+    }
+    if lid == 2 && ((i + 1 < n && line.byteAt(i + 1) == 91) || (i + 2 < n && line.byteAt(i + 1) == 33 && line.byteAt(i + 2) == 91)) {
+        j = i + 2
+        while j < n && line.byteAt(j) != 93 { j += 1 }
+        if j < n { j += 1 }
+        emitTok(ctx, line, "decorator", i, j); ctx.pos = j; return true
+    }
+    if lid == 7 || lid == 8 {
+        j = i + 1
+        while j < n && isByteIdentCont(line.byteAt(j)) { j += 1 }
+        emitTok(ctx, line, "decorator", i, j); ctx.pos = j; return true
+    }
+    if lid == 16 {
+        j = i + 1
+        while j < n && isByteHex(line.byteAt(j)) { j += 1 }
+        emitTok(ctx, line, "number", i, j); ctx.pos = j; return true
+    }
+    if hasHashCommentId(lid) { emitTok(ctx, line, "comment", i, n); ctx.pos = n; return true }
+    return false
+}
+
+func tryScanSpecialPrefix(ctx: ScanCtx, line: str, st: LexState, b: int) -> bool {
+    n = ctx.lineLen; i = ctx.pos; lid = ctx.lid
+    if b == 47 || b == 35 { return tryScanSlashOrHash(ctx, line, st, b) }
+    if b == 45 && i + 1 < n && line.byteAt(i + 1) == 45 {
+        if lid == 13 {
+            luaEnd = tryStartLuaLongBracket(line, i + 2, true, st)
+            if luaEnd > i + 2 { emitTok(ctx, line, "comment", i, luaEnd); ctx.pos = luaEnd; return true }
+            emitTok(ctx, line, "comment", i, n); ctx.pos = n; return true
+        }
+        if lid == 14 { emitTok(ctx, line, "comment", i, n); ctx.pos = n; return true }
+        if lid == 16 || lid == 21 {
+            j = i + 2
+            while j < n && (isByteIdentCont(line.byteAt(j)) || line.byteAt(j) == 45) { j += 1 }
+            dk = "property"
+            if lid == 21 { dk = "decorator" }
+            emitTok(ctx, line, dk, i, j); ctx.pos = j; return true
+        }
+        return false
+    }
+    if b == 64 {
+        j = i + 1
+        while j < n && (isByteIdentCont(line.byteAt(j)) || line.byteAt(j) == 46 || line.byteAt(j) == 45) { j += 1 }
+        dk = "decorator"
+        if lid == 16 { dk = "keyword" }
+        emitTok(ctx, line, dk, i, j); ctx.pos = j; return true
+    }
+    if b == 92 && lid == 12 && i + 1 < n && line.byteAt(i + 1) == 92 {
+        emitTok(ctx, line, "string", i, n); ctx.pos = n; return true
+    }
+    if b == 91 {
+        if lid == 19 && i == 0 {
+            j = i + 1
+            while j < n && line.byteAt(j) != 93 { j += 1 }
+            if j < n { j += 1 }
+            emitTok(ctx, line, "tag", i, j); ctx.pos = j; return true
+        }
+        if lid == 13 {
+            luaStr = tryStartLuaLongBracket(line, i, false, st)
+            if luaStr > i { emitTok(ctx, line, "string", i, luaStr); ctx.pos = luaStr; return true }
+        }
+        return false
+    }
+    if b == 36 && (lid == 20 || lid == 21 || lid == 25) {
+        j = i + 1
+        if j < n && line.byteAt(j) == 123 {
+            j += 1
+            while j < n && line.byteAt(j) != 125 { j += 1 }
+            if j < n { j += 1 }
+        } else { while j < n && isByteIdentCont(line.byteAt(j)) { j += 1 } }
+        emitTok(ctx, line, "property", i, j); ctx.pos = j; return true
+    }
+    return false
+}
+
+func tryScanPrefixedString(ctx: ScanCtx, line: str, st: LexState, b: int) -> bool {
+    n = ctx.lineLen; i = ctx.pos; lid = ctx.lid
+    if lid == 2 && (b == 114 || b == 98) {
+        rawEnd = tryStartRustRawString(line, i, st)
+        if rawEnd > i {
+            emitTok(ctx, line, "string", i, rawEnd)
+            ctx.canStartRegex = false; ctx.prevWord = ""; ctx.pos = rawEnd; return true
+        }
+    }
+    if lid == 8 && b == 82 {
+        cppEnd = tryStartCppRawString(line, i, st)
+        if cppEnd > i { emitTok(ctx, line, "string", i, cppEnd); ctx.pos = cppEnd; return true }
+    }
+    if lid == 5 && isPythonStringPrefixByte(b) {
+        pEnd = i + 1
+        if pEnd < n && isPythonStringPrefixByte(line.byteAt(pEnd)) { pEnd += 1 }
+        if pEnd < n && (line.byteAt(pEnd) == 34 || line.byteAt(pEnd) == 39) {
+            qByte = line.byteAt(pEnd)
+            if pEnd + 2 < n && line.byteAt(pEnd + 1) == qByte && line.byteAt(pEnd + 2) == qByte {
+                delim = "\"\"\""
+                nextMode = 3
+                if qByte == 39 { delim = "'''"; nextMode = 4 }
+                closeIdx = findSubstrFrom(line, delim, pEnd + 3)
+                endPos = n
+                if closeIdx < 0 { st.mode = nextMode }
+                else { endPos = closeIdx + 3 }
+                emitTok(ctx, line, "string", i, endPos); ctx.pos = endPos; return true
+            }
+            endIdx = scanSimpleQuoted(line, pEnd, qByte, false, false)
+            emitTok(ctx, line, "string", i, endIdx); ctx.pos = endIdx; return true
+        }
+    }
+    if len(line) < 0 { return false }
+    return false
+}
+
+func scanQuotedLiteral(ctx: ScanCtx, line: str, st: LexState, b: int) {
+    n = ctx.lineLen; i = ctx.pos; lid = ctx.lid; prevWord = ctx.prevWord
+    if supportsTripleQuoteStringsId(lid) && (b == 34 || b == 39) && i + 2 < n && line.byteAt(i + 1) == b && line.byteAt(i + 2) == b {
+        delim = "\"\"\""
+        nextMode = 3
+        if b == 39 { delim = "'''"; nextMode = 4 }
+        closeIdx = findSubstrFrom(line, delim, i + 3)
+        endPos = n
+        if closeIdx < 0 { st.mode = nextMode }
+        else { endPos = closeIdx + 3 }
+        emitTok(ctx, line, "string", i, endPos)
+        ctx.pos = endPos; ctx.canStartRegex = false; ctx.prevWord = ""; return
+    }
+    if b == 96 && supportsTemplateLiteralsId(lid) {
+        inj = taggedTemplateLanguage(prevWord)
+        st.mode = 5; st.templateLang = inj
+        if inj != "" {
+            emitTok(ctx, line, "string", i, i + 1)
+            ctx.pos = scanTemplateSegment(ctx, line, st, i + 1, i + 1)
+        } else { ctx.pos = scanTemplateSegment(ctx, line, st, i, i + 1) }
+        ctx.canStartRegex = false; ctx.prevWord = ""; return
+    }
+    if b == 96 && lid == 6 {
+        closeIdx = findSubstrFrom(line, "`", i + 1)
+        endPos = n
+        if closeIdx < 0 { st.mode = 5; st.templateLang = "" }
+        else { endPos = closeIdx + 1 }
+        emitTok(ctx, line, "string", i, endPos)
+        ctx.pos = endPos; ctx.canStartRegex = false; ctx.prevWord = ""; return
+    }
+    if b == 34 && lid == 20 {
+        endIdx = scanBashDoubleQuoted(line, i)
+        emitTok(ctx, line, "string", i, endIdx)
+        ctx.pos = endIdx; ctx.canStartRegex = false; ctx.prevWord = ""; return
+    }
+    endIdx = scanSimpleQuoted(line, i, b, lid == 14, lid == 20 && b == 39)
+    sk = "string"
+    if lid == 17 && b == 34 {
+        k = endIdx
+        while k < n && isByteSpace(line.byteAt(k)) { k += 1 }
+        if k < n && line.byteAt(k) == 58 { sk = "property" }
+    }
+    emitTok(ctx, line, sk, i, endIdx)
+    ctx.pos = endIdx; ctx.canStartRegex = false; ctx.prevWord = ""
+}
+
+func tryScanAngleOrBrace(ctx: ScanCtx, line: str, st: LexState, b: int) -> bool {
+    n = ctx.lineLen; i = ctx.pos; lid = ctx.lid
+    if b == 60 {
+        if (lid == 15 || lid == 1) && i + 3 < n && line.byteAt(i + 1) == 33 && line.byteAt(i + 2) == 45 && line.byteAt(i + 3) == 45 {
+            closeIdx = findSubstrFrom(line, "-->", i + 4)
+            endPos = n
+            if closeIdx < 0 { st.mode = 2 }
+            else { endPos = closeIdx + 3 }
+            emitTok(ctx, line, "comment", i, endPos); ctx.pos = endPos; return true
+        }
+        if (lid == 15 || lid == 1 || lid == 3 || lid == 4) && i + 1 < n {
+            b1 = line.byteAt(i + 1)
+            isTag = (lid == 15 && (isByteUpper(b1) || (b1 >= 97 && b1 <= 122) || b1 == 47 || b1 == 33)) || ((lid == 1 || lid == 4) && (isByteUpper(b1) || b1 == 47))
+            if isTag {
+                j = i + 1
+                if b1 == 47 || b1 == 33 { j += 1 }
+                while j < n && (isByteIdentCont(line.byteAt(j)) || line.byteAt(j) == 45) { j += 1 }
+                emitTok(ctx, line, "tag", i, j)
+                if lid == 15 { ctx.inHtmlTag = true; detectHtmlOpenInjection(line, i, j, st) }
+                ctx.pos = j; ctx.canStartRegex = false; ctx.prevWord = ""; return true
+            }
+        }
+        if supportsGenericsId(lid) && i >= ctx.noGenericUntil {
+            gRes = checkGenericArgList(line, i)
+            if gRes == 1 {
+                ctx.genericDepth += 1
+                emitTok(ctx, line, "operator", i, i + 1)
+                ctx.pos = i + 1; ctx.canStartRegex = true; ctx.prevWord = ""; return true
+            }
+            if gRes < 0 { ctx.noGenericUntil = i + 36 }
+        }
+        if len(line) < 0 { return false }
+        return false
+    }
+    if b == 62 {
+        if lid == 15 { ctx.inHtmlTag = false; emitTok(ctx, line, "tag", i, i + 1); ctx.pos = i + 1; return true }
+        if ctx.genericDepth > 0 {
+            ctx.genericDepth -= 1
+            emitTok(ctx, line, "operator", i, i + 1)
+            ctx.pos = i + 1; ctx.canStartRegex = false; ctx.prevWord = ""; return true
+        }
+        return false
+    }
+    if b == 123 && len(st.interpBraces) > 0 {
+        incTopInterpDepth(st); emitTok(ctx, line, "operator", i, i + 1)
+        ctx.pos = i + 1; ctx.canStartRegex = true; ctx.prevWord = ""; return true
+    }
+    if b == 125 && len(st.interpBraces) > 0 {
+        emitTok(ctx, line, "operator", i, i + 1); decTopInterpDepth(st)
+        ctx.pos = i + 1; ctx.canStartRegex = false; ctx.prevWord = ""; return true
+    }
+    return false
+}
+
+func scanIdentifier(ctx: ScanCtx, line: str) {
+    n = ctx.lineLen; i = ctx.pos; lid = ctx.lid
+    j = i + 1
+    allowHyphen = lid == 16 || lid == 19 || lid == 18 || lid == 15
+    while j < n && (isByteIdentCont(line.byteAt(j)) || (allowHyphen && line.byteAt(j) == 45)) { j += 1 }
+    if lid == 2 && j < n && line.byteAt(j) == 33 {
+        emitTok(ctx, line, "decorator", i, j + 1)
+        ctx.pos = j + 1; ctx.canStartRegex = false; ctx.prevWord = ""; return
+    }
+    kind = "variable"
+    word = ""
+    if j - i == 1 {
+        if lid == 15 && ctx.inHtmlTag { kind = "property" }
+        else if allowsPascalTypesId(lid) && isByteUpper(line.byteAt(i)) { kind = "type" }
+        else if ctx.genericDepth > 0 { kind = "type" }
+        else if j < n && line.byteAt(j) == 40 { kind = "func" }
+        else if i > 0 && line.byteAt(i - 1) == 46 && lid != 16 { kind = "property" }
+    } else {
+        word = line.slice(i, j)
+        if lid == 15 && ctx.inHtmlTag { kind = "property" }
+        else if isKeywordForLangId(lid, word) { kind = "keyword" }
+        else if isTypeForLangId(lid, word) || (allowsPascalTypesId(lid) && isPascalCase(word)) { kind = "type" }
+        else if isConstantForLangId(lid, word) { kind = "number" }
+        else if ctx.genericDepth > 0 { kind = "type" }
+        else if j < n && line.byteAt(j) == 40 { kind = "func" }
+        else if i > 0 && line.byteAt(i - 1) == 46 && lid != 16 { kind = "property" }
+        else if (lid == 16 || lid == 18) && j < n && line.byteAt(j) == 58 { kind = "property" }
+        else if lid == 19 {
+            k = j
+            while k < n && isByteSpace(line.byteAt(k)) { k += 1 }
+            if k < n && line.byteAt(k) == 61 { kind = "property" }
+        }
+    }
+    emitTok(ctx, line, kind, i, j)
+    ctx.canStartRegex = kind == "keyword" && isRegexTriggerKeyword(word)
+    ctx.prevWord = word
+    ctx.pos = j
+}
+
+func runScanLoop(ctx: ScanCtx, line: str, st: LexState) {
+    pos = resumeActiveState(ctx, line, st)
+    n = ctx.lineLen; lid = ctx.lid; off = ctx.offset; flat = ctx.flatMode
+    spans = ctx.spans
+    hasPrev = false
+    inTmpl = st.mode == 5
+    canRe = ctx.canStartRegex
+    genDepth = ctx.genericDepth
+    noGenUntil = 0
+
+    while pos < n {
+        if inTmpl {
+            pos = scanTemplateSegment(ctx, line, st, pos, pos)
+            inTmpl = st.mode == 5; canRe = false
+            if hasPrev { ctx.prevWord = ""; hasPrev = false }
+            continue
+        }
+        b = line.byteAt(pos)
+        if b == 32 || b == 9 || b == 13 {
+            j = pos + 1
+            while j < n && (line.byteAt(j) == 32 || line.byteAt(j) == 9 || line.byteAt(j) == 13) { j += 1 }
+            if flat { spans.push(0); spans.push(pos + off); spans.push(j + off) }
+            else { emitTok(ctx, line, "plain", pos, j) }
+            pos = j; continue
+        }
+        if (b >= 97 && b <= 122) || (b >= 65 && b <= 90) || b == 95 || b == 36 || b >= 128 {
+            if flat && pos + 1 < n && lid == 3 && genDepth == 0 && b >= 97 && b <= 122 {
+                nb = line.byteAt(pos + 1)
+                if nb < 48 || (nb > 57 && nb < 65) || (nb > 90 && nb < 97 && nb != 95) || (nb > 122 && nb < 128) {
+                    if nb != 40 && (pos == 0 || line.byteAt(pos - 1) != 46) {
+                        spans.push(15); spans.push(pos + off); spans.push(pos + 1 + off)
+                        canRe = false
+                        if hasPrev { ctx.prevWord = ""; hasPrev = false }
+                        pos += 1; continue
+                    }
+                }
+            }
+            ctx.pos = pos; ctx.canStartRegex = canRe; ctx.genericDepth = genDepth
+            if b == 36 && (lid == 20 || lid == 21 || lid == 25) && tryScanSpecialPrefix(ctx, line, st, b) { pos = ctx.pos; continue }
+            if (lid == 2 || lid == 8 || lid == 5) && tryScanPrefixedString(ctx, line, st, b) { pos = ctx.pos; canRe = ctx.canStartRegex; hasPrev = false; continue }
+            scanIdentifier(ctx, line)
+            pos = ctx.pos; canRe = ctx.canStartRegex; hasPrev = true; continue
+        }
+        if b >= 48 && b <= 57 {
+            j = scanNumberToken(line, pos, lid)
+            if flat { spans.push(5); spans.push(pos + off); spans.push(j + off) }
+            else { emitTok(ctx, line, "number", pos, j) }
+            pos = j; canRe = false
+            if hasPrev { ctx.prevWord = ""; hasPrev = false }
+            continue
+        }
+        if b == 34 || b == 39 || b == 96 {
+            ctx.pos = pos; scanQuotedLiteral(ctx, line, st, b)
+            pos = ctx.pos; inTmpl = st.mode == 5; canRe = false; hasPrev = false; continue
+        }
+        if b == 47 || b == 35 || b == 45 || b == 64 || b == 92 || b == 91 {
+            ctx.pos = pos; ctx.canStartRegex = canRe
+            if tryScanSpecialPrefix(ctx, line, st, b) { pos = ctx.pos; canRe = ctx.canStartRegex; hasPrev = false; continue }
+        }
+        if b == 60 || b == 62 || b == 123 || b == 125 {
+            if !(b == 60 && lid == 3 && pos < noGenUntil) {
+                ctx.pos = pos; ctx.canStartRegex = canRe; ctx.genericDepth = genDepth; ctx.noGenericUntil = noGenUntil
+                if tryScanAngleOrBrace(ctx, line, st, b) {
+                    pos = ctx.pos; canRe = ctx.canStartRegex; genDepth = ctx.genericDepth; inTmpl = st.mode == 5; hasPrev = false; continue
+                }
+                noGenUntil = ctx.noGenericUntil
+            }
+        }
+        j = pos + 1
+        if b != 40 && b != 41 && b != 91 && b != 93 && b != 123 && b != 125 && b != 44 && b != 59 && b != 60 && b != 62 && b != 47 {
+            while j < n && !isOperatorBreak(line.byteAt(j)) { j += 1 }
+        }
+        if flat { spans.push(8); spans.push(pos + off); spans.push(j + off) }
+        else { emitTok(ctx, line, "operator", pos, j) }
+        canRe = b != 41 && b != 93 && b != 125
+        if hasPrev { ctx.prevWord = ""; hasPrev = false }
+        pos = j
+    }
+    ctx.pos = pos; ctx.canStartRegex = canRe; ctx.genericDepth = genDepth
+}
+
+func scanCodeLine(line: str, lineNo: int, offset: int, lang: str, st: LexState, out: List<CodeToken>) {
+    emptySpans: List<int> = []
+    ctx = ScanCtx(len(line), lineNo, offset, lang, false, out, emptySpans)
+    runScanLoop(ctx, line, st)
+}
+
+func scanCodeLineFlat(line: str, lineNo: int, offset: int, lang: str, st: LexState, spans: List<int>) {
+    emptyOut: List<CodeToken> = []
+    ctx = ScanCtx(len(line), lineNo, offset, lang, true, emptyOut, spans)
+    runScanLoop(ctx, line, st)
+}

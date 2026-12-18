@@ -1,0 +1,102 @@
+# uplight/tests/contrast_and_apca_test.up: Strict WCAG 2.1 AA/AAA, APCA (Lc), and Color-Blindness (Protanopia/Deuteranopia/Tritanopia) contrast gates
+
+import json
+import UpLightTheme, allUpLightThemes from palette
+import contrastRatio, contrastGrade, apcaContrast, apcaGrade, simulateCvd, evaluateThemeContrast, evaluateThemeApca, evaluateThemeCvd, auditThemeContrast, exportContrastReportJson from contrast
+
+test "WCAG 2.1 and APCA-W3 mathematical reference checks" {
+    assert contrastRatio("#FFFFFF", "#000000") > 20.9
+    assert contrastRatio("#000000", "#FFFFFF") > 20.9
+    assert contrastGrade(7.5) == "AAA"
+    assert contrastGrade(4.5) == "AA"
+    assert contrastGrade(3.2) == "AA-Large"
+    assert contrastGrade(2.1) == "FAIL"
+
+    # APCA-W3 reference polarity: dark-on-light is positive (~+106), light-on-dark is negative (~-108)
+    lcBoW = apcaContrast("#000000", "#FFFFFF")
+    lcWoB = apcaContrast("#FFFFFF", "#000000")
+    assert lcBoW > 104.0 && lcBoW < 108.0
+    assert lcWoB < -105.0 && lcWoB > -110.0
+    assert apcaContrast("#808080", "#808080") == 0.0
+    assert apcaContrast("#818181", "#808080") == 0.0
+    assert apcaContrast("#101010", "#111111") == 0.0
+
+    assert apcaGrade(95.0) == "Lc90+"
+    assert apcaGrade(-80.0) == "Lc75+"
+    assert apcaGrade(64.0) == "Lc60+"
+    assert apcaGrade(-48.0) == "Lc45+"
+    assert apcaGrade(20.0) == "FAIL"
+}
+
+test "CVD simulation matrices transform chromatic colors while preserving black and white" {
+    assert simulateCvd("#000000", "protanopia") == "#000000"
+    assert simulateCvd("#FFFFFF", "deuteranopia") == "#FFFFFF"
+    assert simulateCvd("#FFFFFF", "tritanopia") == "#FFFFFF"
+    assert simulateCvd("#6EB8FF", "normal") == "#6EB8FF"
+
+    redP = simulateCvd("#F7969B", "protanopia")
+    redD = simulateCvd("#F7969B", "deuteranopia")
+    blueT = simulateCvd("#6EB8FF", "tritanopia")
+    assert redP.startsWith("#") && len(redP) == 7 && redP != "#F7969B"
+    assert redD.startsWith("#") && len(redD) == 7 && redD != "#F7969B"
+    assert blueT.startsWith("#") && len(blueT) == 7 && blueT != "#6EB8FF"
+}
+
+test "all 4 built-in themes pass WCAG 2.1 AA/AAA, APCA Lc, and CVD contrast gates" {
+    themes = allUpLightThemes()
+    assert len(themes) == 4
+    for i in range(len(themes)) {
+        t = themes[i]
+        wcag = evaluateThemeContrast(t)
+        assert len(wcag) == 26
+        for j in range(len(wcag)) {
+            assert wcag[j].passed
+            assert wcag[j].ratio >= 4.5
+            if wcag[j].requiredGrade == "AAA" {
+                assert wcag[j].ratio >= 7.0
+                assert wcag[j].grade == "AAA"
+            }
+        }
+
+        apca = evaluateThemeApca(t)
+        assert len(apca) == 16
+        for j in range(len(apca)) {
+            assert apca[j].passed
+            assert apca[j].absLc >= apca[j].minLc
+        }
+
+        cvd = evaluateThemeCvd(t)
+        assert len(cvd) == 24
+        for j in range(len(cvd)) {
+            assert cvd[j].passed
+            assert cvd[j].ratio >= cvd[j].minRatio
+        }
+
+        issues = auditThemeContrast(t)
+        assert len(issues) == 0
+        assert len(t.ansi) == 16
+    }
+
+    rep = json.parse(exportContrastReportJson(themes))
+    assert rep.isValid()
+    assert rep.get("pass").asBool()
+    assert rep.get("totalChecks").asInt() == 104
+    assert rep.get("failedChecks").asInt() == 0
+    assert rep.get("themes").len() == 4
+}
+
+test "broken low-contrast theme fails WCAG, APCA, and CVD audit gates" {
+    broken = UpLightTheme("broken", "Broken", "dark", "Bad contrast")
+    broken.synComment = "#181B22"
+    broken.statusError = "#22252E"
+    broken.synKeyword = "#151922"
+    broken.ansi = ["#000000"]
+
+    issues = auditThemeContrast(broken)
+    assert len(issues) >= 6
+
+    rep = json.parse(exportContrastReportJson([broken]))
+    assert rep.isValid()
+    assert !rep.get("pass").asBool()
+    assert rep.get("failedChecks").asInt() >= 6
+}

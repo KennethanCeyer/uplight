@@ -1,0 +1,150 @@
+# uplight/tests/injection_and_state_test.up: Multi-line state propagation, incremental re-tokenization, and HTML/Markdown/Template language injection
+
+import initialLexState, lexStateEquals, activeLanguage from state_stack
+import CodeToken from lexer_core
+import tokenizeSource, scanLineState, createIncrementalDoc, updateIncrementalLine from tokenizer
+
+func kindAt(toks: List<CodeToken>, lineNo: int, text: str) -> str {
+    for i in range(len(toks)) {
+        if toks[i].line == lineNo && toks[i].text == text { return toks[i].kind }
+    }
+    return ""
+}
+
+func langAt(toks: List<CodeToken>, lineNo: int, text: str) -> str {
+    for i in range(len(toks)) {
+        if toks[i].line == lineNo && toks[i].text == text { return toks[i].lang }
+    }
+    return ""
+}
+
+test "multi-line nested block comments, raw strings, Lua long blocks, and triple quotes propagate state accurately" {
+    # Nested Rust block comment across 4 lines
+    rsSrc = "let a = 1;\n/* outer\n/* inner */\nstill outer */\nlet b = 2;"
+    rsToks = tokenizeSource(rsSrc, "rust")
+    assert kindAt(rsToks, 0, "let") == "keyword"
+    assert kindAt(rsToks, 2, "/* inner */") == "comment"
+    assert kindAt(rsToks, 3, "still outer */") == "comment"
+    assert kindAt(rsToks, 4, "let") == "keyword"
+
+    # Multi-line Rust raw string r##"..."##
+    rsRaw = "let s = r##\"line1\n\"#not_end\nend\"##;\nlet x = 1;"
+    rsRawToks = tokenizeSource(rsRaw, "rust")
+    assert kindAt(rsRawToks, 1, "\"#not_end") == "string"
+    assert kindAt(rsRawToks, 2, "end\"##") == "string"
+    assert kindAt(rsRawToks, 3, "let") == "keyword"
+
+    # Multi-line C++ raw string R"tag(...)tag"
+    cppRaw = "auto s = R\"sql(SELECT 1\nFROM t)sql\";\nint k = 0;"
+    cppToks = tokenizeSource(cppRaw, "cpp")
+    assert kindAt(cppToks, 1, "FROM t)sql\"") == "string"
+    assert kindAt(cppToks, 2, "int") == "type"
+
+    # Multi-line Lua long comment & long string
+    luaSrc = "--[=[\nc1\n]=]\nlocal x = [[s1\ns2]]\nreturn x"
+    luaToks = tokenizeSource(luaSrc, "lua")
+    assert kindAt(luaToks, 1, "c1") == "comment"
+    assert kindAt(luaToks, 4, "s2]]") == "string"
+    assert kindAt(luaToks, 5, "return") == "keyword"
+
+    # Multi-line Python triple single & double quotes + HTML comment
+    pySrc = "a = \"\"\"d1\nd2\"\"\"\nb = r'''s1\ns2'''\nreturn a"
+    pyToks = tokenizeSource(pySrc, "python")
+    assert kindAt(pyToks, 1, "d2\"\"\"") == "string"
+    assert kindAt(pyToks, 3, "s2'''") == "string"
+    assert kindAt(pyToks, 4, "return") == "keyword"
+
+    htmlC = "<!-- c1\nc2 -->\n<p>hi</p>"
+    htmlToks = tokenizeSource(htmlC, "html")
+    assert kindAt(htmlToks, 1, "c2 -->") == "comment"
+    assert kindAt(htmlToks, 2, "<p") == "tag"
+}
+
+test "HTML language injection switches cleanly into JS, TypeScript, and CSS and returns to HTML" {
+    htmlDoc = "<style>\n.card { --ul-bg: #0A0C10; }\n</style>\n<script lang=\"ts\">\nconst n: number = /abc/g.source.length;\n</script>\n<div class=\"ok\">done</div>"
+    toks = tokenizeSource(htmlDoc, "html")
+
+    assert kindAt(toks, 0, "<style") == "tag" && langAt(toks, 0, "<style") == "html"
+    assert kindAt(toks, 1, "--ul-bg") == "property" && langAt(toks, 1, "--ul-bg") == "css"
+    assert kindAt(toks, 1, "#0A0C10") == "number" && langAt(toks, 1, "#0A0C10") == "css"
+    assert kindAt(toks, 2, "</style") == "tag" && langAt(toks, 2, "</style") == "html"
+
+    assert kindAt(toks, 4, "const") == "keyword" && langAt(toks, 4, "const") == "typescript"
+    assert kindAt(toks, 4, "number") == "type" && langAt(toks, 4, "number") == "typescript"
+    assert kindAt(toks, 4, "/abc/g") == "regex" && langAt(toks, 4, "/abc/g") == "typescript"
+
+    assert kindAt(toks, 6, "<div") == "tag" && langAt(toks, 6, "<div") == "html"
+    assert kindAt(toks, 6, "class") == "property" && langAt(toks, 6, "class") == "html"
+
+    # Same-line closing script tag after code prefix
+    inlineClose = "<script>\nreturn 1;</script><span>ok</span>"
+    icToks = tokenizeSource(inlineClose, "html")
+    assert langAt(icToks, 1, "return") == "javascript"
+    assert langAt(icToks, 1, "</script") == "html"
+    assert langAt(icToks, 1, "<span") == "html"
+}
+
+test "Markdown fenced code blocks inject Rust, SQL, Diff, and plain text cleanly" {
+    mdDoc = "# Guide\n```rust\npub fn main() { println!(\"ok\"); }\n```\n~~~sql\nSELECT count(*) FROM themes;\n~~~\n```diff\n+added\n-removed\n```\n```\nplain text\n```\nAfter"
+    toks = tokenizeSource(mdDoc, "markdown")
+
+    assert kindAt(toks, 0, "# Guide") == "keyword"
+    assert kindAt(toks, 1, "```rust") == "decorator"
+    assert kindAt(toks, 2, "pub") == "keyword" && langAt(toks, 2, "pub") == "rust"
+    assert kindAt(toks, 2, "println!") == "decorator" && langAt(toks, 2, "println!") == "rust"
+    assert kindAt(toks, 3, "```") == "decorator"
+
+    assert kindAt(toks, 5, "SELECT") == "keyword" && langAt(toks, 5, "SELECT") == "sql"
+    assert kindAt(toks, 5, "count") == "type" && langAt(toks, 5, "count") == "sql"
+
+    assert kindAt(toks, 8, "+added") == "diff-add"
+    assert kindAt(toks, 9, "-removed") == "diff-del"
+    assert kindAt(toks, 12, "plain text") == "string"
+    assert langAt(toks, 14, "After") == "markdown"
+}
+
+test "SQL and GraphQL tagged template literals inject inner grammar while preserving ${...} host interpolation" {
+    tsInject = "const q = sql`SELECT id FROM users WHERE id = ${userId} AND active = true`;\nconst g = gql`\n  query User($id: ID!) {\n    user(id: ${uid}) { name }\n  }\n`;"
+    toks = tokenizeSource(tsInject, "typescript")
+
+    assert kindAt(toks, 0, "SELECT") == "keyword" && langAt(toks, 0, "SELECT") == "sql"
+    assert kindAt(toks, 0, "userId") == "variable" && langAt(toks, 0, "userId") == "typescript"
+    assert kindAt(toks, 0, "AND") == "keyword" && langAt(toks, 0, "AND") == "sql"
+
+    assert kindAt(toks, 2, "query") == "keyword" && langAt(toks, 2, "query") == "graphql"
+    assert kindAt(toks, 2, "ID") == "type" && langAt(toks, 2, "ID") == "graphql"
+    assert kindAt(toks, 3, "uid") == "variable" && langAt(toks, 3, "uid") == "typescript"
+}
+
+test "incremental line-by-line re-tokenization stops immediately once end-of-line state converges" {
+    src = "const a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;\nconst e = 5;"
+    doc = createIncrementalDoc(src, "typescript")
+    assert len(doc.lines) == 5
+    assert doc.lastRescannedCount == 5
+
+    # Local single-line edit that does NOT change EOL state rescans ONLY 1 line!
+    n1 = updateIncrementalLine(doc, 1, "const b = 99;")
+    assert n1 == 1
+    assert kindAt(doc.tokenLines[1], 1, "99") == "number"
+
+    # Opening an unclosed block comment on line 1 cascades across lines 1..4 (4 lines)
+    n2 = updateIncrementalLine(doc, 1, "/* start comment")
+    assert n2 == 4
+    assert doc.tokenLines[2][0].kind == "comment"
+    assert doc.tokenLines[4][0].kind == "comment"
+
+    # Closing the block comment on line 2 cascades through lines 2..4 restoring normal code!
+    n3 = updateIncrementalLine(doc, 2, "end comment */ const c = 3;")
+    assert n3 == 3
+    assert kindAt(doc.tokenLines[3], 3, "const") == "keyword"
+    assert kindAt(doc.tokenLines[4], 4, "const") == "keyword"
+
+    # State equality and activeLanguage helper checks
+    st0 = initialLexState()
+    assert lexStateEquals(st0, doc.endStates[4])
+    assert activeLanguage("html", st0) == "html"
+    rScript = scanLineState("<script>", 0, "html", st0)
+    assert activeLanguage("html", rScript.state) == "javascript"
+    assert !lexStateEquals(st0, rScript.state)
+    assert updateIncrementalLine(doc, 99, "bad") == 0
+}

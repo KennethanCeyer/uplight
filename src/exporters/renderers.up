@@ -1,0 +1,301 @@
+# uplight/src/exporters/renderers.up: Code highlight output renderers (HTML with line numbers/highlight/diff/word-hl/CSS vars, ANSI TrueColor & 256, SVG card, JSON token stream)
+
+import json
+import UpLightTheme, tokenColorForKind, tokenCssVarForKind from palette
+import parseHexColor, rgbToAnsi256 from color_math
+import initialLexState from state_stack
+import resolveLanguage from grammars.registry
+import CodeToken, isByteDigit, sliceRange from lexer_core
+import scanLineState from tokenizer
+
+class HtmlRenderOptions {
+    showLineNumbers: bool
+    startLine: int
+    highlightLines: str
+    diffMode: bool
+    highlightWords: List<str>
+    useCssVars: bool
+    title: str
+
+    func init() {
+        this.showLineNumbers = false
+        this.startLine = 1
+        this.highlightLines = ""
+        this.diffMode = false
+        this.highlightWords = []
+        this.useCssVars = false
+        this.title = ""
+    }
+}
+
+func escapeHtmlText(text: str) -> str {
+    s = text.replace("&", "&amp;")
+    s = s.replace("<", "&lt;")
+    s = s.replace(">", "&gt;")
+    return s.replace("\"", "&quot;")
+}
+
+func escapeXmlText(text: str) -> str {
+    s = escapeHtmlText(text)
+    return s.replace("'", "&apos;")
+}
+
+func parsePositiveInt(s: str) -> int {
+    t = s.trim()
+    if len(t) == 0 { return -1 }
+    acc = 0
+    for i in range(len(t)) {
+        b = t.byteAt(i)
+        if !isByteDigit(b) { return -1 }
+        acc = acc * 10 + (b - 48)
+    }
+    return acc
+}
+
+func parseLineRangeSpec(spec: str) -> List<int> {
+    s = spec.trim()
+    if s.startsWith("{") { s = sliceRange(s, 1, len(s)) }
+    if s.endsWith("}") { s = sliceRange(s, 0, len(s) - 1) }
+    out: List<int> = []
+    if len(s.trim()) == 0 { return out }
+    parts = s.split(",")
+    for i in range(len(parts)) {
+        seg = parts[i].trim()
+        if seg.contains("-") {
+            bounds = seg.split("-")
+            if len(bounds) == 2 {
+                lo = parsePositiveInt(bounds[0])
+                hi = parsePositiveInt(bounds[1])
+                if lo > 0 && hi >= lo && hi - lo < 10000 {
+                    cur = lo
+                    while cur <= hi {
+                        out.push(cur)
+                        cur += 1
+                    }
+                }
+            }
+        } else {
+            val = parsePositiveInt(seg)
+            if val > 0 { out.push(val) }
+        }
+    }
+    return out
+}
+
+func listHasInt(items: List<int>, target: int) -> bool {
+    for i in range(len(items)) {
+        if items[i] == target { return true }
+    }
+    return false
+}
+
+func listHasStr(items: List<str>, target: str) -> bool {
+    for i in range(len(items)) {
+        if items[i] == target { return true }
+    }
+    return false
+}
+
+func renderHtmlToken(tk: CodeToken, t: UpLightTheme, useCssVars: bool, hlWords: List<str>) -> str {
+    safe = escapeHtmlText(tk.text)
+    isWordHl = len(hlWords) > 0 && listHasStr(hlWords, tk.text)
+    if tk.kind == "plain" {
+        if isWordHl { return "<mark class=\"ul-word-hl\">" + safe + "</mark>" }
+        return safe
+    }
+    colorVal = tokenColorForKind(t, tk.kind)
+    if useCssVars { colorVal = tokenCssVarForKind(tk.kind) }
+    inner = safe
+    if isWordHl { inner = "<mark class=\"ul-word-hl\">" + safe + "</mark>" }
+    return "<span class=\"ul-tok ul-tok-" + tk.kind + "\" style=\"color:" + colorVal + "\">" + inner + "</span>"
+}
+
+func renderHtmlHighlight(code: str, lang: str, t: UpLightTheme) -> str {
+    rawLines = code.split("\n")
+    renderedLines: List<str> = []
+    st = initialLexState()
+    for i in range(len(rawLines)) {
+        res = scanLineState(rawLines[i], i, lang, st)
+        st = res.state
+        toks = res.tokens
+        parts: List<str> = []
+        for j in range(len(toks)) {
+            tk = toks[j]
+            safe = escapeHtmlText(tk.text)
+            if tk.kind == "plain" { parts.push(safe) }
+            else { parts.push("<span style=\"color:" + tokenColorForKind(t, tk.kind) + "\">" + safe + "</span>") }
+        }
+        renderedLines.push(parts.join(""))
+    }
+    return renderedLines.join("\n")
+}
+
+func renderHtmlDocument(code: str, lang: str, t: UpLightTheme, opts: HtmlRenderOptions) -> str {
+    resolved = resolveLanguage(lang)
+    hlSet = parseLineRangeSpec(opts.highlightLines)
+    rawLines = code.split("\n")
+    st = initialLexState()
+    bgStyle = t.bgCanvas
+    fgStyle = t.textPrimary
+    if opts.useCssVars {
+        bgStyle = "var(--ul-bg-canvas)"
+        fgStyle = "var(--ul-text-primary)"
+    }
+    out: List<str> = []
+    out.push("<pre class=\"ul-code\" data-lang=\"" + resolved + "\" data-theme=\"" + t.id + "\" style=\"background:" + bgStyle + ";color:" + fgStyle + "\"><code>")
+    for i in range(len(rawLines)) {
+        ln = rawLines[i]
+        lineNum = opts.startLine + i
+        res = scanLineState(ln, i, resolved, st)
+        st = res.state
+        toks = res.tokens
+
+        cls = "ul-line"
+        if listHasInt(hlSet, lineNum) { cls = cls + " ul-line-hl" }
+        if opts.diffMode {
+            if ln.startsWith("+") && !ln.startsWith("+++") { cls = cls + " ul-line-add" }
+            else if ln.startsWith("-") && !ln.startsWith("---") { cls = cls + " ul-line-del" }
+        }
+        parts: List<str> = ["<span class=\"" + cls + "\" data-line=\"" + str(lineNum) + "\">"]
+        if opts.showLineNumbers {
+            gutterColor = t.textMuted
+            if opts.useCssVars { gutterColor = "var(--ul-text-muted)" }
+            parts.push("<span class=\"ul-ln\" style=\"color:" + gutterColor + "\">" + str(lineNum) + "</span>")
+        }
+        for j in range(len(toks)) {
+            parts.push(renderHtmlToken(toks[j], t, opts.useCssVars, opts.highlightWords))
+        }
+        parts.push("</span>")
+        out.push(parts.join(""))
+    }
+    out.push("</code></pre>")
+    return out.join("\n")
+}
+
+func renderAnsiHighlight(code: str, lang: str, t: UpLightTheme) -> str {
+    rawLines = code.split("\n")
+    renderedLines: List<str> = []
+    st = initialLexState()
+    for i in range(len(rawLines)) {
+        res = scanLineState(rawLines[i], i, lang, st)
+        st = res.state
+        toks = res.tokens
+        parts: List<str> = []
+        for j in range(len(toks)) {
+            tk = toks[j]
+            if tk.kind == "plain" { parts.push(tk.text) }
+            else {
+                c = parseHexColor(tokenColorForKind(t, tk.kind))
+                parts.push("\x1b[38;2;" + str(c.r) + ";" + str(c.g) + ";" + str(c.b) + "m" + tk.text + "\x1b[0m")
+            }
+        }
+        renderedLines.push(parts.join(""))
+    }
+    return renderedLines.join("\n")
+}
+
+func renderAnsi256Highlight(code: str, lang: str, t: UpLightTheme) -> str {
+    rawLines = code.split("\n")
+    renderedLines: List<str> = []
+    st = initialLexState()
+    for i in range(len(rawLines)) {
+        res = scanLineState(rawLines[i], i, lang, st)
+        st = res.state
+        toks = res.tokens
+        parts: List<str> = []
+        for j in range(len(toks)) {
+            tk = toks[j]
+            if tk.kind == "plain" { parts.push(tk.text) }
+            else {
+                idx = rgbToAnsi256(parseHexColor(tokenColorForKind(t, tk.kind)))
+                parts.push("\x1b[38;5;" + str(idx) + "m" + tk.text + "\x1b[0m")
+            }
+        }
+        renderedLines.push(parts.join(""))
+    }
+    return renderedLines.join("\n")
+}
+
+func renderSvgCodeCard(code: str, lang: str, t: UpLightTheme, title: str) -> str {
+    resolved = resolveLanguage(lang)
+    rawLines = code.split("\n")
+    maxCols = 40
+    for i in range(len(rawLines)) {
+        if len(rawLines[i]) > maxCols { maxCols = len(rawLines[i]) }
+    }
+    width = maxCols * 8 + 96
+    if width < 480 { width = 480 }
+    if width > 1200 { width = 1200 }
+    lineHeight = 22
+    headerH = 38
+    height = headerH + len(rawLines) * lineHeight + 24
+    cardTitle = title
+    if cardTitle == "" { cardTitle = resolved + " - " + t.name }
+
+    out: List<str> = [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + str(width) + "\" height=\"" + str(height) + "\" viewBox=\"0 0 " + str(width) + " " + str(height) + "\">",
+        "  <rect width=\"" + str(width) + "\" height=\"" + str(height) + "\" rx=\"10\" fill=\"" + t.bgCanvas + "\" stroke=\"" + t.borderHairline + "\" />",
+        "  <rect width=\"" + str(width) + "\" height=\"" + str(headerH) + "\" rx=\"10\" fill=\"" + t.bgChrome + "\" />",
+        "  <circle cx=\"20\" cy=\"19\" r=\"5\" fill=\"" + t.statusError + "\" />",
+        "  <circle cx=\"36\" cy=\"19\" r=\"5\" fill=\"" + t.statusWarning + "\" />",
+        "  <circle cx=\"52\" cy=\"19\" r=\"5\" fill=\"" + t.statusSuccess + "\" />",
+        "  <text x=\"72\" y=\"23\" fill=\"" + t.textSecondary + "\" font-family=\"ui-monospace, monospace\" font-size=\"12\">" + escapeXmlText(cardTitle) + "</text>"
+    ]
+    st = initialLexState()
+    for i in range(len(rawLines)) {
+        res = scanLineState(rawLines[i], i, resolved, st)
+        st = res.state
+        toks = res.tokens
+        y = headerH + 22 + i * lineHeight
+        rowParts: List<str> = [
+            "  <text x=\"18\" y=\"" + str(y) + "\" fill=\"" + t.textMuted + "\" font-family=\"ui-monospace, monospace\" font-size=\"13\">" + str(i + 1) + "</text>",
+            "  <text x=\"50\" y=\"" + str(y) + "\" fill=\"" + t.textPrimary + "\" font-family=\"ui-monospace, monospace\" font-size=\"13\" xml:space=\"preserve\">"
+        ]
+        for j in range(len(toks)) {
+            tk = toks[j]
+            color = tokenColorForKind(t, tk.kind)
+            rowParts.push("<tspan fill=\"" + color + "\">" + escapeXmlText(tk.text) + "</tspan>")
+        }
+        rowParts.push("</text>")
+        out.push(rowParts.join(""))
+    }
+    out.push("</svg>")
+    return out.join("\n") + "\n"
+}
+
+func renderTokensJson(code: str, lang: str, t: UpLightTheme) -> str {
+    resolved = resolveLanguage(lang)
+    rawLines = code.split("\n")
+    root = json.object()
+    root.setStr("language", resolved)
+    root.setStr("theme", t.id)
+    root.setInt("lineCount", len(rawLines))
+    linesArr = json.array()
+    totalTokens = 0
+    st = initialLexState()
+    for i in range(len(rawLines)) {
+        res = scanLineState(rawLines[i], i, resolved, st)
+        st = res.state
+        toks = res.tokens
+        lineObj = json.object()
+        lineObj.setInt("line", i + 1)
+        tokArr = json.array()
+        for j in range(len(toks)) {
+            tk = toks[j]
+            totalTokens += 1
+            to = json.object()
+            to.setStr("kind", tk.kind)
+            to.setInt("start", tk.start)
+            to.setInt("end", tk.end)
+            to.setStr("text", tk.text)
+            to.setStr("color", tokenColorForKind(t, tk.kind))
+            to.setStr("lang", tk.lang)
+            tokArr.push(to)
+        }
+        lineObj.set("tokens", tokArr)
+        linesArr.push(lineObj)
+    }
+    root.setInt("tokenCount", totalTokens)
+    root.set("lines", linesArr)
+    return root.stringify()
+}

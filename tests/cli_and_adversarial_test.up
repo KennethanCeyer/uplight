@@ -1,0 +1,185 @@
+# uplight/tests/cli_and_adversarial_test.up: CLI subcommand matrix, stdin piping, broken UTF-8 resilience, pathological inputs, and 100KB linear-time O(N) performance test
+
+import file
+import path
+import json
+import xml
+import time
+import idToKind from lexer_core
+import tokenizeLine, tokenizeSource, tokenizeLineSpans from tokenizer
+import execCli, execCliWithStdin, editDistance, suggestCommand, uplightVersion from cli
+
+test "CLI commands: --version, list, languages, check-contrast, contrast, export, show, and typo suggestions" {
+    assert execCli(["uplight"], false).exitCode == 0
+    assert execCli(["uplight", "--help"], false).output.contains("check-contrast")
+    assert execCli(["uplight", "--version"], false).output == "uplight " + uplightVersion()
+
+    vJson = execCli(["uplight", "version", "--json"], false)
+    assert vJson.exitCode == 0 && json.parse(vJson.output).get("version").asStr() == uplightVersion()
+
+    assert execCli(["uplight", "list"], false).output.contains("uplight-dark")
+    assert json.parse(execCli(["uplight", "--list", "--json"], false).output).len() == 4
+    assert execCli(["uplight", "languages"], false).output.contains("wgsl")
+    assert json.parse(execCli(["uplight", "languages", "--json"], false).output).len() == 26
+
+    # check-contrast with ANSI, NO_COLOR, single theme, and JSON
+    assert execCli(["uplight", "check-contrast"], false).output.contains("\x1b[32mPASS\x1b[0m")
+    ccNoColor = execCli(["uplight", "check-contrast"], true)
+    assert ccNoColor.exitCode == 0 && !ccNoColor.output.contains("\x1b[") && ccNoColor.output.contains("APCA")
+    ccOne = execCli(["uplight", "check-contrast", "--theme", "uplight-light", "--no-color"], false)
+    assert ccOne.exitCode == 0 && ccOne.output.contains("synKeyword")
+    ccJson = json.parse(execCli(["uplight", "check-contrast", "--json"], false).output)
+    assert ccJson.isValid() && ccJson.get("pass").asBool() && ccJson.get("totalChecks").asInt() == 104
+    assert execCli(["uplight", "--audit"], true).exitCode == 0
+
+    # contrast
+    assert execCli(["uplight", "--contrast", "uplight-dark"], false).output.contains("Lc")
+    assert json.parse(execCli(["uplight", "contrast", "--theme=uplight-light", "--json"], false).output).get("pass").asBool()
+
+    # export formats (including new targets neovim, zed, wezterm, tmtheme, tailwind, pygments)
+    assert execCli(["uplight", "export", "--format", "css"], false).output.contains("--ul-bg-canvas:")
+    assert execCli(["uplight", "export", "--format=neovim", "--theme=uplight-light"], false).output.contains("nvim_set_hl")
+    assert execCli(["uplight", "export", "-f", "zed"], false).output.contains("\"name\":\"UpLight\"")
+    assert execCli(["uplight", "export", "-f", "wezterm"], false).output.contains("brights = [")
+    assert execCli(["uplight", "export", "-f", "tmtheme"], false).output.contains("<plist")
+    assert execCli(["uplight", "export", "-f", "tailwind"], false).output.contains("@theme {")
+    assert execCli(["uplight", "export", "-f", "pygments"], false).output.contains(".highlight")
+
+    outFile = path.join(file.tempDir(), "uplight_cli_v2.lua")
+    assert execCli(["uplight", "export", "--format", "neovim", "--output", outFile], false).exitCode == 0
+    assert file.exists(outFile)
+
+    outDir = path.join(file.tempDir(), "uplight_cli_dir_v2")
+    expDir = execCli(["uplight", "export", outDir], false)
+    assert expDir.exitCode == 0 && expDir.output.contains("68")
+
+    badFmt = execCli(["uplight", "export", "--format", "neovm"], false)
+    assert badFmt.exitCode == 1 && badFmt.output.contains("Did you mean 'neovim'?")
+
+    assert execCli(["uplight", "show", "uplight-dark", "helix"], false).output.contains("\"ui.background\"")
+    assert execCli(["uplight", "show", "uplight-dark", "nope"], false).exitCode == 1
+
+    # Typo suggestions
+    assert editDistance("", "abc") == 3
+    assert editDistance("abc", "") == 3
+    assert suggestCommand("chek-contrast") == "check-contrast"
+    assert suggestCommand("expot") == "export"
+    assert suggestCommand("--versoin") == "--version"
+    assert suggestCommand("lst") == "list"
+    assert suggestCommand("zzzzzzzzzz") == ""
+    typo = execCli(["uplight", "chek-contrast"], false)
+    assert typo.exitCode == 1 && typo.output.contains("Did you mean 'check-contrast'?")
+    assert !execCli(["uplight", "zzzzzzzzzz"], false).output.contains("Did you mean")
+}
+
+test "CLI highlight command: stdin piping (-), ANSI/ANSI256/HTML/SVG/JSON output, and NO_COLOR" {
+    sample = "func hello(x: int) -> int {\n+  return x + 1\n-  return x\n}"
+
+    # Stdin piping with ANSI TrueColor, ANSI 256, HTML (with line numbers, hl-lines, diff, word, css-vars), SVG, JSON, and NO_COLOR
+    rAnsi = execCliWithStdin(["uplight", "highlight", "-", "--lang", "up", "--theme", "uplight-dark"], false, sample, true)
+    assert rAnsi.exitCode == 0 && rAnsi.output.contains("\x1b[38;2;110;184;255mfunc\x1b[0m")
+
+    r256 = execCliWithStdin(["uplight", "highlight", "-", "-l", "up", "-f", "ansi256"], false, sample, true)
+    assert r256.exitCode == 0 && r256.output.contains("\x1b[38;5;")
+
+    rNoColor = execCliWithStdin(["uplight", "highlight", "-", "-l", "up"], true, sample, true)
+    assert rNoColor.exitCode == 0 && !rNoColor.output.contains("\x1b[") && rNoColor.output.contains("func hello")
+
+    rHtml = execCliWithStdin(["uplight", "highlight", "-", "-l", "up", "-f", "html", "--lines", "--hl-lines", "{1,2}", "--diff", "--word", "hello", "--css-vars"], false, sample, true)
+    assert rHtml.exitCode == 0
+    assert rHtml.output.contains("ul-line-hl")
+    assert rHtml.output.contains("ul-line-add")
+    assert rHtml.output.contains("<mark class=\"ul-word-hl\">hello</mark>")
+    assert rHtml.output.contains("var(--ul-syn-keyword)")
+
+    rSvg = execCliWithStdin(["uplight", "highlight", "-", "-l", "up", "-f", "svg", "--title", "stdin.up"], false, sample, true)
+    assert rSvg.exitCode == 0 && xml.parse(rSvg.output).isValid() && rSvg.output.contains("stdin.up")
+
+    rJson = execCliWithStdin(["uplight", "highlight", "-", "-l", "up", "-f", "json"], false, sample, true)
+    assert rJson.exitCode == 0 && json.parse(rJson.output).get("lineCount").asInt() == 4
+
+    # File highlight + error cases
+    tmpFile = path.join(file.tempDir(), "uplight_cli_hl.rs")
+    file.writeAll(tmpFile, "pub fn ok() -> u32 { 1 }\n")
+    rFile = execCli(["uplight", "highlight", tmpFile], false)
+    assert rFile.exitCode == 0 && rFile.output.contains("\x1b[38;2;")
+    assert execCli(["uplight", "highlight"], false).exitCode == 1
+    assert execCli(["uplight", "highlight", "/nonexistent/uplight_nope.up"], false).exitCode == 1
+}
+
+test "adversarial resilience: broken UTF-8, unclosed constructs, and deep nesting never crash or hang" {
+    # Broken/invalid UTF-8 sequences inside identifiers, comments, and strings
+    badUtf8 = "const \xff\xfe = \"\xc0\xaf\" // \x80\x81\xff"
+    badToks = tokenizeLine(badUtf8, "typescript")
+    assert len(badToks) >= 4
+    rebuilt: List<str> = []
+    for i in range(len(badToks)) { rebuilt.push(badToks[i].text) }
+    assert rebuilt.join("") == badUtf8
+
+    # Unclosed constructs across multiple languages
+    assert len(tokenizeSource("/* /* unclosed nested", "rust")) >= 1
+    assert len(tokenizeSource("r####\"unclosed raw", "rust")) >= 1
+    assert len(tokenizeSource("R\"delim(unclosed cpp", "cpp")) >= 1
+    assert len(tokenizeSource("--[==[unclosed lua", "lua")) >= 1
+    assert len(tokenizeSource("const s = `unclosed ${a + `nested ${b", "typescript")) >= 3
+    assert len(tokenizeSource("const r = /[unclosed_class", "javascript")) >= 2
+    assert len(tokenizeSource("<<<not_generic<<<", "typescript")) >= 3
+}
+
+test "linear-time O(N) performance: 50KB vs 100KB single-line scaling and adversarial inputs" {
+    # Realistic 50KB vs 100KB single-line TypeScript payload (verify linear O(N) scaling, zero quadratic blowup)
+    chunk = "export function highlightToken(sourceCode: string, themeName: string) { const pattern = /uplight[0-9]+/gi; return sourceCode.length / 2 + 42; } "
+    halfParts: List<str> = []
+    for _ in range(350) { halfParts.push(chunk) }
+    halfLine = halfParts.join("")
+    bigLine = halfLine + halfLine
+    assert len(bigLine) >= 100000
+
+    th0 = time.nowMs()
+    halfSpans = tokenizeLineSpans(halfLine, "typescript")
+    msHalf = time.nowMs() - th0
+
+    t0 = time.nowMs()
+    spans = tokenizeLineSpans(bigLine, "typescript")
+    elapsed = time.nowMs() - t0
+    assert len(spans) == len(halfSpans) * 2
+    assert len(spans) >= 90000
+    assert idToKind(spans[0]) == "keyword"
+    assert elapsed <= msHalf * 3 + 30
+    assert elapsed < 250
+
+    # Adversarial 100KB '<' spam (would trigger O(N^2) in naive generic lookahead!)
+    angleParts: List<str> = []
+    for _ in range(5000) { angleParts.push("a<b<c<d<e<f<g<h<i<j<") }
+    bigAngles = angleParts.join("")
+    assert len(bigAngles) == 100000
+
+    t1 = time.nowMs()
+    angSpans = tokenizeLineSpans(bigAngles, "typescript")
+    elapsedAngles = time.nowMs() - t1
+    assert len(angSpans) == 300000
+    assert idToKind(angSpans[0]) == "variable"
+    assert idToKind(angSpans[3]) == "operator"
+    assert elapsedAngles < 250
+
+    # Exercise built-in bench CLI command (plain + JSON)
+    bPlain = execCli(["uplight", "bench"], false)
+    assert bPlain.exitCode == 0 && bPlain.output.contains("100KB realistic=")
+    bJson = execCli(["uplight", "bench", "--json"], false)
+    assert bJson.exitCode == 0 && json.parse(bJson.output).get("bytesReal").asInt() >= 100000
+
+    # Verify idToKind covers all token kind IDs cleanly
+    assert idToKind(0) == "plain"
+    assert idToKind(2) == "type"
+    assert idToKind(3) == "func"
+    assert idToKind(4) == "string"
+    assert idToKind(5) == "number"
+    assert idToKind(6) == "property"
+    assert idToKind(7) == "decorator"
+    assert idToKind(9) == "comment"
+    assert idToKind(10) == "tag"
+    assert idToKind(11) == "regex"
+    assert idToKind(12) == "diff-add"
+    assert idToKind(13) == "diff-del"
+    assert idToKind(14) == "diff-hunk"
+}

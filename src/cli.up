@@ -1,12 +1,18 @@
-# uplight/src/cli.up: CLI parser, subcommands, NO_COLOR support, JSON reporting, and typo suggestions
+# uplight/src/cli.up: CLI parser, subcommands, stdin piping, highlight renderers, NO_COLOR support, JSON reporting, and typo suggestions
 
 import os
+import io
 import file
 import path
 import json
-import UpLightTheme, allUpLightThemes, findUpLightTheme, evaluateThemeContrast, auditThemeContrast, contrastRatio, contrastGrade, formatDecimal1 from palette
-import exportAllThemesToDir, exportThemeByFormat, supportedExportFormats, exportContrastReportJson from exporters
-import supportedLanguages, detectLanguageFromPath, renderAnsiHighlight from tokenizer
+import time
+import UpLightTheme, allUpLightThemes, findUpLightTheme from palette
+import formatDecimal1 from color_math
+import evaluateThemeContrast, evaluateThemeApca, evaluateThemeCvd, auditThemeContrast, contrastRatio, contrastGrade, apcaContrast, apcaGrade, exportContrastReportJson from contrast
+import supportedLanguages, detectLanguageFromPath from grammars.registry
+import tokenizeLineSpans from tokenizer
+import exportAllThemesToDir, exportThemeByFormat, supportedExportFormats from exporters
+import HtmlRenderOptions, renderHtmlDocument, renderAnsiHighlight, renderAnsi256Highlight, renderSvgCodeCard, renderTokensJson from exporters.renderers
 
 class CliResult {
     exitCode: int
@@ -19,11 +25,24 @@ class CliResult {
 }
 
 func uplightVersion() -> str {
-    return "0.1.0"
+    return "0.2.0"
 }
 
 func isNoColorEnv() -> bool {
     return len(os.env("NO_COLOR")) > 0
+}
+
+func readStdinText() -> str {
+    if file.exists("/dev/stdin") {
+        return file.readAll("/dev/stdin")
+    }
+    lines: List<str> = []
+    for _ in range(100000) {
+        ln = io.readLine()
+        if ln == "" { break }
+        lines.push(ln)
+    }
+    return lines.join("\n")
 }
 
 func hasFlag(args: List<str>, flag: str) -> bool {
@@ -46,19 +65,17 @@ func readOptionValue(args: List<str>, longFlag: str, shortFlag: str, fallback: s
     return fallback
 }
 
+func isValueOption(a: str) -> bool {
+    return a == "--format" || a == "-f" || a == "--theme" || a == "-t" || a == "--output" || a == "-o" || a == "--dir" || a == "--lang" || a == "-l" || a == "--hl-lines" || a == "--word" || a == "--title"
+}
+
 func positionalArgs(args: List<str>) -> List<str> {
     out: List<str> = []
     i = 2
     while i < len(args) {
         a = args[i]
-        if a == "--format" || a == "-f" || a == "--theme" || a == "-t" || a == "--output" || a == "-o" || a == "--dir" {
-            i += 2
-            continue
-        }
-        if a.startsWith("--") || a == "-h" || a == "-V" {
-            i += 1
-            continue
-        }
+        if isValueOption(a) { i += 2; continue }
+        if a != "-" && (a.startsWith("--") || a == "-h" || a == "-V") { i += 1; continue }
         out.push(a)
         i += 1
     }
@@ -72,27 +89,19 @@ func editDistance(a: str, b: str) -> int {
     if nb == 0 { return na }
     prev: List<int> = []
     curr: List<int> = []
-    for j in range(nb + 1) {
-        prev.push(j)
-        curr.push(0)
-    }
+    for j in range(nb + 1) { prev.push(j); curr.push(0) }
     for i in range(na) {
         curr[0] = i + 1
         ca = a.byteAt(i)
         for j in range(nb) {
             cost = 1
             if ca == b.byteAt(j) { cost = 0 }
-            delCost = prev[j + 1] + 1
-            insCost = curr[j] + 1
-            subCost = prev[j] + cost
-            best = delCost
-            if insCost < best { best = insCost }
-            if subCost < best { best = subCost }
+            best = prev[j + 1] + 1
+            if curr[j] + 1 < best { best = curr[j] + 1 }
+            if prev[j] + cost < best { best = prev[j] + cost }
             curr[j + 1] = best
         }
-        for j in range(nb + 1) {
-            prev[j] = curr[j]
-        }
+        for j in range(nb + 1) { prev[j] = curr[j] }
     }
     return prev[nb]
 }
@@ -103,12 +112,8 @@ func suggestFromList(input: str, candidates: List<str>) -> str {
     bestWord = ""
     bestDist = 999
     for i in range(len(candidates)) {
-        cand = candidates[i]
-        d = editDistance(low, cand)
-        if d < bestDist {
-            bestDist = d
-            bestWord = cand
-        }
+        d = editDistance(low, candidates[i])
+        if d < bestDist { bestDist = d; bestWord = candidates[i] }
     }
     maxAllowed = 3
     if len(low) <= 3 { maxAllowed = 1 }
@@ -119,7 +124,7 @@ func suggestFromList(input: str, candidates: List<str>) -> str {
 func knownCommands() -> List<str> {
     return [
         "export", "check-contrast", "list", "show", "contrast",
-        "languages", "highlight", "audit", "version", "help",
+        "languages", "highlight", "bench", "audit", "version", "help",
         "--version", "--help", "--list", "--audit", "--export",
         "--show", "--contrast", "--languages", "--highlight"
     ]
@@ -131,37 +136,30 @@ func suggestCommand(cmd: str) -> str {
 
 func formatHelpText() -> str {
     lines = [
-        "uplight " + uplightVersion() + " - official standard color theme system and syntax highlighter",
+        "uplight " + uplightVersion() + " - standard color theme system and syntax highlighter",
         "",
         "Usage:",
         "  uplight <command> [options]",
         "",
         "Commands:",
         "  export --format <fmt> [--theme <id>] [--output <file>]",
-        "                                 Export a theme (css|vscode|iterm|alacritty|upterm|json|helix|ghostty|kitty|jetbrains|wt|tokens)",
-        "  export <dir>                   Generate all 43 theme files into <dir> (alias: --export <dir>)",
+        "                                 Export a theme (css|vscode|iterm|alacritty|upterm|json|helix|ghostty|kitty|jetbrains|wt|neovim|vim|tmtheme|zed|wezterm|tailwind|pygments|tokens)",
+        "  export <dir>                   Generate all 68 theme files into <dir> (alias: --export <dir>)",
         "  check-contrast [--theme <id>] [--json]",
-        "                                 Verify WCAG 2.1 AA/AAA contrast pairs (alias: --audit)",
-        "  list [--json]                  List all built-in UpLight variants (alias: --list)",
-        "  show <id> [format]             Print a single theme variant (alias: --show)",
-        "  contrast <id> [--json]         Print WCAG 2.1 contrast ratios for a variant (alias: --contrast)",
-        "  languages [--json]             List supported syntax tokenizer languages (alias: --languages)",
-        "  highlight <file> [id] [lang]   Highlight a source file (respects NO_COLOR / --no-color)",
-        "  version [--json]               Print CLI version (alias: --version, -V)",
-        "  help                           Show this help message (alias: --help, -h)",
+        "                                 Verify WCAG 2.1 AA/AAA, APCA Lc, and CVD contrast pairs",
+        "  list [--json]                  List all built-in UpLight variants",
+        "  show <id> [format]             Print a single theme variant",
+        "  contrast <id> [--json]         Print WCAG + APCA contrast ratios for a variant",
+        "  languages [--json]             List all 26 supported syntax tokenizer languages",
+        "  highlight <file|-> [id] [lang] Highlight file or stdin (--format ansi|ansi256|html|svg|json)",
+        "  version [--json]               Print CLI version",
+        "  help                           Show this help message",
         "",
         "Global Options:",
         "  --json                         Emit machine-readable JSON output",
-        "  --no-color                     Disable ANSI color output (also enabled when NO_COLOR is set)",
+        "  --no-color                     Disable ANSI color output (also respects NO_COLOR env)",
         "  -V, --version                  Print version and exit",
-        "  -h, --help                     Print help and exit",
-        "",
-        "Examples:",
-        "  uplight --version",
-        "  uplight export --format css",
-        "  uplight export --format vscode --theme uplight-light",
-        "  uplight check-contrast --json",
-        "  NO_COLOR=1 uplight highlight src/main.up"
+        "  -h, --help                     Print help and exit"
     ]
     return lines.join("\n")
 }
@@ -177,11 +175,9 @@ func runCheckContrast(args: List<str>, asJson: bool, noColor: bool, detailed: bo
     themeOpt = readOptionValue(args, "--theme", "-t", "")
     if themeOpt == "" && len(pos) > 0 { themeOpt = pos[0] }
     targets: List<UpLightTheme> = []
-    if themeOpt != "" {
-        targets.push(findUpLightTheme(themeOpt))
-    } else {
-        targets = allUpLightThemes()
-    }
+    if themeOpt != "" { targets.push(findUpLightTheme(themeOpt)) }
+    else { targets = allUpLightThemes() }
+
     if asJson {
         report = exportContrastReportJson(targets)
         totalFailed = 0
@@ -198,10 +194,12 @@ func runCheckContrast(args: List<str>, asJson: bool, noColor: bool, detailed: bo
     for i in range(len(targets)) {
         t = targets[i]
         checks = evaluateThemeContrast(t)
+        apca = evaluateThemeApca(t)
+        cvd = evaluateThemeCvd(t)
         issues = auditThemeContrast(t)
         if len(issues) == 0 {
             tag = styleStatus("PASS", true, noColor)
-            lines.push(tag + " " + t.id + " (" + str(len(checks)) + "/" + str(len(checks)) + " WCAG 2.1 AA/AAA, " + str(len(t.swatches())) + " swatches, 16 ANSI)")
+            lines.push(tag + " " + t.id + " (" + str(len(checks)) + " WCAG, " + str(len(apca)) + " APCA, " + str(len(cvd)) + " CVD, 16 ANSI)")
             if detailed && themeOpt != "" {
                 for j in range(len(checks)) {
                     c = checks[j]
@@ -259,17 +257,157 @@ func runExportCommand(args: List<str>) -> CliResult {
     return CliResult(1, "failed to export theme files to " + outDir)
 }
 
-func execCli(args: List<str>, noColorEnv: bool) -> CliResult {
-    if len(args) <= 1 {
-        return CliResult(0, formatHelpText())
+func runListCommand(asJson: bool) -> CliResult {
+    all = allUpLightThemes()
+    if asJson {
+        arr = json.array()
+        for i in range(len(all)) {
+            t = all[i]
+            item = json.object()
+            item.setStr("id", t.id)
+            item.setStr("name", t.name)
+            item.setStr("mode", t.mode)
+            item.setStr("tagline", t.tagline)
+            item.setStr("bgCanvas", t.bgCanvas)
+            item.setStr("synKeyword", t.synKeyword)
+            arr.push(item)
+        }
+        return CliResult(0, arr.stringify())
     }
+    lines: List<str> = []
+    for i in range(len(all)) {
+        t = all[i]
+        lines.push(t.id + " (" + t.mode + "), " + t.name + ": " + t.tagline)
+    }
+    return CliResult(0, lines.join("\n"))
+}
+
+func runContrastCommand(args: List<str>, asJson: bool) -> CliResult {
+    pos = positionalArgs(args)
+    id = readOptionValue(args, "--theme", "-t", "")
+    if id == "" {
+        if len(pos) > 0 { id = pos[0] }
+        else { id = "uplight-dark" }
+    }
+    t = findUpLightTheme(id)
+    if asJson { return CliResult(0, exportContrastReportJson([t])) }
+    sws = t.swatches()
+    lines: List<str> = []
+    for i in range(len(sws)) {
+        sw = sws[i]
+        if sw.group == "syntax" || sw.group == "semantic" || sw.token == "textPrimary" || sw.token == "textSecondary" || sw.token == "textMuted" {
+            r = contrastRatio(sw.hex, t.bgCanvas)
+            lc = apcaContrast(sw.hex, t.bgCanvas)
+            lines.push(sw.token + " (" + sw.hex + ") on " + t.bgCanvas + " = " + formatDecimal1(r) + ":1 [" + contrastGrade(r) + "] Lc " + formatDecimal1(lc) + " [" + apcaGrade(lc) + "]")
+        }
+    }
+    return CliResult(0, lines.join("\n"))
+}
+
+func runShowCommand(args: List<str>) -> CliResult {
+    pos = positionalArgs(args)
+    id = readOptionValue(args, "--theme", "-t", "")
+    fmt = readOptionValue(args, "--format", "-f", "")
+    if id == "" {
+        if len(pos) > 0 { id = pos[0] }
+        else { id = "uplight-dark" }
+    }
+    if fmt == "" {
+        if len(pos) > 1 { fmt = pos[1] }
+        else { fmt = "json" }
+    }
+    out = exportThemeByFormat(findUpLightTheme(id), fmt)
+    if out == "" {
+        return CliResult(1, "unknown format: " + fmt + "\nSupported formats: " + supportedExportFormats().join(", "))
+    }
+    return CliResult(0, out)
+}
+
+func runHighlightCommand(args: List<str>, noColor: bool, stdinText: str, hasStdin: bool) -> CliResult {
+    pos = positionalArgs(args)
+    if len(pos) == 0 {
+        return CliResult(1, "usage: uplight highlight <file|-> [theme] [lang] [--format ansi|ansi256|html|svg|json]")
+    }
+    targetPath = pos[0]
+    src = ""
+    if targetPath == "-" {
+        if hasStdin { src = stdinText }
+        else { src = readStdinText() }
+    } else {
+        if !file.exists(targetPath) { return CliResult(1, "file not found: " + targetPath) }
+        src = file.readAll(targetPath)
+    }
+
+    themeId = readOptionValue(args, "--theme", "-t", "")
+    if themeId == "" {
+        if len(pos) > 1 { themeId = pos[1] }
+        else { themeId = "uplight-dark" }
+    }
+    lang = readOptionValue(args, "--lang", "-l", "")
+    if lang == "" {
+        if len(pos) > 2 { lang = pos[2] }
+        else if targetPath != "-" { lang = detectLanguageFromPath(targetPath) }
+        else { lang = "up" }
+    }
+    outFmt = readOptionValue(args, "--format", "-f", "ansi").trim().toLower()
+    t = findUpLightTheme(themeId)
+    if outFmt == "json" { return CliResult(0, renderTokensJson(src, lang, t)) }
+    if outFmt == "svg" { return CliResult(0, renderSvgCodeCard(src, lang, t, readOptionValue(args, "--title", "", targetPath))) }
+    if outFmt == "html" {
+        opts = HtmlRenderOptions()
+        opts.showLineNumbers = hasFlag(args, "--lines")
+        opts.highlightLines = readOptionValue(args, "--hl-lines", "", "")
+        opts.diffMode = hasFlag(args, "--diff")
+        opts.useCssVars = hasFlag(args, "--css-vars")
+        wordOpt = readOptionValue(args, "--word", "", "")
+        if wordOpt != "" { opts.highlightWords = wordOpt.split(",") }
+        return CliResult(0, renderHtmlDocument(src, lang, t, opts))
+    }
+    if noColor { return CliResult(0, src) }
+    if outFmt == "ansi256" { return CliResult(0, renderAnsi256Highlight(src, lang, t)) }
+    return CliResult(0, renderAnsiHighlight(src, lang, t))
+}
+
+func runBenchCommand(asJson: bool) -> CliResult {
+    chunk = "export function highlightToken(sourceCode: string, themeName: string) { const pattern = /uplight[0-9]+/gi; return sourceCode.length / 2 + 42; } "
+    parts: List<str> = []
+    for _ in range(700) { parts.push(chunk) }
+    realLine = parts.join("")
+
+    t0 = time.nowMs()
+    s1 = tokenizeLineSpans(realLine, "typescript")
+    msReal = time.nowMs() - t0
+
+    angParts: List<str> = []
+    for _ in range(5000) { angParts.push("a<b<c<d<e<f<g<h<i<j<") }
+    angLine = angParts.join("")
+
+    t1 = time.nowMs()
+    s2 = tokenizeLineSpans(angLine, "typescript")
+    msAng = time.nowMs() - t1
+
+    ok = msReal < 50 && msAng < 50
+    if asJson {
+        obj = json.object()
+        obj.setInt("bytesReal", len(realLine))
+        obj.setInt("tokensReal", len(s1) / 3)
+        obj.setInt("msReal", msReal)
+        obj.setInt("bytesAdversarial", len(angLine))
+        obj.setInt("tokensAdversarial", len(s2) / 3)
+        obj.setInt("msAdversarial", msAng)
+        obj.setBool("pass", ok)
+        return CliResult(0, obj.stringify())
+    }
+    return CliResult(0, "bench 100KB realistic=" + str(msReal) + "ms (" + str(len(s1) / 3) + " tokens), 100KB adversarial=" + str(msAng) + "ms (" + str(len(s2) / 3) + " tokens)")
+}
+
+func execCliWithStdin(args: List<str>, noColorEnv: bool, stdinText: str, hasStdin: bool) -> CliResult {
+    if len(args) <= 1 { return CliResult(0, formatHelpText()) }
     cmd = args[1]
     asJson = hasFlag(args, "--json")
     noColor = noColorEnv || hasFlag(args, "--no-color")
 
-    if cmd == "--help" || cmd == "-h" || cmd == "help" {
-        return CliResult(0, formatHelpText())
-    }
+    if cmd == "--help" || cmd == "-h" || cmd == "help" { return CliResult(0, formatHelpText()) }
     if cmd == "--version" || cmd == "-V" || cmd == "version" {
         if asJson {
             obj = json.object()
@@ -279,30 +417,7 @@ func execCli(args: List<str>, noColorEnv: bool) -> CliResult {
         }
         return CliResult(0, "uplight " + uplightVersion())
     }
-    if cmd == "--list" || cmd == "list" {
-        all = allUpLightThemes()
-        if asJson {
-            arr = json.array()
-            for i in range(len(all)) {
-                t = all[i]
-                item = json.object()
-                item.setStr("id", t.id)
-                item.setStr("name", t.name)
-                item.setStr("mode", t.mode)
-                item.setStr("tagline", t.tagline)
-                item.setStr("bgCanvas", t.bgCanvas)
-                item.setStr("synKeyword", t.synKeyword)
-                arr.push(item)
-            }
-            return CliResult(0, arr.stringify())
-        }
-        lines: List<str> = []
-        for i in range(len(all)) {
-            t = all[i]
-            lines.push(t.id + " (" + t.mode + "), " + t.name + ": " + t.tagline)
-        }
-        return CliResult(0, lines.join("\n"))
-    }
+    if cmd == "--list" || cmd == "list" { return runListCommand(asJson) }
     if cmd == "--languages" || cmd == "languages" {
         langs = supportedLanguages()
         if asJson {
@@ -312,94 +427,26 @@ func execCli(args: List<str>, noColorEnv: bool) -> CliResult {
         }
         return CliResult(0, langs.join(", "))
     }
-    if cmd == "--audit" || cmd == "audit" {
-        return runCheckContrast(args, asJson, noColor, false)
-    }
-    if cmd == "check-contrast" {
-        return runCheckContrast(args, asJson, noColor, true)
-    }
-    if cmd == "--export" || cmd == "export" {
-        return runExportCommand(args)
-    }
-    if cmd == "--contrast" || cmd == "contrast" {
-        pos = positionalArgs(args)
-        id = readOptionValue(args, "--theme", "-t", "")
-        if id == "" {
-            if len(pos) > 0 { id = pos[0] }
-            else { id = "uplight-dark" }
-        }
-        t = findUpLightTheme(id)
-        if asJson {
-            return CliResult(0, exportContrastReportJson([t]))
-        }
-        sws = t.swatches()
-        lines: List<str> = []
-        for i in range(len(sws)) {
-            sw = sws[i]
-            if sw.group == "syntax" || sw.group == "semantic" || sw.token == "textPrimary" || sw.token == "textSecondary" || sw.token == "textMuted" {
-                r = contrastRatio(sw.hex, t.bgCanvas)
-                lines.push(sw.token + " (" + sw.hex + ") on " + t.bgCanvas + " = " + formatDecimal1(r) + ":1 [" + contrastGrade(r) + "]")
-            }
-        }
-        return CliResult(0, lines.join("\n"))
-    }
-    if cmd == "--show" || cmd == "show" {
-        pos = positionalArgs(args)
-        id = readOptionValue(args, "--theme", "-t", "")
-        fmt = readOptionValue(args, "--format", "-f", "")
-        if id == "" {
-            if len(pos) > 0 { id = pos[0] }
-            else { id = "uplight-dark" }
-        }
-        if fmt == "" {
-            if len(pos) > 1 { fmt = pos[1] }
-            else { fmt = "json" }
-        }
-        t = findUpLightTheme(id)
-        out = exportThemeByFormat(t, fmt)
-        if out == "" {
-            valid = supportedExportFormats()
-            return CliResult(1, "unknown format: " + fmt + "\nSupported formats: " + valid.join(", "))
-        }
-        return CliResult(0, out)
-    }
-    if cmd == "--highlight" || cmd == "highlight" {
-        pos = positionalArgs(args)
-        if len(pos) == 0 {
-            return CliResult(1, "usage: uplight highlight <file> [theme] [lang] [--no-color]")
-        }
-        targetPath = pos[0]
-        if !file.exists(targetPath) {
-            return CliResult(1, "file not found: " + targetPath)
-        }
-        themeId = readOptionValue(args, "--theme", "-t", "")
-        if themeId == "" {
-            if len(pos) > 1 { themeId = pos[1] }
-            else { themeId = "uplight-dark" }
-        }
-        lang = detectLanguageFromPath(targetPath)
-        if len(pos) > 2 { lang = pos[2] }
-        src = file.readAll(targetPath)
-        if noColor {
-            return CliResult(0, src)
-        }
-        t = findUpLightTheme(themeId)
-        return CliResult(0, renderAnsiHighlight(src, lang, t))
-    }
+    if cmd == "--audit" || cmd == "audit" { return runCheckContrast(args, asJson, noColor, false) }
+    if cmd == "check-contrast" { return runCheckContrast(args, asJson, noColor, true) }
+    if cmd == "--export" || cmd == "export" { return runExportCommand(args) }
+    if cmd == "--contrast" || cmd == "contrast" { return runContrastCommand(args, asJson) }
+    if cmd == "--show" || cmd == "show" { return runShowCommand(args) }
+    if cmd == "--highlight" || cmd == "highlight" { return runHighlightCommand(args, noColor, stdinText, hasStdin) }
+    if cmd == "bench" || cmd == "--bench" { return runBenchCommand(asJson) }
 
     suggestion = suggestCommand(cmd)
     errMsg = "unknown command: " + cmd
-    if suggestion != "" {
-        errMsg = errMsg + "\nDid you mean '" + suggestion + "'?"
-    }
-    errMsg = errMsg + "\nRun 'uplight --help' for usage."
-    return CliResult(1, errMsg)
+    if suggestion != "" { errMsg = errMsg + "\nDid you mean '" + suggestion + "'?" }
+    return CliResult(1, errMsg + "\nRun 'uplight --help' for usage.")
+}
+
+func execCli(args: List<str>, noColorEnv: bool) -> CliResult {
+    return execCliWithStdin(args, noColorEnv, "", false)
 }
 
 func runCli(args: List<str>) -> int {
-    res = execCli(args, isNoColorEnv())
-    if len(res.output) > 0 {
-        print(res.output)
-    }
+    res = execCliWithStdin(args, isNoColorEnv(), "", false)
+    if len(res.output) > 0 { print(res.output) }
     return res.exitCode
 }

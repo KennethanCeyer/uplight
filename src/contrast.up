@@ -1,0 +1,352 @@
+# uplight/src/contrast.up: WCAG 2.1 AA/AAA, APCA (Lc), and Color Vision Deficiency (CVD) contrast engine
+
+import math
+import json
+import UpLightTheme from palette
+import parseHexColor, rgbToHex, srgbChannelLinear, linearToSrgbChannel, round1, formatDecimal1 from color_math
+
+func relativeLuminance(hexStr: str) -> float {
+    c = parseHexColor(hexStr)
+    r = srgbChannelLinear(c.toFloatR())
+    g = srgbChannelLinear(c.toFloatG())
+    b = srgbChannelLinear(c.toFloatB())
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+func contrastRatio(hexA: str, hexB: str) -> float {
+    la = relativeLuminance(hexA)
+    lb = relativeLuminance(hexB)
+    hi = la
+    lo = lb
+    if lb > la {
+        hi = lb
+        lo = la
+    }
+    return (hi + 0.05) / (lo + 0.05)
+}
+
+func contrastGrade(ratio: float) -> str {
+    if ratio >= 7.0 { return "AAA" }
+    if ratio >= 4.5 { return "AA" }
+    if ratio >= 3.0 { return "AA-Large" }
+    return "FAIL"
+}
+
+func apcaY(hexStr: str) -> float {
+    c = parseHexColor(hexStr)
+    r = math.pow(c.toFloatR(), 2.4)
+    g = math.pow(c.toFloatG(), 2.4)
+    b = math.pow(c.toFloatB(), 2.4)
+    y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
+    if y < 0.022 {
+        y = y + math.pow(0.022 - y, 1.414)
+    }
+    return y
+}
+
+func apcaContrast(textHex: str, bgHex: str) -> float {
+    yTxt = apcaY(textHex)
+    yBg = apcaY(bgHex)
+    diff = yBg - yTxt
+    if diff < 0.0 { diff = -diff }
+    if diff < 0.0005 { return 0.0 }
+    if yBg > yTxt {
+        sapc = (math.pow(yBg, 0.56) - math.pow(yTxt, 0.57)) * 1.14
+        if sapc < 0.1 { return 0.0 }
+        return (sapc - 0.027) * 100.0
+    }
+    sapc = (math.pow(yBg, 0.65) - math.pow(yTxt, 0.62)) * 1.14
+    if sapc > -0.1 { return 0.0 }
+    return (sapc + 0.027) * 100.0
+}
+
+func absFloat(v: float) -> float {
+    if v < 0.0 { return -v }
+    return v
+}
+
+func apcaGrade(lc: float) -> str {
+    mag = absFloat(lc)
+    if mag >= 90.0 { return "Lc90+" }
+    if mag >= 75.0 { return "Lc75+" }
+    if mag >= 60.0 { return "Lc60+" }
+    if mag >= 45.0 { return "Lc45+" }
+    return "FAIL"
+}
+
+func simulateCvd(hexStr: str, cvdType: str) -> str {
+    c = parseHexColor(hexStr)
+    r = srgbChannelLinear(c.toFloatR())
+    g = srgbChannelLinear(c.toFloatG())
+    b = srgbChannelLinear(c.toFloatB())
+    kind = cvdType.trim().toLower()
+
+    nr = r
+    ng = g
+    nb = b
+    if kind == "protanopia" {
+        nr = 0.152286 * r + 1.052583 * g - 0.204868 * b
+        ng = 0.114503 * r + 0.786281 * g + 0.099216 * b
+        nb = -0.003882 * r - 0.048116 * g + 1.051998 * b
+    } else if kind == "deuteranopia" {
+        nr = 0.367322 * r + 0.860646 * g - 0.227968 * b
+        ng = 0.280085 * r + 0.672501 * g + 0.047413 * b
+        nb = -0.011820 * r + 0.042940 * g + 0.968881 * b
+    } else if kind == "tritanopia" {
+        nr = 1.255528 * r - 0.076749 * g - 0.178779 * b
+        ng = -0.078411 * r + 0.930809 * g + 0.147602 * b
+        nb = 0.004733 * r + 0.691367 * g + 0.303900 * b
+    }
+
+    sr = int(linearToSrgbChannel(nr) * 255.0 + 0.5)
+    sg = int(linearToSrgbChannel(ng) * 255.0 + 0.5)
+    sb = int(linearToSrgbChannel(nb) * 255.0 + 0.5)
+    return rgbToHex(sr, sg, sb)
+}
+
+class ContrastCheckItem {
+    token: str
+    fg: str
+    bg: str
+    ratio: float
+    minRatio: float
+    grade: str
+    requiredGrade: str
+    passed: bool
+
+    func init(token: str, fg: str, bg: str, minRatio: float, requiredGrade: str) {
+        this.token = token
+        this.fg = fg
+        this.bg = bg
+        this.ratio = contrastRatio(fg, bg)
+        this.minRatio = minRatio
+        this.grade = contrastGrade(this.ratio)
+        this.requiredGrade = requiredGrade
+        this.passed = this.ratio >= minRatio
+    }
+}
+
+class ApcaCheckItem {
+    token: str
+    fg: str
+    bg: str
+    lc: float
+    absLc: float
+    minLc: float
+    grade: str
+    passed: bool
+
+    func init(token: str, fg: str, bg: str, minLc: float) {
+        this.token = token
+        this.fg = fg
+        this.bg = bg
+        this.lc = apcaContrast(fg, bg)
+        this.absLc = absFloat(this.lc)
+        this.minLc = minLc
+        this.grade = apcaGrade(this.lc)
+        this.passed = this.absLc >= minLc
+    }
+}
+
+class CvdCheckItem {
+    cvdType: str
+    token: str
+    simFg: str
+    simBg: str
+    ratio: float
+    minRatio: float
+    passed: bool
+
+    func init(cvdType: str, token: str, fg: str, bg: str, minRatio: float) {
+        this.cvdType = cvdType
+        this.token = token
+        this.simFg = simulateCvd(fg, cvdType)
+        this.simBg = simulateCvd(bg, cvdType)
+        this.ratio = contrastRatio(this.simFg, this.simBg)
+        this.minRatio = minRatio
+        this.passed = this.ratio >= minRatio
+    }
+}
+
+func evaluateThemeContrast(t: UpLightTheme) -> List<ContrastCheckItem> {
+    checks: List<ContrastCheckItem> = []
+    checks.push(ContrastCheckItem("textPrimary", t.textPrimary, t.bgCanvas, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textSecondary", t.textSecondary, t.bgCanvas, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textPrimary@bgSubtle", t.textPrimary, t.bgSubtle, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textPrimary@bgElevated", t.textPrimary, t.bgElevated, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("textPrimary@bgSelection", t.textPrimary, t.bgSelection, 7.0, "AAA"))
+
+    checks.push(ContrastCheckItem("textMuted", t.textMuted, t.bgCanvas, 4.5, "AA"))
+    checks.push(ContrastCheckItem("accent", t.accent, t.bgCanvas, 4.5, "AA"))
+    checks.push(ContrastCheckItem("cursor", t.cursor, t.bgCanvas, 4.5, "AA"))
+
+    synMin = 4.5
+    synReq = "AA"
+    if t.mode == "dark" {
+        synMin = 7.0
+        synReq = "AAA"
+    }
+    checks.push(ContrastCheckItem("synKeyword", t.synKeyword, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synType", t.synType, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synFunc", t.synFunc, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synString", t.synString, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synNumber", t.synNumber, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synProperty", t.synProperty, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synDecorator", t.synDecorator, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synOperator", t.synOperator, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synVariable", t.synVariable, t.bgCanvas, 7.0, "AAA"))
+    checks.push(ContrastCheckItem("synTag", t.synTag, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("synComment", t.synComment, t.bgCanvas, 4.5, "AA"))
+
+    checks.push(ContrastCheckItem("statusError", t.statusError, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("statusWarning", t.statusWarning, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("statusSuccess", t.statusSuccess, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("statusInfo", t.statusInfo, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("diffAdded", t.diffAdded, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("diffModified", t.diffModified, t.bgCanvas, synMin, synReq))
+    checks.push(ContrastCheckItem("diffDeleted", t.diffDeleted, t.bgCanvas, synMin, synReq))
+    return checks
+}
+
+func evaluateThemeApca(t: UpLightTheme) -> List<ApcaCheckItem> {
+    out: List<ApcaCheckItem> = []
+    out.push(ApcaCheckItem("textPrimary", t.textPrimary, t.bgCanvas, 90.0))
+    out.push(ApcaCheckItem("textSecondary", t.textSecondary, t.bgCanvas, 60.0))
+    out.push(ApcaCheckItem("textMuted", t.textMuted, t.bgCanvas, 35.0))
+    out.push(ApcaCheckItem("synKeyword", t.synKeyword, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("synType", t.synType, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("synFunc", t.synFunc, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("synString", t.synString, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("synNumber", t.synNumber, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("synProperty", t.synProperty, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("synDecorator", t.synDecorator, t.bgCanvas, 50.0))
+    out.push(ApcaCheckItem("synOperator", t.synOperator, t.bgCanvas, 50.0))
+    out.push(ApcaCheckItem("synComment", t.synComment, t.bgCanvas, 35.0))
+    out.push(ApcaCheckItem("statusError", t.statusError, t.bgCanvas, 45.0))
+    out.push(ApcaCheckItem("statusWarning", t.statusWarning, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("statusSuccess", t.statusSuccess, t.bgCanvas, 55.0))
+    out.push(ApcaCheckItem("statusInfo", t.statusInfo, t.bgCanvas, 55.0))
+    return out
+}
+
+func evaluateThemeCvd(t: UpLightTheme) -> List<CvdCheckItem> {
+    modes = ["protanopia", "deuteranopia", "tritanopia"]
+    out: List<CvdCheckItem> = []
+    for m in range(len(modes)) {
+        cvd = modes[m]
+        out.push(CvdCheckItem(cvd, "textPrimary", t.textPrimary, t.bgCanvas, 7.0))
+        out.push(CvdCheckItem(cvd, "synKeyword", t.synKeyword, t.bgCanvas, 4.5))
+        out.push(CvdCheckItem(cvd, "synType", t.synType, t.bgCanvas, 4.5))
+        out.push(CvdCheckItem(cvd, "synString", t.synString, t.bgCanvas, 4.5))
+        out.push(CvdCheckItem(cvd, "synComment", t.synComment, t.bgCanvas, 4.5))
+        out.push(CvdCheckItem(cvd, "statusError", t.statusError, t.bgCanvas, 3.5))
+        out.push(CvdCheckItem(cvd, "statusWarning", t.statusWarning, t.bgCanvas, 4.0))
+        out.push(CvdCheckItem(cvd, "statusSuccess", t.statusSuccess, t.bgCanvas, 4.0))
+    }
+    return out
+}
+
+func auditThemeContrast(t: UpLightTheme) -> List<str> {
+    issues: List<str> = []
+    checks = evaluateThemeContrast(t)
+    for i in range(len(checks)) {
+        item = checks[i]
+        if !item.passed {
+            issues.push(t.id + ": WCAG " + item.token + " " + formatDecimal1(item.ratio) + ":1 < " + formatDecimal1(item.minRatio) + ":1")
+        }
+    }
+    apca = evaluateThemeApca(t)
+    for i in range(len(apca)) {
+        ai = apca[i]
+        if !ai.passed {
+            issues.push(t.id + ": APCA " + ai.token + " Lc " + formatDecimal1(ai.absLc) + " < " + formatDecimal1(ai.minLc))
+        }
+    }
+    cvd = evaluateThemeCvd(t)
+    for i in range(len(cvd)) {
+        ci = cvd[i]
+        if !ci.passed {
+            issues.push(t.id + ": CVD(" + ci.cvdType + ") " + ci.token + " " + formatDecimal1(ci.ratio) + ":1 < " + formatDecimal1(ci.minRatio) + ":1")
+        }
+    }
+    if len(t.ansi) != 16 {
+        issues.push(t.id + ": ansi palette must have 16 entries")
+    }
+    return issues
+}
+
+func exportContrastReportJson(themes: List<UpLightTheme>) -> str {
+    root = json.object()
+    root.setStr("version", "0.2.0")
+    root.setStr("standard", "WCAG 2.1 + APCA-W3 + CVD")
+    totalChecks = 0
+    passedChecks = 0
+    failedChecks = 0
+    themeArr = json.array()
+    for i in range(len(themes)) {
+        t = themes[i]
+        checks = evaluateThemeContrast(t)
+        apca = evaluateThemeApca(t)
+        cvd = evaluateThemeCvd(t)
+        tPassed = len(t.ansi) == 16
+        cArr = json.array()
+        for j in range(len(checks)) {
+            item = checks[j]
+            totalChecks += 1
+            if item.passed { passedChecks += 1 }
+            else { failedChecks += 1; tPassed = false }
+            co = json.object()
+            co.setStr("token", item.token)
+            co.setStr("fg", item.fg)
+            co.setStr("bg", item.bg)
+            co.setFloat("ratio", round1(item.ratio))
+            co.setFloat("minRatio", item.minRatio)
+            co.setStr("grade", item.grade)
+            co.setStr("required", item.requiredGrade)
+            co.setBool("pass", item.passed)
+            cArr.push(co)
+        }
+        aArr = json.array()
+        for j in range(len(apca)) {
+            ai = apca[j]
+            if !ai.passed { tPassed = false; failedChecks += 1 }
+            ao = json.object()
+            ao.setStr("token", ai.token)
+            ao.setFloat("lc", round1(ai.lc))
+            ao.setFloat("absLc", round1(ai.absLc))
+            ao.setFloat("minLc", ai.minLc)
+            ao.setStr("grade", ai.grade)
+            ao.setBool("pass", ai.passed)
+            aArr.push(ao)
+        }
+        cvdArr = json.array()
+        for j in range(len(cvd)) {
+            ci = cvd[j]
+            if !ci.passed { tPassed = false; failedChecks += 1 }
+            vo = json.object()
+            vo.setStr("cvd", ci.cvdType)
+            vo.setStr("token", ci.token)
+            vo.setStr("simFg", ci.simFg)
+            vo.setStr("simBg", ci.simBg)
+            vo.setFloat("ratio", round1(ci.ratio))
+            vo.setBool("pass", ci.passed)
+            cvdArr.push(vo)
+        }
+        to = json.object()
+        to.setStr("id", t.id)
+        to.setStr("name", t.name)
+        to.setStr("mode", t.mode)
+        to.setInt("ansiCount", len(t.ansi))
+        to.setBool("pass", tPassed)
+        to.set("checks", cArr)
+        to.set("apca", aArr)
+        to.set("cvd", cvdArr)
+        themeArr.push(to)
+    }
+    root.setBool("pass", failedChecks == 0)
+    root.setInt("totalChecks", totalChecks)
+    root.setInt("passedChecks", passedChecks)
+    root.setInt("failedChecks", failedChecks)
+    root.set("themes", themeArr)
+    return root.stringify()
+}

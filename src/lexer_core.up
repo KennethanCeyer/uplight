@@ -1,0 +1,384 @@
+# uplight/src/lexer_core.up: Zero-regex byte-scanning lexer primitives, UTF-8 identifiers, raw/nested comments, and regex/generic lookahead
+
+import LexState from state_stack
+
+class CodeToken {
+    line: int
+    kind: str
+    start: int
+    end: int
+    text: str
+    lang: str
+
+    func init(line: int, kind: str, start: int, end: int, text: str) {
+        this.line = line
+        this.kind = kind
+        this.start = start
+        this.end = end
+        this.text = text
+        this.lang = ""
+    }
+}
+
+func makeToken(line: int, kind: str, start: int, end: int, text: str, lang: str) -> CodeToken {
+    tk = CodeToken(line, kind, start, end, text)
+    tk.lang = lang
+    return tk
+}
+
+func kindToId(kind: str) -> int {
+    if kind == "plain" { return 0 }
+    if kind == "keyword" { return 1 }
+    if kind == "type" { return 2 }
+    if kind == "func" { return 3 }
+    if kind == "string" { return 4 }
+    if kind == "number" { return 5 }
+    if kind == "property" { return 6 }
+    if kind == "decorator" { return 7 }
+    if kind == "operator" { return 8 }
+    if kind == "comment" { return 9 }
+    if kind == "tag" { return 10 }
+    if kind == "regex" { return 11 }
+    if kind == "diff-add" { return 12 }
+    if kind == "diff-del" { return 13 }
+    if kind == "diff-hunk" { return 14 }
+    return 15
+}
+
+func idToKind(id: int) -> str {
+    if id == 0 { return "plain" }
+    if id == 1 { return "keyword" }
+    if id == 2 { return "type" }
+    if id == 3 { return "func" }
+    if id == 4 { return "string" }
+    if id == 5 { return "number" }
+    if id == 6 { return "property" }
+    if id == 7 { return "decorator" }
+    if id == 8 { return "operator" }
+    if id == 9 { return "comment" }
+    if id == 10 { return "tag" }
+    if id == 11 { return "regex" }
+    if id == 12 { return "diff-add" }
+    if id == 13 { return "diff-del" }
+    if id == 14 { return "diff-hunk" }
+    return "variable"
+}
+
+func isByteSpace(b: int) -> bool { return b == 32 || b == 9 || b == 13 }
+func isByteDigit(b: int) -> bool { return b >= 48 && b <= 57 }
+func isByteUpper(b: int) -> bool { return b >= 65 && b <= 90 }
+func isByteLower(b: int) -> bool { return b >= 97 && b <= 122 }
+func isByteHex(b: int) -> bool {
+    return isByteDigit(b) || (b >= 65 && b <= 70) || (b >= 97 && b <= 102)
+}
+func isByteIdentStart(b: int) -> bool {
+    return isByteUpper(b) || isByteLower(b) || b == 95 || b == 36 || b >= 128
+}
+func isByteIdentCont(b: int) -> bool {
+    return isByteIdentStart(b) || isByteDigit(b)
+}
+
+func sliceRange(s: str, start: int, end: int) -> str {
+    if end <= start { return "" }
+    return s.slice(start, end)
+}
+
+func findSubstrFrom(s: str, needle: str, fromIdx: int) -> int {
+    n = len(s)
+    m = len(needle)
+    if m == 0 || fromIdx < 0 || fromIdx + m > n { return -1 }
+    first = needle.byteAt(0)
+    limit = n - m + 1
+    i = fromIdx
+    while i < limit {
+        if s.byteAt(i) == first {
+            matched = true
+            k = 1
+            while k < m {
+                if s.byteAt(i + k) != needle.byteAt(k) {
+                    matched = false
+                    break
+                }
+                k += 1
+            }
+            if matched { return i }
+        }
+        i += 1
+    }
+    return -1
+}
+
+func findSubstrCI(s: str, lowerNeedle: str, fromIdx: int) -> int {
+    low = s.toLower()
+    return findSubstrFrom(low, lowerNeedle, fromIdx)
+}
+
+func isPascalCase(word: str) -> bool {
+    n = len(word)
+    if n == 0 || !isByteUpper(word.byteAt(0)) { return false }
+    if n == 1 { return true }
+    i = 1
+    while i < n {
+        if isByteLower(word.byteAt(i)) { return true }
+        i += 1
+    }
+    return false
+}
+
+func isPythonStringPrefixByte(b: int) -> bool {
+    return b == 114 || b == 82 || b == 102 || b == 70 || b == 98 || b == 66 || b == 117 || b == 85
+}
+
+func scanSimpleQuoted(line: str, start: int, quoteByte: int, sqlDoubleEscape: bool, noBackslash: bool) -> int {
+    n = len(line)
+    j = start + 1
+    while j < n {
+        bj = line.byteAt(j)
+        if sqlDoubleEscape && quoteByte == 39 && bj == 39 && j + 1 < n && line.byteAt(j + 1) == 39 {
+            j += 2
+            continue
+        }
+        if !noBackslash && bj == 92 && j + 1 < n {
+            j += 2
+            continue
+        }
+        if bj == quoteByte { return j + 1 }
+        j += 1
+    }
+    return n
+}
+
+func scanBashDoubleQuoted(line: str, start: int) -> int {
+    n = len(line)
+    j = start + 1
+    while j < n {
+        bj = line.byteAt(j)
+        if bj == 92 && j + 1 < n { j += 2; continue }
+        if bj == 36 && j + 1 < n && line.byteAt(j + 1) == 40 {
+            j += 2
+            depth = 1
+            while j < n && depth > 0 {
+                cb = line.byteAt(j)
+                if cb == 40 { depth += 1; j += 1 }
+                else if cb == 41 { depth -= 1; j += 1 }
+                else if cb == 34 { j = scanBashDoubleQuoted(line, j) }
+                else if cb == 39 { j = scanSimpleQuoted(line, j, 39, false, true) }
+                else { j += 1 }
+            }
+            continue
+        }
+        if bj == 34 { return j + 1 }
+        j += 1
+    }
+    return n
+}
+
+func scanNestedBlockComment(line: str, start: int, nested: bool, st: LexState) -> int {
+    n = len(line)
+    j = start
+    while j < n {
+        b = line.byteAt(j)
+        if nested && b == 47 && j + 1 < n && line.byteAt(j + 1) == 42 {
+            st.depth += 1
+            j += 2
+            continue
+        }
+        if b == 42 && j + 1 < n && line.byteAt(j + 1) == 47 {
+            st.depth -= 1
+            j += 2
+            if st.depth <= 0 {
+                st.mode = 0
+                st.depth = 0
+                return j
+            }
+            continue
+        }
+        j += 1
+    }
+    return n
+}
+
+func scanRustRawBody(line: str, start: int, hashes: int, st: LexState) -> int {
+    n = len(line)
+    j = start
+    while j < n {
+        if line.byteAt(j) == 34 {
+            matched = true
+            k = 0
+            while k < hashes {
+                if j + 1 + k >= n || line.byteAt(j + 1 + k) != 35 {
+                    matched = false
+                    break
+                }
+                k += 1
+            }
+            if matched {
+                st.mode = 0
+                st.rawCount = 0
+                return j + 1 + hashes
+            }
+        }
+        j += 1
+    }
+    return n
+}
+
+func tryStartRustRawString(line: str, start: int, st: LexState) -> int {
+    n = len(line)
+    j = start
+    if j < n && line.byteAt(j) == 98 { j += 1 }
+    if j >= n || line.byteAt(j) != 114 { return -1 }
+    j += 1
+    hashes = 0
+    while j < n && line.byteAt(j) == 35 { hashes += 1; j += 1 }
+    if j >= n || line.byteAt(j) != 34 { return -1 }
+    st.mode = 6
+    st.rawCount = hashes
+    res = scanRustRawBody(line, j + 1, hashes, st)
+    if len(line) < 0 { return -1 }
+    return res
+}
+
+func scanLuaLongBody(line: str, start: int, eqCount: int, st: LexState) -> int {
+    n = len(line)
+    j = start
+    while j < n {
+        if line.byteAt(j) == 93 {
+            k = 0
+            while k < eqCount && j + 1 + k < n && line.byteAt(j + 1 + k) == 61 { k += 1 }
+            if k == eqCount && j + 1 + k < n && line.byteAt(j + 1 + k) == 93 {
+                st.mode = 0
+                st.rawCount = 0
+                return j + 2 + eqCount
+            }
+        }
+        j += 1
+    }
+    return n
+}
+
+func tryStartLuaLongBracket(line: str, start: int, isComment: bool, st: LexState) -> int {
+    n = len(line)
+    if start >= n || line.byteAt(start) != 91 { return -1 }
+    j = start + 1
+    eqCount = 0
+    while j < n && line.byteAt(j) == 61 { eqCount += 1; j += 1 }
+    if j >= n || line.byteAt(j) != 91 { return -1 }
+    modeVal = 6
+    if isComment { modeVal = 7 }
+    st.mode = modeVal
+    st.rawCount = eqCount
+    res = scanLuaLongBody(line, j + 1, eqCount, st)
+    if len(line) < 0 { return -1 }
+    return res
+}
+
+func tryStartCppRawString(line: str, start: int, st: LexState) -> int {
+    n = len(line)
+    if start + 2 >= n || line.byteAt(start) != 82 || line.byteAt(start + 1) != 34 { return -1 }
+    j = start + 2
+    lim = start + 18
+    if lim > n { lim = n }
+    while j < lim && line.byteAt(j) != 40 {
+        b = line.byteAt(j)
+        if isByteSpace(b) || b == 92 || b == 41 { return -1 }
+        j += 1
+    }
+    if j >= n || line.byteAt(j) != 40 { return -1 }
+    delim = sliceRange(line, start + 2, j)
+    closeSeq = ")" + delim + "\""
+    closeIdx = findSubstrFrom(line, closeSeq, j + 1)
+    if closeIdx < 0 {
+        st.mode = 8
+        st.rawDelim = closeSeq
+        return n
+    }
+    return closeIdx + len(closeSeq)
+}
+
+func scanRegexLiteral(line: str, start: int) -> int {
+    n = len(line)
+    j = start + 1
+    inClass = false
+    while j < n {
+        b = line.byteAt(j)
+        if b == 92 && j + 1 < n { j += 2; continue }
+        if b == 91 { inClass = true; j += 1; continue }
+        if b == 93 { inClass = false; j += 1; continue }
+        if !inClass && b == 47 {
+            j += 1
+            while j < n && isByteLower(line.byteAt(j)) { j += 1 }
+            return j
+        }
+        j += 1
+    }
+    return n
+}
+
+# Returns: 1 = valid generic arg list, 0 = not generic, -1 = no '>' seen up to lookahead limit
+func checkGenericArgList(line: str, start: int) -> int {
+    n = len(line)
+    if start + 1 >= n || line.byteAt(start) != 60 { return 0 }
+    b1 = line.byteAt(start + 1)
+    if b1 == 61 || b1 == 60 || b1 == 45 || b1 == 32 { return 0 }
+    lim = start + 36
+    if lim > n { lim = n }
+    j = start + 1
+    depth = 1
+    sawIdent = false
+    sawClose = false
+    while j < lim && depth > 0 {
+        b = line.byteAt(j)
+        if isByteIdentStart(b) || isByteDigit(b) { sawIdent = true; j += 1; continue }
+        if b == 60 {
+            depth += 1
+            if depth > 2 { return -1 }
+            j += 1
+            continue
+        }
+        if b == 62 { sawClose = true; depth -= 1; j += 1; continue }
+        if b == 44 || b == 32 || b == 58 || b == 46 || b == 91 || b == 93 || b == 63 || b == 38 || b == 124 || b == 39 {
+            if (b == 38 || b == 124) && j + 1 < lim && line.byteAt(j + 1) == b { return 0 }
+            j += 1
+            continue
+        }
+        return 0
+    }
+    if depth == 0 && sawIdent { return 1 }
+    if !sawClose { return -1 }
+    return 0
+}
+
+func scanNumberToken(line: str, start: int, lid: int) -> int {
+    n = len(line)
+    j = start + 1
+    b = line.byteAt(start)
+    if b == 48 && j < n {
+        b1 = line.byteAt(j)
+        if b1 == 120 || b1 == 88 || b1 == 98 || b1 == 66 || b1 == 111 || b1 == 79 { j += 1 }
+    }
+    while j < n {
+        bj = line.byteAt(j)
+        if isByteHex(bj) || bj == 95 || bj == 37 { j += 1; continue }
+        if bj == 46 && j + 1 < n && isByteDigit(line.byteAt(j + 1)) { j += 1; continue }
+        break
+    }
+    if lid == 16 || lid == 2 || lid == 24 || lid == 8 || lid == 7 {
+        while j < n && (isByteLower(line.byteAt(j)) || isByteUpper(line.byteAt(j)) || isByteDigit(line.byteAt(j))) {
+            j += 1
+        }
+    }
+    return j
+}
+
+func isRegexTriggerKeyword(word: str) -> bool {
+    return word == "return" || word == "case" || word == "throw" || word == "typeof" || word == "in" || word == "of" || word == "await" || word == "yield" || word == "new" || word == "else"
+}
+
+func isOperatorBreak(b: int) -> bool {
+    if isByteSpace(b) || isByteDigit(b) || isByteIdentStart(b) { return true }
+    if b == 34 || b == 39 || b == 96 || b == 64 || b == 35 { return true }
+    if b == 47 || b == 45 || b == 60 || b == 62 || b == 123 || b == 125 { return true }
+    if b == 40 || b == 41 || b == 91 || b == 93 || b == 44 || b == 59 { return true }
+    return false
+}

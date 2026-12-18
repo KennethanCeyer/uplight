@@ -13,7 +13,7 @@ up lint src/ tests/
 echo "[3/6] Running native tests with >=95% LLVM coverage..."
 up test --coverage --min-coverage 95 --no-cache tests/
 
-echo "[4/6] Building -O3 native binary & verifying WCAG 2.1 AA/AAA contrast gate..."
+echo "[4/6] Building -O3 native binary & verifying WCAG/APCA/CVD gate + 100KB <50ms benchmark..."
 mkdir -p dist
 up build -O3 -o dist/uplight src/main.up
 ./dist/uplight --version
@@ -21,8 +21,10 @@ up build -O3 -o dist/uplight src/main.up
 NO_COLOR=1 ./dist/uplight --audit
 ./dist/uplight check-contrast --json | grep -q '"pass":true'
 ./dist/uplight export --format css | grep -q -- '--ul-bg-canvas:'
+./dist/uplight bench
+./dist/uplight bench --json | grep -q '"pass":true'
 
-echo "[5/6] Exporting all 43 theme files & syncing assets..."
+echo "[5/6] Exporting all 68 theme files & syncing assets..."
 ./dist/uplight --export themes
 ./dist/uplight --languages
 node scripts/sync-assets.mjs

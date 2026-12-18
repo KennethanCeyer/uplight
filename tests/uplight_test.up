@@ -1,115 +1,64 @@
-# uplight/tests/uplight_test.up: Comprehensive tests for UpLight WCAG contrast, OKLCH, all 12 exporters, tokenizer edge cases, and CLI
+# uplight/tests/uplight_test.up: Core palette, color math (RGB/HSL/OKLCH/ANSI-256), theme resolution, and full 68-file directory export
 
 import file
 import path
-import json
-import UpLightTheme, allUpLightThemes, findUpLightTheme, auditThemeContrast, evaluateThemeContrast, parseHexColor, contrastRatio, contrastGrade, formatDecimal1, formatDecimal3, rgbToHslString, rgbToOklchString, hexWithoutHash, tokenColorForKind from palette
-import exportUptermColorTheme, exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportITerm2Colors, exportWindowsTerminalBundle, exportJetBrainsIcls, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportHelixToml, exportCssVariablesAll, exportDesignTokensJson, exportContrastReportJson, supportedExportFormats, exportThemeByFormat, exportTermrecBundleJson, exportJsModule, exportJsTypes, exportAllThemesToDir from exporters
-import CodeToken, supportedLanguages, resolveLanguage, detectLanguageFromPath, tokenizeLine, tokenizeSource, escapeHtmlText, renderAnsiHighlight, renderHtmlHighlight from tokenizer
-import execCli, editDistance, suggestCommand, uplightVersion from cli
+import UpLightTheme, allUpLightThemes, findUpLightTheme, tokenColorForKind, tokenCssVarForKind from palette
+import parseHexColor, hexWithoutHash, rgbToHex, rgbToHslString, rgbToOklchString, rgbToAnsi256, formatDecimal1, formatDecimal3, round1, linearToSrgbChannel from color_math
+import exportAllThemesToDir from exporters
 
-func joinTokenTexts(toks: List<CodeToken>) -> str {
-    parts: List<str> = []
-    for i in range(len(toks)) {
-        parts.push(toks[i].text)
-    }
-    return parts.join("")
-}
-
-func findTokenKind(toks: List<CodeToken>, target: str) -> str {
-    for i in range(len(toks)) {
-        if toks[i].text == target { return toks[i].kind }
-    }
-    return ""
-}
-
-func findTokenKindOnLine(toks: List<CodeToken>, lineNo: int, target: str) -> str {
-    for i in range(len(toks)) {
-        if toks[i].line == lineNo && toks[i].text == target { return toks[i].kind }
-    }
-    return ""
-}
-
-test "all 4 UpLight variants pass WCAG 2.1 AA/AAA contrast pairs and 16 ANSI checks" {
-    themes = allUpLightThemes()
-    assert len(themes) == 4
-    for i in range(len(themes)) {
-        t = themes[i]
-        checks = evaluateThemeContrast(t)
-        assert len(checks) == 26
-        for j in range(len(checks)) {
-            c = checks[j]
-            assert c.passed
-            assert c.ratio >= 4.5
-            if c.requiredGrade == "AAA" {
-                assert c.ratio >= 7.0
-                assert c.grade == "AAA"
-            }
-        }
-        issues = auditThemeContrast(t)
-        assert len(issues) == 0
-        assert len(t.ansi) == 16
-        assert len(t.swatches()) == 40
-        # Verify critical pairs explicitly: canvas vs ink, comment, keyword, string, warning, error
-        assert contrastRatio(t.textPrimary, t.bgCanvas) >= 16.0
-        assert contrastRatio(t.textSecondary, t.bgCanvas) >= 7.0
-        assert contrastRatio(t.synComment, t.bgCanvas) >= 4.5
-        assert contrastRatio(t.synKeyword, t.bgCanvas) >= 4.5
-        assert contrastRatio(t.synString, t.bgCanvas) >= 4.5
-        assert contrastRatio(t.statusWarning, t.bgCanvas) >= 4.5
-        assert contrastRatio(t.statusError, t.bgCanvas) >= 4.5
-    }
-
-    # Regression guard: a low-contrast broken theme MUST fail auditThemeContrast
-    broken = UpLightTheme("broken", "Broken", "dark", "Bad contrast")
-    broken.synComment = "#181B22"
-    broken.statusError = "#22252E"
-    broken.ansi = ["#000000"]
-    brokenIssues = auditThemeContrast(broken)
-    assert len(brokenIssues) >= 3
-
-    brokenReport = json.parse(exportContrastReportJson([broken]))
-    assert brokenReport.isValid()
-    assert !brokenReport.get("pass").asBool()
-    assert brokenReport.get("failedChecks").asInt() >= 2
-}
-
-test "color math parsing RGB, HSL, OKLCH, contrastGrade, and tokenColorForKind" {
+test "color math parsing RGB, HEX, HSL, OKLCH, ANSI-256, and decimal formatting" {
     c = parseHexColor("#60A5FA")
     assert c.r == 96
     assert c.g == 165
     assert c.b == 250
     assert c.toRgbString() == "rgb(96, 165, 250)"
+    assert c.toHexString() == "#60A5FA"
     assert c.toFloatR() > 0.37 && c.toFloatR() < 0.38
+    assert rgbToHex(0, 128, 255) == "#0080FF"
     assert hexWithoutHash("#60A5FA") == "60a5fa"
     assert hexWithoutHash("abcdef") == "abcdef"
     assert parseHexColor("#12").r == 0
-    hsl = rgbToHslString("#60A5FA")
-    assert hsl.startsWith("hsl(")
+
+    assert rgbToHslString("#60A5FA").startsWith("hsl(")
     assert rgbToHslString("#FFFFFF").startsWith("hsl(0, 0%")
     assert rgbToHslString("#15803D").startsWith("hsl(")
     assert rgbToHslString("#DC2626").startsWith("hsl(")
+    assert rgbToHslString("#FF0088").startsWith("hsl(")
 
-    # OKLCH formatting and edge cases (achromatic black/white + saturated colors)
-    okKey = rgbToOklchString("#6EB8FF")
-    assert okKey.startsWith("oklch(") && okKey.endsWith(")")
+    assert rgbToOklchString("#6EB8FF").startsWith("oklch(")
     assert rgbToOklchString("#000000") == "oklch(0.0% 0.000 0)"
     assert rgbToOklchString("#FFFFFF") == "oklch(100.0% 0.000 0)"
     assert rgbToOklchString("#F7969B").startsWith("oklch(")
     assert rgbToOklchString("#A6E89F").startsWith("oklch(")
+
     assert formatDecimal1(7.04) == "7.0"
+    assert formatDecimal1(-95.36) == "-95.4"
+    assert round1(-12.34) == -12.3
     assert formatDecimal3(0.005) == "0.005"
     assert formatDecimal3(0.05) == "0.050"
     assert formatDecimal3(-0.1) == "0.000"
+    assert linearToSrgbChannel(-0.1) == 0.0
+    assert linearToSrgbChannel(1.5) == 1.0
+    assert linearToSrgbChannel(0.001) > 0.0
 
-    assert contrastRatio("#FFFFFF", "#000000") > 20.9
-    assert contrastRatio("#000000", "#FFFFFF") > 20.9
-    assert contrastGrade(7.5) == "AAA"
-    assert contrastGrade(4.5) == "AA"
-    assert contrastGrade(3.2) == "AA-Large"
-    assert contrastGrade(2.1) == "FAIL"
+    # ANSI 256 mapping (black, white, mid-gray, vivid colors)
+    assert rgbToAnsi256(parseHexColor("#000000")) == 16
+    assert rgbToAnsi256(parseHexColor("#FFFFFF")) == 231
+    assert rgbToAnsi256(parseHexColor("#808080")) >= 232 && rgbToAnsi256(parseHexColor("#808080")) <= 255
+    assert rgbToAnsi256(parseHexColor("#6EB8FF")) >= 16 && rgbToAnsi256(parseHexColor("#6EB8FF")) <= 231
+}
+
+test "theme resolution, swatch completeness, and token color/CSS var mapping" {
+    all = allUpLightThemes()
+    assert len(all) == 4
+    assert findUpLightTheme("uplight-dark").id == "uplight-dark"
+    assert findUpLightTheme("light").id == "uplight-light"
+    assert findUpLightTheme("dusk").id == "uplight-dusk"
+    assert findUpLightTheme("paper").id == "uplight-paper"
+    assert findUpLightTheme("unknown").id == "uplight-dark"
 
     dk = findUpLightTheme("uplight-dark")
+    assert len(dk.swatches()) == 40
     assert tokenColorForKind(dk, "keyword") == dk.synKeyword
     assert tokenColorForKind(dk, "type") == dk.synType
     assert tokenColorForKind(dk, "func") == dk.synFunc
@@ -117,459 +66,54 @@ test "color math parsing RGB, HSL, OKLCH, contrastGrade, and tokenColorForKind" 
     assert tokenColorForKind(dk, "number") == dk.synNumber
     assert tokenColorForKind(dk, "property") == dk.synProperty
     assert tokenColorForKind(dk, "decorator") == dk.synDecorator
+    assert tokenColorForKind(dk, "regex") == dk.synDecorator
     assert tokenColorForKind(dk, "operator") == dk.synOperator
     assert tokenColorForKind(dk, "comment") == dk.synComment
     assert tokenColorForKind(dk, "tag") == dk.synTag
+    assert tokenColorForKind(dk, "diff-add") == dk.diffAdded
+    assert tokenColorForKind(dk, "diff-del") == dk.diffDeleted
+    assert tokenColorForKind(dk, "diff-hunk") == dk.diffModified
     assert tokenColorForKind(dk, "variable") == dk.textPrimary
+
+    assert tokenCssVarForKind("keyword") == "var(--ul-syn-keyword)"
+    assert tokenCssVarForKind("type") == "var(--ul-syn-type)"
+    assert tokenCssVarForKind("func") == "var(--ul-syn-func)"
+    assert tokenCssVarForKind("string") == "var(--ul-syn-string)"
+    assert tokenCssVarForKind("number") == "var(--ul-syn-number)"
+    assert tokenCssVarForKind("property") == "var(--ul-syn-property)"
+    assert tokenCssVarForKind("decorator") == "var(--ul-syn-decorator)"
+    assert tokenCssVarForKind("regex") == "var(--ul-syn-decorator)"
+    assert tokenCssVarForKind("operator") == "var(--ul-syn-operator)"
+    assert tokenCssVarForKind("comment") == "var(--ul-syn-comment)"
+    assert tokenCssVarForKind("tag") == "var(--ul-syn-tag)"
+    assert tokenCssVarForKind("diff-add") == "var(--ul-status-success)"
+    assert tokenCssVarForKind("diff-del") == "var(--ul-status-error)"
+    assert tokenCssVarForKind("diff-hunk") == "var(--ul-status-info)"
+    assert tokenCssVarForKind("variable") == "var(--ul-text-primary)"
 }
 
-test "findUpLightTheme resolves dark, light, dusk, paper and fallback" {
-    assert findUpLightTheme("uplight-dark").id == "uplight-dark"
-    assert findUpLightTheme("light").id == "uplight-light"
-    assert findUpLightTheme("dusk").id == "uplight-dusk"
-    assert findUpLightTheme("paper").id == "uplight-paper"
-    assert findUpLightTheme("unknown").id == "uplight-dark"
-}
-
-test "all target exporters emit valid syntax, OKLCH tokens, contrast JSON, and format dispatcher" {
-    dk = findUpLightTheme("uplight-dark")
-    lt = findUpLightTheme("uplight-light")
-
-    ct = exportUptermColorTheme(dk)
-    assert ct.contains("id = uplight-dark")
-    assert ct.contains("ansi15 = #F7FAFE")
-
-    us = json.parse(exportUpStudioJson(dk))
-    assert us.isValid()
-    assert us.get("id").asStr() == "uplight-dark"
-    assert us.get("ui").get("bgCanvas").asStr() == "#0A0C10"
-    assert us.get("syntax").get("keyword").asStr() == "#6EB8FF"
-    assert us.get("syntax").get("func").asStr() == "#7FE5F2"
-    assert us.get("syntax").get("type").asStr() == "#7BE5C2"
-
-    vs = json.parse(exportVsCodeTheme(lt))
-    assert vs.isValid()
-    assert vs.get("type").asStr() == "light"
-    assert vs.get("colors").get("editor.background").asStr() == "#FFFFFF"
-
-    pkg = json.parse(exportVsCodePackageManifest())
-    assert pkg.isValid()
-    assert pkg.get("contributes").get("themes").len() == 4
-
-    iterm = exportITerm2Colors(dk)
-    assert iterm.contains("<plist version=\"1.0\">")
-    assert iterm.contains("Ansi 15 Color")
-    assert iterm.contains("Background Color")
-
-    wt = json.parse(exportWindowsTerminalBundle())
-    assert wt.isValid()
-    assert wt.get("schemes").len() == 4
-
-    jbDark = exportJetBrainsIcls(dk)
-    assert jbDark.contains("parent_scheme=\"Darcula\"")
-    jbLight = exportJetBrainsIcls(lt)
-    assert jbLight.contains("parent_scheme=\"Default\"")
-
-    assert exportGhosttyTheme(dk).contains("palette = 15=")
-    assert exportAlacrittyToml(dk).contains("[colors.bright]")
-    assert exportKittyConf(dk).contains("color15 ")
-    hx = exportHelixToml(dk)
-    assert hx.contains("\"ui.background\"")
-    assert hx.contains("\"keyword\" = { fg = \"#6EB8FF\" }")
-    assert exportCssVariablesAll().contains(":root[data-uplight=\"uplight-dark\"]")
-    assert exportCssVariablesAll().contains("--ul-ansi-15:")
-    assert exportCssVariablesAll().contains("[data-theme=\"dark\"]")
-
-    tokRaw = exportDesignTokensJson()
-    tok = json.parse(tokRaw)
-    assert tok.isValid()
-    assert tok.get("themes").len() == 4
-    assert tokRaw.contains("\"oklch\":\"oklch(")
-    assert tokRaw.contains("\"inkGrade\":\"AAA\"")
-
-    rep = json.parse(exportContrastReportJson(allUpLightThemes()))
-    assert rep.isValid()
-    assert rep.get("pass").asBool()
-    assert rep.get("totalChecks").asInt() == 104
-    assert rep.get("failedChecks").asInt() == 0
-
-    fmts = supportedExportFormats()
-    assert len(fmts) == 12
-    for i in range(len(fmts)) {
-        assert len(exportThemeByFormat(dk, fmts[i])) > 20
-    }
-    assert exportThemeByFormat(dk, "iterm2").contains("<plist")
-    assert exportThemeByFormat(dk, "colortheme").contains("id = uplight-dark")
-    assert exportThemeByFormat(dk, "unknown-format") == ""
-
-    tr = json.parse(exportTermrecBundleJson())
-    assert tr.isValid()
-    assert tr.get("uplight-dark").get("palette").len() == 16
-    assert tr.get("uplight-light").get("mode").asStr() == "light"
-
-    jsMod = exportJsModule()
-    assert jsMod.contains("export const UPLIGHT_DARK")
-    assert jsMod.contains("export function toTermrecTheme")
-    assert exportJsTypes().contains("export interface UpLightThemeSpec")
-}
-
-test "exportAllThemesToDir writes all 43 theme files cleanly to temp dir" {
-    outDir = path.join(file.tempDir(), "uplight_export_test")
+test "exportAllThemesToDir writes all 68 target theme files cleanly to temp dir" {
+    outDir = path.join(file.tempDir(), "uplight_export_68_test")
     n = exportAllThemesToDir(outDir)
-    assert n == 43
+    assert n == 68
     assert file.exists(path.join(outDir, "upterm/uplight-dark.colortheme"))
-    assert file.exists(path.join(outDir, "upterm/uplight-light.colortheme"))
-    assert file.exists(path.join(outDir, "iterm2/UpLight-Dark.itermcolors"))
+    assert file.exists(path.join(outDir, "upstudio/uplight-dark.json"))
     assert file.exists(path.join(outDir, "vscode/uplight-dark-color-theme.json"))
     assert file.exists(path.join(outDir, "vscode/package.json"))
-    assert file.exists(path.join(outDir, "windows-terminal/uplight.json"))
+    assert file.exists(path.join(outDir, "iterm2/UpLight-Dark.itermcolors"))
     assert file.exists(path.join(outDir, "jetbrains/UpLight-Dark.icls"))
     assert file.exists(path.join(outDir, "helix/uplight-dark.toml"))
+    assert file.exists(path.join(outDir, "neovim/uplight-dark.lua"))
+    assert file.exists(path.join(outDir, "vim/uplight-dark.vim"))
+    assert file.exists(path.join(outDir, "tmtheme/UpLight-Dark.tmTheme"))
+    assert file.exists(path.join(outDir, "zed/uplight.json"))
+    assert file.exists(path.join(outDir, "wezterm/uplight-dark.toml"))
+    assert file.exists(path.join(outDir, "pygments/uplight-dark.css"))
+    assert file.exists(path.join(outDir, "tailwind/uplight-dark.css"))
+    assert file.exists(path.join(outDir, "windows-terminal/uplight.json"))
     assert file.exists(path.join(outDir, "css/uplight.css"))
     assert file.exists(path.join(outDir, "tokens/uplight.json"))
     assert file.exists(path.join(outDir, "termrec/uplight.json"))
     assert file.exists(path.join(outDir, "js/uplight.mjs"))
     assert file.exists(path.join(outDir, "js/uplight.d.ts"))
-}
-
-test "tokenizer language resolution, path detection, and lossless single-line scanning" {
-    langs = supportedLanguages()
-    assert len(langs) == 15
-    assert resolveLanguage("ts") == "typescript"
-    assert resolveLanguage("js") == "upx"
-    assert resolveLanguage("rs") == "rust"
-    assert resolveLanguage("golang") == "go"
-    assert resolveLanguage("py") == "python"
-    assert resolveLanguage("swift") == "swift"
-    assert resolveLanguage("cpp") == "c"
-    assert resolveLanguage("json") == "json"
-    assert resolveLanguage("scss") == "css"
-    assert resolveLanguage("sql") == "sql"
-    assert resolveLanguage("upquery") == "sql"
-    assert resolveLanguage("upq") == "sql"
-    assert resolveLanguage("sh") == "bash"
-    assert resolveLanguage("toml") == "toml"
-    assert resolveLanguage("yml") == "yaml"
-    assert resolveLanguage("htm") == "html"
-    assert resolveLanguage("unknown") == "up"
-
-    assert detectLanguageFromPath("src/main.up") == "up"
-    assert detectLanguageFromPath("web/App.tsx") == "typescript"
-    assert detectLanguageFromPath("queries/report.upquery") == "sql"
-    assert detectLanguageFromPath("Cargo.toml") == "toml"
-    assert detectLanguageFromPath("Makefile") == "up"
-
-    upLine = "@export func open(x: int) -> bool { return this.ok && true } # note"
-    upToks = tokenizeLine(upLine, "up")
-    assert joinTokenTexts(upToks) == upLine
-    assert findTokenKind(upToks, "@export") == "decorator"
-    assert findTokenKind(upToks, "func") == "keyword"
-    assert findTokenKind(upToks, "open") == "func"
-    assert findTokenKind(upToks, "int") == "type"
-    assert findTokenKind(upToks, "this") == "number"
-    assert findTokenKind(upToks, "ok") == "property"
-    assert findTokenKind(upToks, "# note") == "comment"
-
-    rsLine = "#[derive(Debug)] pub fn demo(x: u8) { println!(\"hi\\n\"); }"
-    rsToks = tokenizeLine(rsLine, "rust")
-    assert joinTokenTexts(rsToks) == rsLine
-    assert findTokenKind(rsToks, "#[derive(Debug)]") == "decorator"
-    assert findTokenKind(rsToks, "pub") == "keyword"
-    assert findTokenKind(rsToks, "u8") == "type"
-    assert findTokenKind(rsToks, "println!") == "decorator"
-
-    cLine = "#include <stdint.h> // 0xFF"
-    cToks = tokenizeLine(cLine, "c")
-    assert joinTokenTexts(cToks) == cLine
-    assert findTokenKind(cToks, "#include") == "decorator"
-    assert findTokenKind(cToks, "// 0xFF") == "comment"
-
-    cNum = "const uint32_t m = 0xFF;"
-    cNumToks = tokenizeLine(cNum, "c")
-    assert findTokenKind(cNumToks, "const") == "keyword"
-    assert findTokenKind(cNumToks, "uint32_t") == "type"
-    assert findTokenKind(cNumToks, "0xFF") == "number"
-
-    goToks = tokenizeLine("package main // go", "go")
-    assert findTokenKind(goToks, "package") == "keyword"
-    goTypeToks = tokenizeLine("var s string = \"ok\"", "go")
-    assert findTokenKind(goTypeToks, "string") == "type"
-
-    swToks = tokenizeLine("struct StudioSurface { let n = 1 }", "swift")
-    assert findTokenKind(swToks, "struct") == "keyword"
-    assert findTokenKind(swToks, "StudioSurface") == "type"
-
-    cssLine = "@media (min-width: 16px) { --ul-bg: #0A0C10; }"
-    cssToks = tokenizeLine(cssLine, "css")
-    assert joinTokenTexts(cssToks) == cssLine
-    assert findTokenKind(cssToks, "@media") == "keyword"
-    assert findTokenKind(cssToks, "16px") == "number"
-    assert findTokenKind(cssToks, "--ul-bg") == "property"
-    assert findTokenKind(cssToks, "#0A0C10") == "number"
-
-    sqlToks = tokenizeLine("select count(*) from runs -- ok", "sql")
-    assert findTokenKind(sqlToks, "select") == "keyword"
-    assert findTokenKind(sqlToks, "count") == "type"
-    assert findTokenKind(sqlToks, "-- ok") == "comment"
-
-    shToks = tokenizeLine("echo $THEME ${HOME}", "bash")
-    assert findTokenKind(shToks, "echo") == "keyword"
-    assert findTokenKind(shToks, "$THEME") == "property"
-    assert findTokenKind(shToks, "${HOME}") == "property"
-
-    jsonToks = tokenizeLine("  \"keyword\": \"#6EB8FF\"", "json")
-    assert findTokenKind(jsonToks, "\"keyword\"") == "property"
-    assert findTokenKind(jsonToks, "\"#6EB8FF\"") == "string"
-
-    tomlToks = tokenizeLine("[toolchain]", "toml")
-    assert findTokenKind(tomlToks, "[toolchain]") == "tag"
-    tomlKv = tokenizeLine("up = \"0.4.2\"", "toml")
-    assert findTokenKind(tomlKv, "up") == "property"
-
-    yamlToks = tokenizeLine("name: uplight", "yaml")
-    assert findTokenKind(yamlToks, "name") == "property"
-
-    upxToks = tokenizeLine("const el = <Button /> /* inline */", "upx")
-    assert findTokenKind(upxToks, "const") == "keyword"
-    assert findTokenKind(upxToks, "<Button") == "tag"
-    assert findTokenKind(upxToks, "/* inline */") == "comment"
-
-    tsToks = tokenizeLine("const s: string = `hi`;", "typescript")
-    assert findTokenKind(tsToks, "string") == "type"
-}
-
-test "tokenizer edge cases: nested interpolation, raw strings, escapes, SQL/upquery, and comments" {
-    # TypeScript / UPX nested template interpolation + escaped backtick + nested braces/strings
-    tsNested = "const msg = `outer ${wrap(`inner ${\"a}\" + 1}`, { k: 2 })} \\`end`;"
-    tsNestedToks = tokenizeLine(tsNested, "typescript")
-    assert joinTokenTexts(tsNestedToks) == tsNested
-    assert findTokenKind(tsNestedToks, "`outer ${wrap(`inner ${\"a}\" + 1}`, { k: 2 })} \\`end`") == "string"
-
-    # Multi-line UPX template literal
-    upxMulti = "const q = `line1\n${x}\nline3`;"
-    upxMultiToks = tokenizeSource(upxMulti, "upx")
-    assert findTokenKindOnLine(upxMultiToks, 0, "`line1") == "string"
-    assert findTokenKindOnLine(upxMultiToks, 1, "${x}") == "string"
-    assert findTokenKindOnLine(upxMultiToks, 2, "line3`") == "string"
-
-    # Rust raw strings: r"...", r#"..."#, r##"..."##, br#"..."#, and non-raw identifier r/b
-    rsRaw = "let a = r#\"quote \" here \\\"#; let b = br##\"x\"#y\"##; let r = 1;"
-    rsRawToks = tokenizeLine(rsRaw, "rust")
-    assert joinTokenTexts(rsRawToks) == rsRaw
-    assert findTokenKind(rsRawToks, "r#\"quote \" here \\\"#") == "string"
-    assert findTokenKind(rsRawToks, "br##\"x\"#y\"##") == "string"
-    assert findTokenKind(rsRawToks, "r") == "variable"
-
-    # Go backtick raw strings (single-line with backslashes and multi-line)
-    goRaw = "const p = `C:\\dev\\uplight\\`;"
-    goRawToks = tokenizeLine(goRaw, "go")
-    assert joinTokenTexts(goRawToks) == goRaw
-    assert findTokenKind(goRawToks, "`C:\\dev\\uplight\\`") == "string"
-
-    goMulti = "s := `raw1\nraw2`"
-    goMultiToks = tokenizeSource(goMulti, "go")
-    assert findTokenKindOnLine(goMultiToks, 0, "`raw1") == "string"
-    assert findTokenKindOnLine(goMultiToks, 1, "raw2`") == "string"
-
-    # SQL / upquery escaped single quotes ('it''s') + block and line comments
-    sqlEdge = "SELECT /* block */ 'it''s ''ok''' FROM themes WHERE name = 'dark' -- tail"
-    sqlEdgeToks = tokenizeLine(sqlEdge, "upquery")
-    assert joinTokenTexts(sqlEdgeToks) == sqlEdge
-    assert findTokenKind(sqlEdgeToks, "SELECT") == "keyword"
-    assert findTokenKind(sqlEdgeToks, "/* block */") == "comment"
-    assert findTokenKind(sqlEdgeToks, "'it''s ''ok'''") == "string"
-    assert findTokenKind(sqlEdgeToks, "-- tail") == "comment"
-
-    # JSON escaped quotes and escaped trailing backslash before closing quote
-    jsonEsc = "  \"path\": \"C:\\\\dir\\\\\\\"file\\\"\""
-    jsonEscToks = tokenizeLine(jsonEsc, "json")
-    assert joinTokenTexts(jsonEscToks) == jsonEsc
-    assert findTokenKind(jsonEscToks, "\"path\"") == "property"
-    assert findTokenKind(jsonEscToks, "\"C:\\\\dir\\\\\\\"file\\\"\"") == "string"
-
-    # Bash nested command substitution $(...) with inner quotes + raw single-quoted string
-    bashEdge = "echo \"hello $(printf \"%s\" 'raw \\n') \\\"ok\\\"\" 'literal \\'"
-    bashEdgeToks = tokenizeLine(bashEdge, "bash")
-    assert joinTokenTexts(bashEdgeToks) == bashEdge
-    assert findTokenKind(bashEdgeToks, "echo") == "keyword"
-    assert findTokenKind(bashEdgeToks, "\"hello $(printf \"%s\" 'raw \\n') \\\"ok\\\"\"") == "string"
-    assert findTokenKind(bashEdgeToks, "'literal \\'") == "string"
-
-    # Up language escaped quotes & comments
-    upEsc = "s = \"a \\\"b\\\" c\\\\\" # end"
-    upEscToks = tokenizeLine(upEsc, "up")
-    assert joinTokenTexts(upEscToks) == upEsc
-    assert findTokenKind(upEscToks, "\"a \\\"b\\\" c\\\\\"") == "string"
-    assert findTokenKind(upEscToks, "# end") == "comment"
-
-    # Python prefixed raw/f-strings and single-triple-quoted docstrings
-    pyPref = "x = fr\"val={n}\" + r'c:\\tmp'"
-    pyPrefToks = tokenizeLine(pyPref, "python")
-    assert joinTokenTexts(pyPrefToks) == pyPref
-    assert findTokenKind(pyPrefToks, "fr\"val={n}\"") == "string"
-    assert findTokenKind(pyPrefToks, "r'c:\\tmp'") == "string"
-
-    pySingleTriple = "s = '''a\nb'''\nraw = r\"\"\"one\"\"\"\nraw2 = r'''m1\nm2'''"
-    pySTToks = tokenizeSource(pySingleTriple, "python")
-    assert findTokenKindOnLine(pySTToks, 0, "'''a") == "string"
-    assert findTokenKindOnLine(pySTToks, 1, "b'''") == "string"
-    assert findTokenKindOnLine(pySTToks, 2, "r\"\"\"one\"\"\"") == "string"
-    assert findTokenKindOnLine(pySTToks, 3, "r'''m1") == "string"
-    assert findTokenKindOnLine(pySTToks, 4, "m2'''") == "string"
-}
-
-test "tokenizer multi-line comments, triple quotes, ANSI and safe HTML highlighting" {
-    blockSrc = "const a = /* c1\nc2\nc3 */ 42;"
-    blockToks = tokenizeSource(blockSrc, "typescript")
-    assert findTokenKindOnLine(blockToks, 0, "const") == "keyword"
-    assert findTokenKindOnLine(blockToks, 1, "c2") == "comment"
-    assert findTokenKindOnLine(blockToks, 2, "42") == "number"
-
-    htmlSrc = "<!-- h1\nh2 -->\n<div class=\"box\">hi</div>"
-    htmlToks = tokenizeSource(htmlSrc, "html")
-    assert findTokenKindOnLine(htmlToks, 0, "<!-- h1") == "comment"
-    assert findTokenKindOnLine(htmlToks, 1, "h2 -->") == "comment"
-    assert findTokenKindOnLine(htmlToks, 2, "<div") == "tag"
-    assert findTokenKindOnLine(htmlToks, 2, "class") == "property"
-
-    pySrc = "def f(x: int):\n    \"\"\"doc1\n    doc2\"\"\"\n    return x"
-    pyToks = tokenizeSource(pySrc, "python")
-    assert findTokenKindOnLine(pyToks, 0, "def") == "keyword"
-    assert findTokenKindOnLine(pyToks, 0, "int") == "type"
-    assert findTokenKindOnLine(pyToks, 1, "\"\"\"doc1") == "string"
-    assert findTokenKindOnLine(pyToks, 2, "    doc2\"\"\"") == "string"
-
-    pySingleDoc = "\"\"\"one-line\"\"\""
-    pySingleToks = tokenizeLine(pySingleDoc, "python")
-    assert findTokenKind(pySingleToks, "\"\"\"one-line\"\"\"") == "string"
-
-    htmlSingleComment = "<!-- one -->"
-    assert findTokenKind(tokenizeLine(htmlSingleComment, "html"), "<!-- one -->") == "comment"
-
-    dk = findUpLightTheme("uplight-dark")
-    ansiOut = renderAnsiHighlight("func f() -> bool { return a && b }", "up", dk)
-    assert ansiOut.contains("\x1b[38;2;110;184;255mfunc\x1b[0m")
-
-    htmlOut = renderHtmlHighlight("<a title=\"x\">a & b</a>", "html", dk)
-    assert htmlOut.contains("&lt;a")
-    assert htmlOut.contains("&quot;x&quot;")
-    assert htmlOut.contains("&amp;")
-    assert !htmlOut.contains("&amp;lt;")
-    assert !htmlOut.contains("&amp;amp;")
-    assert escapeHtmlText("plain") == "plain"
-}
-
-test "CLI commands: --version, export --format, check-contrast --json, NO_COLOR, and typo suggestions" {
-    # Help & version
-    hRes = execCli(["uplight"], false)
-    assert hRes.exitCode == 0
-    assert hRes.output.contains("check-contrast")
-    assert hRes.output.contains("NO_COLOR")
-
-    hFlag = execCli(["uplight", "--help"], false)
-    assert hFlag.exitCode == 0
-
-    vRes = execCli(["uplight", "--version"], false)
-    assert vRes.exitCode == 0
-    assert vRes.output == "uplight " + uplightVersion()
-
-    vJson = execCli(["uplight", "version", "--json"], false)
-    assert vJson.exitCode == 0
-    vp = json.parse(vJson.output)
-    assert vp.isValid()
-    assert vp.get("version").asStr() == uplightVersion()
-
-    # list & languages (plain + json)
-    lRes = execCli(["uplight", "list"], false)
-    assert lRes.exitCode == 0 && lRes.output.contains("uplight-dark")
-    lJson = execCli(["uplight", "--list", "--json"], false)
-    assert lJson.exitCode == 0 && json.parse(lJson.output).len() == 4
-
-    lgRes = execCli(["uplight", "languages"], false)
-    assert lgRes.exitCode == 0 && lgRes.output.contains("typescript")
-    lgJson = execCli(["uplight", "languages", "--json"], false)
-    assert lgJson.exitCode == 0 && json.parse(lgJson.output).len() == 15
-
-    # check-contrast (plain with color, plain with NO_COLOR, single theme, and --json)
-    ccColor = execCli(["uplight", "check-contrast"], false)
-    assert ccColor.exitCode == 0 && ccColor.output.contains("\x1b[32mPASS\x1b[0m")
-
-    ccNoColor = execCli(["uplight", "check-contrast"], true)
-    assert ccNoColor.exitCode == 0
-    assert ccNoColor.output.contains("PASS uplight-dark")
-    assert !ccNoColor.output.contains("\x1b[")
-
-    ccSingle = execCli(["uplight", "check-contrast", "--theme", "uplight-light", "--no-color"], false)
-    assert ccSingle.exitCode == 0
-    assert ccSingle.output.contains("synKeyword")
-    assert !ccSingle.output.contains("\x1b[")
-
-    ccJson = execCli(["uplight", "check-contrast", "--json"], false)
-    assert ccJson.exitCode == 0
-    ccp = json.parse(ccJson.output)
-    assert ccp.isValid() && ccp.get("pass").asBool() && ccp.get("totalChecks").asInt() == 104
-
-    auditRes = execCli(["uplight", "--audit"], true)
-    assert auditRes.exitCode == 0
-
-    # contrast (plain + json)
-    ctRes = execCli(["uplight", "--contrast", "uplight-dark"], false)
-    assert ctRes.exitCode == 0 && ctRes.output.contains("[AAA]")
-    ctJson = execCli(["uplight", "contrast", "--theme=uplight-light", "--json"], false)
-    assert ctJson.exitCode == 0 && json.parse(ctJson.output).get("pass").asBool()
-
-    # export --format <css|vscode|iterm|alacritty|upterm|json>
-    assert execCli(["uplight", "export", "--format", "css"], false).output.contains("--ul-bg-canvas:")
-    assert execCli(["uplight", "export", "--format=vscode", "--theme=uplight-light"], false).output.contains("\"type\":\"light\"")
-    assert execCli(["uplight", "export", "-f", "iterm"], false).output.contains("<plist")
-    assert execCli(["uplight", "export", "--format", "alacritty"], false).output.contains("[colors.primary]")
-    assert execCli(["uplight", "export", "--format", "upterm"], false).output.contains("id = uplight-dark")
-    assert execCli(["uplight", "export", "--format", "json"], false).output.contains("\"synKeyword\"") || execCli(["uplight", "export", "--format", "json"], false).output.contains("\"keyword\"")
-
-    # export --output to temp file & directory export
-    outFile = path.join(file.tempDir(), "uplight_cli_test.css")
-    expFileRes = execCli(["uplight", "export", "--format", "css", "--output", outFile], false)
-    assert expFileRes.exitCode == 0 && file.exists(outFile)
-
-    outDir = path.join(file.tempDir(), "uplight_cli_dir_test")
-    expDirRes = execCli(["uplight", "export", outDir], false)
-    assert expDirRes.exitCode == 0 && expDirRes.output.contains("43")
-
-    # export bad format with suggestion
-    badFmt = execCli(["uplight", "export", "--format", "vscod"], false)
-    assert badFmt.exitCode == 1 && badFmt.output.contains("Did you mean 'vscode'?")
-
-    # show command
-    shOk = execCli(["uplight", "show", "uplight-dark", "helix"], false)
-    assert shOk.exitCode == 0 && shOk.output.contains("\"ui.background\"")
-    shBad = execCli(["uplight", "show", "uplight-dark", "nope"], false)
-    assert shBad.exitCode == 1
-
-    # highlight respects NO_COLOR and handles missing file / missing arg
-    tmpUp = path.join(file.tempDir(), "uplight_hl_test.up")
-    file.writeAll(tmpUp, "func hi() -> int { return 1 }\n")
-    hlAnsi = execCli(["uplight", "highlight", tmpUp, "uplight-dark", "up"], false)
-    assert hlAnsi.exitCode == 0 && hlAnsi.output.contains("\x1b[38;2;")
-    hlNoColor = execCli(["uplight", "highlight", tmpUp], true)
-    assert hlNoColor.exitCode == 0 && !hlNoColor.output.contains("\x1b[") && hlNoColor.output.contains("func hi()")
-    assert execCli(["uplight", "highlight"], false).exitCode == 1
-    assert execCli(["uplight", "highlight", "/nonexistent/uplight_missing_file.up"], false).exitCode == 1
-
-    # Typo subcommand suggestions & editDistance
-    assert editDistance("", "abc") == 3
-    assert editDistance("abc", "") == 3
-    assert suggestCommand("chek-contrast") == "check-contrast"
-    assert suggestCommand("expot") == "export"
-    assert suggestCommand("--versoin") == "--version"
-    assert suggestCommand("lst") == "list"
-    assert suggestCommand("zzzzzzzzzz") == ""
-
-    typoRes = execCli(["uplight", "chek-contrast"], false)
-    assert typoRes.exitCode == 1
-    assert typoRes.output.contains("unknown command: chek-contrast")
-    assert typoRes.output.contains("Did you mean 'check-contrast'?")
-
-    unknownRes = execCli(["uplight", "zzzzzzzzzz"], false)
-    assert unknownRes.exitCode == 1
-    assert !unknownRes.output.contains("Did you mean")
 }

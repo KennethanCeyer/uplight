@@ -1,26 +1,4 @@
-# uplight/src/palette.up: UpLight color definitions, color math, and WCAG contrast checks
-
-import math
-
-class RgbColor {
-    r: int
-    g: int
-    b: int
-
-    func init(r: int, g: int, b: int) {
-        this.r = clamp(r, 0, 255)
-        this.g = clamp(g, 0, 255)
-        this.b = clamp(b, 0, 255)
-    }
-
-    func toRgbString() -> str {
-        return "rgb(" + str(this.r) + ", " + str(this.g) + ", " + str(this.b) + ")"
-    }
-
-    func toFloatR() -> float { return float(this.r) / 255.0 }
-    func toFloatG() -> float { return float(this.g) / 255.0 }
-    func toFloatB() -> float { return float(this.b) / 255.0 }
-}
+# uplight/src/palette.up: UpLight color theme definitions, 4 official variants, and token color resolution
 
 class PaletteSwatch {
     group: str
@@ -44,7 +22,6 @@ class UpLightTheme {
     mode: str
     tagline: str
 
-    # UI surfaces
     bgChrome: str
     bgCanvas: str
     bgSubtle: str
@@ -60,7 +37,6 @@ class UpLightTheme {
     accentSoft: str
     cursor: str
 
-    # Syntax tokens
     synKeyword: str
     synType: str
     synFunc: str
@@ -73,7 +49,6 @@ class UpLightTheme {
     synVariable: str
     synTag: str
 
-    # Semantic status and diff tokens
     statusError: str
     statusWarning: str
     statusSuccess: str
@@ -82,7 +57,6 @@ class UpLightTheme {
     diffModified: str
     diffDeleted: str
 
-    # 16 ANSI terminal slots (0 to 15)
     ansi: List<str>
 
     func init(id: str, name: str, mode: str, tagline: str) {
@@ -172,171 +146,12 @@ class UpLightTheme {
     }
 }
 
-func hexDigitVal(b: int) -> int {
-    if b >= 48 && b <= 57 { return b - 48 }
-    if b >= 65 && b <= 70 { return b - 55 }
-    if b >= 97 && b <= 102 { return b - 87 }
-    return 0
-}
-
-func parseHexColor(hexStr: str) -> RgbColor {
-    s = hexStr.trim()
-    if s.startsWith("#") {
-        s = s.readN(1, len(s) - 1).toStr()
-    }
-    if len(s) < 6 { return RgbColor(0, 0, 0) }
-    r = hexDigitVal(s.byteAt(0)) * 16 + hexDigitVal(s.byteAt(1))
-    g = hexDigitVal(s.byteAt(2)) * 16 + hexDigitVal(s.byteAt(3))
-    b = hexDigitVal(s.byteAt(4)) * 16 + hexDigitVal(s.byteAt(5))
-    return RgbColor(r, g, b)
-}
-
-func hexWithoutHash(hexStr: str) -> str {
-    s = hexStr.trim()
-    if s.startsWith("#") { return s.readN(1, len(s) - 1).toStr().toLower() }
-    return s.toLower()
-}
-
-func srgbChannelLinear(v: float) -> float {
-    if v <= 0.04045 { return v / 12.92 }
-    return math.pow((v + 0.055) / 1.055, 2.4)
-}
-
-func relativeLuminance(hexStr: str) -> float {
-    c = parseHexColor(hexStr)
-    r = srgbChannelLinear(c.toFloatR())
-    g = srgbChannelLinear(c.toFloatG())
-    b = srgbChannelLinear(c.toFloatB())
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-func contrastRatio(hexA: str, hexB: str) -> float {
-    la = relativeLuminance(hexA)
-    lb = relativeLuminance(hexB)
-    hi = la
-    lo = lb
-    if lb > la {
-        hi = lb
-        lo = la
-    }
-    return (hi + 0.05) / (lo + 0.05)
-}
-
-func contrastGrade(ratio: float) -> str {
-    if ratio >= 7.0 { return "AAA" }
-    if ratio >= 4.5 { return "AA" }
-    if ratio >= 3.0 { return "AA-Large" }
-    return "FAIL"
-}
-
-func round1(v: float) -> float {
-    return float(int(v * 10.0 + 0.5)) / 10.0
-}
-
-func formatDecimal1(v: float) -> str {
-    tenths = int(v * 10.0 + 0.5)
-    whole = tenths / 10
-    frac = tenths - whole * 10
-    return str(whole) + "." + str(frac)
-}
-
-func formatDecimal3(v: float) -> str {
-    clamped = v
-    if clamped < 0.0 { clamped = 0.0 }
-    thou = int(clamped * 1000.0 + 0.5)
-    whole = thou / 1000
-    rem = thou - whole * 1000
-    pad = ""
-    if rem < 10 { pad = "00" }
-    else if rem < 100 { pad = "0" }
-    return str(whole) + "." + pad + str(rem)
-}
-
-func cbrtNonNeg(x: float) -> float {
-    if x <= 0.0 { return 0.0 }
-    return math.pow(x, 1.0 / 3.0)
-}
-
-func rgbToOklchString(hexStr: str) -> str {
-    c = parseHexColor(hexStr)
-    r = srgbChannelLinear(c.toFloatR())
-    g = srgbChannelLinear(c.toFloatG())
-    b = srgbChannelLinear(c.toFloatB())
-
-    lLin = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
-    mLin = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
-    sLin = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
-
-    lCube = cbrtNonNeg(lLin)
-    mCube = cbrtNonNeg(mLin)
-    sCube = cbrtNonNeg(sLin)
-
-    okL = 0.2104542553 * lCube + 0.7936177850 * mCube - 0.0040720468 * sCube
-    okA = 1.9779984951 * lCube - 2.4285922050 * mCube + 0.4505937099 * sCube
-    okB = 0.0259040371 * lCube + 0.7827717662 * mCube - 0.8086757660 * sCube
-
-    chroma = math.sqrt(okA * okA + okB * okB)
-    hue = 0.0
-    if chroma >= 0.0005 {
-        hue = math.atan2(okB, okA) * 180.0 / 3.141592653589793
-        if hue < 0.0 { hue += 360.0 }
-    } else {
-        chroma = 0.0
-    }
-    lPct = okL * 100.0
-    if lPct < 0.0 { lPct = 0.0 }
-    if lPct > 100.0 { lPct = 100.0 }
-    hueInt = int(hue + 0.5)
-    if hueInt >= 360 { hueInt = 0 }
-    return "oklch(" + formatDecimal1(lPct) + "% " + formatDecimal3(chroma) + " " + str(hueInt) + ")"
-}
-
-func rgbToHslString(hexStr: str) -> str {
-    c = parseHexColor(hexStr)
-    rf = c.toFloatR()
-    gf = c.toFloatG()
-    bf = c.toFloatB()
-    mx = max(rf, max(gf, bf))
-    mn = min(rf, min(gf, bf))
-    l = (mx + mn) * 0.5
-    h = 0.0
-    s = 0.0
-    d = mx - mn
-    if d > 0.0001 {
-        if l > 0.5 { s = d / (2.0 - mx - mn) }
-        else { s = d / (mx + mn) }
-        if mx == rf {
-            h = (gf - bf) / d
-            if gf < bf { h += 6.0 }
-        } else if mx == gf {
-            h = (bf - rf) / d + 2.0
-        } else {
-            h = (rf - gf) / d + 4.0
-        }
-        h = h * 60.0
-    }
-    hi = int(h + 0.5)
-    si = int(s * 100.0 + 0.5)
-    li = int(l * 100.0 + 0.5)
-    return "hsl(" + str(hi) + ", " + str(si) + "%, " + str(li) + "%)"
-}
-
 func uplightDark() -> UpLightTheme {
-    return UpLightTheme(
-        "uplight-dark",
-        "UpLight Dark",
-        "dark",
-        "Charcoal dark canvas with sky blue keywords and pastel syntax."
-    )
+    return UpLightTheme("uplight-dark", "UpLight Dark", "dark", "Charcoal dark canvas with sky blue keywords and pastel syntax.")
 }
 
 func uplightLight() -> UpLightTheme {
-    t = UpLightTheme(
-        "uplight-light",
-        "UpLight Light",
-        "light",
-        "White canvas with neutral panels and sky blue keywords."
-    )
+    t = UpLightTheme("uplight-light", "UpLight Light", "light", "White canvas with neutral panels and sky blue keywords.")
     t.bgChrome = "#EAECEF"
     t.bgCanvas = "#FFFFFF"
     t.bgSubtle = "#F3F4F6"
@@ -490,90 +305,29 @@ func tokenColorForKind(t: UpLightTheme, kind: str) -> str {
     else if kind == "string" { res = t.synString }
     else if kind == "number" { res = t.synNumber }
     else if kind == "property" { res = t.synProperty }
-    else if kind == "decorator" { res = t.synDecorator }
+    else if kind == "decorator" || kind == "regex" { res = t.synDecorator }
     else if kind == "operator" { res = t.synOperator }
     else if kind == "comment" { res = t.synComment }
     else if kind == "tag" { res = t.synTag }
+    else if kind == "diff-add" { res = t.diffAdded }
+    else if kind == "diff-del" { res = t.diffDeleted }
+    else if kind == "diff-hunk" { res = t.diffModified }
     return res
 }
 
-class ContrastCheckItem {
-    token: str
-    fg: str
-    bg: str
-    ratio: float
-    minRatio: float
-    grade: str
-    requiredGrade: str
-    passed: bool
-
-    func init(token: str, fg: str, bg: str, minRatio: float, requiredGrade: str) {
-        this.token = token
-        this.fg = fg
-        this.bg = bg
-        this.ratio = contrastRatio(fg, bg)
-        this.minRatio = minRatio
-        this.grade = contrastGrade(this.ratio)
-        this.requiredGrade = requiredGrade
-        this.passed = this.ratio >= minRatio
-    }
-}
-
-func evaluateThemeContrast(t: UpLightTheme) -> List<ContrastCheckItem> {
-    checks: List<ContrastCheckItem> = []
-    # High-contrast primary & secondary ink pairs (WCAG 2.1 AAA >= 7.0:1)
-    checks.push(ContrastCheckItem("textPrimary", t.textPrimary, t.bgCanvas, 7.0, "AAA"))
-    checks.push(ContrastCheckItem("textSecondary", t.textSecondary, t.bgCanvas, 7.0, "AAA"))
-    checks.push(ContrastCheckItem("textPrimary@bgSubtle", t.textPrimary, t.bgSubtle, 7.0, "AAA"))
-    checks.push(ContrastCheckItem("textPrimary@bgElevated", t.textPrimary, t.bgElevated, 7.0, "AAA"))
-    checks.push(ContrastCheckItem("textPrimary@bgSelection", t.textPrimary, t.bgSelection, 7.0, "AAA"))
-
-    # UI muted, accent, and cursor (WCAG 2.1 AA >= 4.5:1)
-    checks.push(ContrastCheckItem("textMuted", t.textMuted, t.bgCanvas, 4.5, "AA"))
-    checks.push(ContrastCheckItem("accent", t.accent, t.bgCanvas, 4.5, "AA"))
-    checks.push(ContrastCheckItem("cursor", t.cursor, t.bgCanvas, 4.5, "AA"))
-
-    # Syntax tokens on canvas (WCAG 2.1 AA >= 4.5:1; AAA for dark/dusk non-comment)
-    synMin = 4.5
-    synReq = "AA"
-    if t.mode == "dark" {
-        synMin = 7.0
-        synReq = "AAA"
-    }
-    checks.push(ContrastCheckItem("synKeyword", t.synKeyword, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synType", t.synType, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synFunc", t.synFunc, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synString", t.synString, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synNumber", t.synNumber, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synProperty", t.synProperty, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synDecorator", t.synDecorator, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synOperator", t.synOperator, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synVariable", t.synVariable, t.bgCanvas, 7.0, "AAA"))
-    checks.push(ContrastCheckItem("synTag", t.synTag, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("synComment", t.synComment, t.bgCanvas, 4.5, "AA"))
-
-    # Semantic diagnostics and Git diff tokens on canvas (WCAG 2.1 AA >= 4.5:1; AAA for dark/dusk)
-    checks.push(ContrastCheckItem("statusError", t.statusError, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("statusWarning", t.statusWarning, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("statusSuccess", t.statusSuccess, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("statusInfo", t.statusInfo, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("diffAdded", t.diffAdded, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("diffModified", t.diffModified, t.bgCanvas, synMin, synReq))
-    checks.push(ContrastCheckItem("diffDeleted", t.diffDeleted, t.bgCanvas, synMin, synReq))
-    return checks
-}
-
-func auditThemeContrast(t: UpLightTheme) -> List<str> {
-    issues: List<str> = []
-    checks = evaluateThemeContrast(t)
-    for i in range(len(checks)) {
-        item = checks[i]
-        if !item.passed {
-            issues.push(t.id + ": " + item.token + " contrast " + formatDecimal1(item.ratio) + ":1 below " + formatDecimal1(item.minRatio) + ":1 (" + item.requiredGrade + ")")
-        }
-    }
-    if len(t.ansi) != 16 {
-        issues.push(t.id + ": ansi palette must have 16 entries")
-    }
-    return issues
+func tokenCssVarForKind(kind: str) -> str {
+    if kind == "keyword" { return "var(--ul-syn-keyword)" }
+    if kind == "type" { return "var(--ul-syn-type)" }
+    if kind == "func" { return "var(--ul-syn-func)" }
+    if kind == "string" { return "var(--ul-syn-string)" }
+    if kind == "number" { return "var(--ul-syn-number)" }
+    if kind == "property" { return "var(--ul-syn-property)" }
+    if kind == "decorator" || kind == "regex" { return "var(--ul-syn-decorator)" }
+    if kind == "operator" { return "var(--ul-syn-operator)" }
+    if kind == "comment" { return "var(--ul-syn-comment)" }
+    if kind == "tag" { return "var(--ul-syn-tag)" }
+    if kind == "diff-add" { return "var(--ul-status-success)" }
+    if kind == "diff-del" { return "var(--ul-status-error)" }
+    if kind == "diff-hunk" { return "var(--ul-status-info)" }
+    return "var(--ul-text-primary)"
 }

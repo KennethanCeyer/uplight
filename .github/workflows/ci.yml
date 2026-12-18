@@ -78,6 +78,8 @@ jobs:
           NO_COLOR=1 ./dist/uplight --audit
           ./dist/uplight check-contrast --json | grep -q '"pass":true'
           ./dist/uplight export --format css | grep -q -- '--ul-bg-canvas:'
+          ./dist/uplight bench
+          ./dist/uplight bench --json | grep -q '"pass":true'
 
       - name: Check, lint, test (>=95% coverage) & WCAG contrast gate (Windows)
         if: runner.os == 'Windows'
@@ -101,6 +103,11 @@ jobs:
           $JsonOut = (& .\dist\uplight.exe check-contrast --json | Out-String)
           if ($LASTEXITCODE -ne 0 -or ($JsonOut -notmatch '"pass":true')) {
             throw "uplight check-contrast --json failed"
+          }
+          $BenchOut = (& .\dist\uplight.exe bench --json | Out-String)
+          Write-Host $BenchOut
+          if ($LASTEXITCODE -ne 0 -or ($BenchOut -notmatch '"pass":true')) {
+            throw "uplight bench --json failed (<50ms 100KB gate)"
           }
 
   website-verify:

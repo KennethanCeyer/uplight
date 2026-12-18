@@ -1,0 +1,70 @@
+# uplight/src/grammars/systems.up: Keyword and type tables for systems and general-purpose languages (integer langId dispatch)
+
+func isSystemsKeyword(lid: int, word: str) -> bool {
+    if lid == 0 {
+        return word == "func" || word == "class" || word == "enum" || word == "import" || word == "from" || word == "export" || word == "return" || word == "if" || word == "else" || word == "for" || word == "in" || word == "while" || word == "break" || word == "continue" || word == "match" || word == "test" || word == "assert" || word == "try" || word == "catch" || word == "throw" || word == "defer" || word == "async" || word == "await"
+    }
+    if lid == 2 {
+        return word == "pub" || word == "fn" || word == "struct" || word == "enum" || word == "impl" || word == "trait" || word == "let" || word == "mut" || word == "const" || word == "static" || word == "if" || word == "else" || word == "for" || word == "in" || word == "while" || word == "loop" || word == "match" || word == "return" || word == "use" || word == "mod" || word == "where" || word == "as" || word == "async" || word == "await" || word == "unsafe" || word == "type" || word == "crate" || word == "ref" || word == "move" || word == "dyn"
+    }
+    if lid == 6 {
+        return word == "package" || word == "import" || word == "type" || word == "struct" || word == "interface" || word == "func" || word == "var" || word == "const" || word == "if" || word == "else" || word == "for" || word == "range" || word == "return" || word == "go" || word == "defer" || word == "switch" || word == "case" || word == "default" || word == "select" || word == "chan" || word == "map" || word == "break" || word == "continue"
+    }
+    if lid == 7 {
+        return word == "const" || word == "static" || word == "struct" || word == "enum" || word == "union" || word == "typedef" || word == "return" || word == "if" || word == "else" || word == "for" || word == "while" || word == "do" || word == "switch" || word == "case" || word == "default" || word == "break" || word == "continue" || word == "sizeof" || word == "extern" || word == "inline" || word == "volatile" || word == "goto"
+    }
+    if lid == 8 {
+        return isSystemsKeyword(7, word) || word == "class" || word == "namespace" || word == "template" || word == "typename" || word == "public" || word == "private" || word == "protected" || word == "virtual" || word == "override" || word == "constexpr" || word == "auto" || word == "new" || word == "delete" || word == "using" || word == "noexcept" || word == "try" || word == "catch" || word == "throw" || word == "concept" || word == "requires"
+    }
+    if lid == 9 {
+        return word == "package" || word == "import" || word == "public" || word == "private" || word == "protected" || word == "class" || word == "interface" || word == "enum" || word == "record" || word == "extends" || word == "implements" || word == "static" || word == "final" || word == "abstract" || word == "return" || word == "if" || word == "else" || word == "for" || word == "while" || word == "switch" || word == "case" || word == "new" || word == "try" || word == "catch" || word == "finally" || word == "throw" || word == "throws" || word == "synchronized" || word == "sealed"
+    }
+    if lid == 10 {
+        return word == "import" || word == "struct" || word == "class" || word == "actor" || word == "protocol" || word == "enum" || word == "extension" || word == "func" || word == "init" || word == "let" || word == "var" || word == "if" || word == "else" || word == "for" || word == "in" || word == "while" || word == "switch" || word == "case" || word == "return" || word == "guard" || word == "defer" || word == "async" || word == "await" || word == "throws" || word == "try" || word == "public" || word == "private" || word == "some"
+    }
+    if lid == 11 {
+        return word == "package" || word == "import" || word == "class" || word == "data" || word == "sealed" || word == "object" || word == "interface" || word == "fun" || word == "val" || word == "var" || word == "if" || word == "else" || word == "when" || word == "for" || word == "in" || word == "while" || word == "return" || word == "suspend" || word == "override" || word == "private" || word == "public" || word == "internal" || word == "companion" || word == "try" || word == "catch" || word == "throw" || word == "is" || word == "as"
+    }
+    if lid == 12 {
+        return word == "const" || word == "var" || word == "pub" || word == "fn" || word == "struct" || word == "enum" || word == "union" || word == "error" || word == "return" || word == "if" || word == "else" || word == "for" || word == "while" || word == "switch" || word == "defer" || word == "errdefer" || word == "try" || word == "catch" || word == "orelse" || word == "comptime" || word == "inline" || word == "test" || word == "break" || word == "continue" || word == "and" || word == "or"
+    }
+    if lid == 13 {
+        return word == "local" || word == "function" || word == "end" || word == "if" || word == "then" || word == "elseif" || word == "else" || word == "for" || word == "in" || word == "do" || word == "while" || word == "repeat" || word == "until" || word == "return" || word == "break" || word == "and" || word == "or" || word == "not"
+    }
+    if lid == 24 {
+        return word == "fn" || word == "struct" || word == "var" || word == "let" || word == "const" || word == "override" || word == "return" || word == "if" || word == "else" || word == "for" || word == "while" || word == "loop" || word == "switch" || word == "case" || word == "default" || word == "break" || word == "continue" || word == "discard" || word == "alias" || word == "enable" || word == "uniform" || word == "storage" || word == "workgroup" || word == "private" || word == "read" || word == "read_write"
+    }
+    return false
+}
+
+func isSystemsType(lid: int, word: str) -> bool {
+    if lid == 0 {
+        return word == "int" || word == "float" || word == "bool" || word == "str" || word == "byte" || word == "nil" || word == "List" || word == "Map" || word == "Set" || word == "Json"
+    }
+    if lid == 2 {
+        return word == "u8" || word == "u16" || word == "u32" || word == "u64" || word == "u128" || word == "usize" || word == "i8" || word == "i16" || word == "i32" || word == "i64" || word == "i128" || word == "isize" || word == "f32" || word == "f64" || word == "bool" || word == "char" || word == "str" || word == "String" || word == "Vec" || word == "Option" || word == "Result" || word == "Box" || word == "Arc" || word == "Self"
+    }
+    if lid == 6 {
+        return word == "string" || word == "int" || word == "int32" || word == "int64" || word == "uint" || word == "uint32" || word == "uint64" || word == "byte" || word == "rune" || word == "float32" || word == "float64" || word == "bool" || word == "error" || word == "any"
+    }
+    if lid == 7 || lid == 8 {
+        if word == "void" || word == "int" || word == "long" || word == "short" || word == "unsigned" || word == "signed" || word == "char" || word == "double" || word == "float" || word == "bool" || word == "size_t" || word == "uint8_t" || word == "uint16_t" || word == "uint32_t" || word == "uint64_t" || word == "int32_t" || word == "int64_t" { return true }
+        return lid == 8 && (word == "string" || word == "vector" || word == "span" || word == "unique_ptr" || word == "shared_ptr" || word == "optional" || word == "string_view")
+    }
+    if lid == 9 {
+        return word == "void" || word == "int" || word == "long" || word == "double" || word == "float" || word == "boolean" || word == "byte" || word == "char" || word == "short" || word == "String" || word == "List" || word == "Map" || word == "Optional"
+    }
+    if lid == 10 {
+        return word == "Int" || word == "UInt" || word == "Double" || word == "Float" || word == "Bool" || word == "String" || word == "Array" || word == "Dictionary" || word == "Optional" || word == "Void" || word == "Self"
+    }
+    if lid == 11 {
+        return word == "Int" || word == "Long" || word == "Double" || word == "Float" || word == "Boolean" || word == "String" || word == "Unit" || word == "Any" || word == "List" || word == "Map" || word == "Result"
+    }
+    if lid == 12 {
+        return word == "void" || word == "bool" || word == "u8" || word == "u16" || word == "u32" || word == "u64" || word == "usize" || word == "i32" || word == "i64" || word == "isize" || word == "f32" || word == "f64" || word == "anyerror" || word == "anytype" || word == "type"
+    }
+    if lid == 24 {
+        return word == "bool" || word == "i32" || word == "u32" || word == "f32" || word == "f16" || word == "vec2" || word == "vec3" || word == "vec4" || word == "vec2f" || word == "vec3f" || word == "vec4f" || word == "mat3x3" || word == "mat4x4" || word == "mat4x4f" || word == "array" || word == "sampler" || word == "texture_2d"
+    }
+    return false
+}

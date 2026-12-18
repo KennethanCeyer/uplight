@@ -1,0 +1,76 @@
+# uplight/src/grammars/web_data.up: Keyword, type, and constant tables for web, scripting, query, and config languages (integer langId dispatch)
+
+func isJsTsKeyword(word: str) -> bool {
+    b0 = word.byteAt(0)
+    if b0 == 97 { return word == "async" || word == "await" || word == "as" }
+    if b0 == 98 { return word == "break" }
+    if b0 == 99 { return word == "const" || word == "class" || word == "case" || word == "catch" || word == "continue" }
+    if b0 == 100 { return word == "default" || word == "do" }
+    if b0 == 101 { return word == "export" || word == "else" || word == "enum" || word == "extends" }
+    if b0 == 102 { return word == "from" || word == "function" || word == "for" || word == "finally" }
+    if b0 == 105 { return word == "import" || word == "if" || word == "in" || word == "interface" || word == "implements" || word == "instanceof" }
+    if b0 == 107 { return word == "keyof" }
+    if b0 == 108 { return word == "let" }
+    if b0 == 110 { return word == "new" }
+    if b0 == 111 { return word == "of" }
+    if b0 == 114 { return word == "return" || word == "readonly" }
+    if b0 == 115 { return word == "switch" || word == "satisfies" }
+    if b0 == 116 { return word == "type" || word == "try" || word == "throw" || word == "typeof" }
+    if b0 == 118 { return word == "var" }
+    if b0 == 119 { return word == "while" }
+    if b0 == 121 { return word == "yield" }
+    return false
+}
+
+func isWebDataKeyword(lid: int, word: str) -> bool {
+    if lid == 1 || lid == 3 || lid == 4 { return isJsTsKeyword(word) }
+    if lid == 5 {
+        return word == "from" || word == "import" || word == "class" || word == "def" || word == "async" || word == "await" || word == "return" || word == "yield" || word == "if" || word == "elif" || word == "else" || word == "for" || word == "in" || word == "while" || word == "break" || word == "continue" || word == "try" || word == "except" || word == "finally" || word == "raise" || word == "with" || word == "as" || word == "and" || word == "or" || word == "not" || word == "is" || word == "lambda" || word == "pass" || word == "match" || word == "case"
+    }
+    if lid == 14 {
+        low = word.toLower()
+        return low == "select" || low == "distinct" || low == "from" || low == "where" || low == "and" || low == "or" || low == "not" || low == "in" || low == "is" || low == "like" || low == "between" || low == "group" || low == "having" || low == "by" || low == "order" || low == "asc" || low == "desc" || low == "limit" || low == "offset" || low == "as" || low == "join" || low == "left" || low == "right" || low == "inner" || low == "outer" || low == "on" || low == "insert" || low == "into" || low == "values" || low == "update" || low == "set" || low == "delete" || low == "create" || low == "table" || low == "index" || low == "with" || low == "case" || low == "when" || low == "then" || low == "else" || low == "end" || low == "returning"
+    }
+    if lid == 20 {
+        return word == "set" || word == "echo" || word == "printf" || word == "mkdir" || word == "cp" || word == "mv" || word == "rm" || word == "open" || word == "cd" || word == "if" || word == "elif" || word == "then" || word == "else" || word == "fi" || word == "for" || word == "in" || word == "while" || word == "do" || word == "done" || word == "case" || word == "esac" || word == "export" || word == "local" || word == "readonly" || word == "function" || word == "return" || word == "exit"
+    }
+    if lid == 21 {
+        upper = word.toUpper()
+        return upper == "FROM" || upper == "AS" || upper == "RUN" || upper == "CMD" || upper == "ENTRYPOINT" || upper == "WORKDIR" || upper == "COPY" || upper == "ADD" || upper == "ENV" || upper == "ARG" || upper == "EXPOSE" || upper == "LABEL" || upper == "USER" || upper == "VOLUME" || upper == "HEALTHCHECK" || upper == "SHELL" || upper == "STOPSIGNAL"
+    }
+    if lid == 25 {
+        return word == "query" || word == "mutation" || word == "subscription" || word == "fragment" || word == "on" || word == "type" || word == "interface" || word == "union" || word == "enum" || word == "input" || word == "scalar" || word == "schema" || word == "directive" || word == "extend" || word == "implements"
+    }
+    return false
+}
+
+func isWebDataType(lid: int, word: str) -> bool {
+    if lid == 1 || lid == 3 {
+        return word == "string" || word == "number" || word == "boolean" || word == "void" || word == "never" || word == "unknown" || word == "any" || word == "bigint" || word == "symbol" || word == "Promise" || word == "Record" || word == "Partial" || word == "Readonly" || word == "Array" || word == "Map" || word == "Set"
+    }
+    if lid == 5 {
+        return word == "int" || word == "float" || word == "str" || word == "bool" || word == "bytes" || word == "list" || word == "dict" || word == "set" || word == "tuple" || word == "Optional" || word == "Any"
+    }
+    if lid == 14 {
+        low = word.toLower()
+        return low == "count" || low == "round" || low == "avg" || low == "sum" || low == "min" || low == "max" || low == "coalesce" || low == "int" || low == "integer" || low == "bigint" || low == "text" || low == "varchar" || low == "boolean" || low == "timestamp" || low == "jsonb"
+    }
+    if lid == 25 {
+        return word == "ID" || word == "String" || word == "Int" || word == "Float" || word == "Boolean"
+    }
+    return false
+}
+
+func isConstantForLang(lid: int, word: str) -> bool {
+    b0 = word.byteAt(0)
+    if b0 == 116 { return word == "true" || word == "this" }
+    if b0 == 102 { return word == "false" }
+    if b0 == 110 { return word == "nil" || word == "null" || word == "nullptr" }
+    if b0 == 117 { return word == "undefined" }
+    if b0 == 115 { return word == "self" }
+    if b0 == 84 { return word == "True" || (lid == 14 && word == "TRUE") }
+    if b0 == 70 { return word == "False" || (lid == 14 && word == "FALSE") }
+    if b0 == 78 { return word == "None" || word == "NaN" || (lid == 14 && word == "NULL") }
+    if b0 == 73 { return word == "Infinity" }
+    return false
+}

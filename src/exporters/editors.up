@@ -1,0 +1,438 @@
+# uplight/src/exporters/editors.up: Editor theme exporters (UpStudio, VS Code, JetBrains, Helix, Neovim Lua, Vim, Bat/Sublime .tmTheme, Zed JSON)
+
+import json
+import UpLightTheme, allUpLightThemes from palette
+import hexWithoutHash from color_math
+
+func exportUpStudioJson(t: UpLightTheme) -> str {
+    obj = json.object()
+    obj.setStr("id", t.id)
+    obj.setStr("name", t.name)
+    obj.setStr("mode", t.mode)
+    obj.setStr("tagline", t.tagline)
+
+    ui = json.object()
+    ui.setStr("bgChrome", t.bgChrome)
+    ui.setStr("bgCanvas", t.bgCanvas)
+    ui.setStr("bgSubtle", t.bgSubtle)
+    ui.setStr("bgElevated", t.bgElevated)
+    ui.setStr("bgActive", t.bgActive)
+    ui.setStr("bgSelection", t.bgSelection)
+    ui.setStr("borderHairline", t.borderHairline)
+    ui.setStr("borderFocus", t.borderFocus)
+    ui.setStr("textPrimary", t.textPrimary)
+    ui.setStr("textSecondary", t.textSecondary)
+    ui.setStr("textMuted", t.textMuted)
+    ui.setStr("accent", t.accent)
+    ui.setStr("accentSoft", t.accentSoft)
+    ui.setStr("cursor", t.cursor)
+    obj.set("ui", ui)
+
+    syn = json.object()
+    syn.setStr("keyword", t.synKeyword)
+    syn.setStr("type", t.synType)
+    syn.setStr("func", t.synFunc)
+    syn.setStr("string", t.synString)
+    syn.setStr("number", t.synNumber)
+    syn.setStr("property", t.synProperty)
+    syn.setStr("decorator", t.synDecorator)
+    syn.setStr("operator", t.synOperator)
+    syn.setStr("comment", t.synComment)
+    syn.setStr("variable", t.synVariable)
+    syn.setStr("tag", t.synTag)
+    obj.set("syntax", syn)
+
+    sem = json.object()
+    sem.setStr("error", t.statusError)
+    sem.setStr("warning", t.statusWarning)
+    sem.setStr("success", t.statusSuccess)
+    sem.setStr("info", t.statusInfo)
+    sem.setStr("diffAdded", t.diffAdded)
+    sem.setStr("diffModified", t.diffModified)
+    sem.setStr("diffDeleted", t.diffDeleted)
+    obj.set("semantic", sem)
+
+    ansi = json.array()
+    for i in range(len(t.ansi)) { ansi.pushStr(t.ansi[i]) }
+    obj.set("ansi", ansi)
+    return obj.stringify()
+}
+
+func vscodeTokenRule(name: str, scopes: List<str>, fg: str, fontStyle: str) -> Json {
+    rule = json.object()
+    rule.setStr("name", name)
+    sc = json.array()
+    for i in range(len(scopes)) { sc.pushStr(scopes[i]) }
+    rule.set("scope", sc)
+    st = json.object()
+    st.setStr("foreground", fg)
+    if fontStyle != "" { st.setStr("fontStyle", fontStyle) }
+    rule.set("settings", st)
+    return rule
+}
+
+func buildVsCodeColors(t: UpLightTheme) -> Json {
+    c = json.object()
+    c.setStr("editor.background", t.bgCanvas)
+    c.setStr("editor.foreground", t.textPrimary)
+    c.setStr("editor.lineHighlightBackground", t.bgElevated)
+    c.setStr("editor.selectionBackground", t.bgSelection)
+    c.setStr("editorCursor.foreground", t.cursor)
+    c.setStr("editorLineNumber.foreground", t.textMuted)
+    c.setStr("editorLineNumber.activeForeground", t.textPrimary)
+    c.setStr("editorIndentGuide.background1", t.borderHairline)
+    c.setStr("editorIndentGuide.activeBackground1", t.borderFocus)
+    c.setStr("editorGutter.addedBackground", t.diffAdded)
+    c.setStr("editorGutter.modifiedBackground", t.diffModified)
+    c.setStr("editorGutter.deletedBackground", t.diffDeleted)
+    c.setStr("activityBar.background", t.bgChrome)
+    c.setStr("activityBar.foreground", t.textPrimary)
+    c.setStr("activityBar.inactiveForeground", t.textMuted)
+    c.setStr("activityBar.border", t.bgChrome)
+    c.setStr("sideBar.background", t.bgSubtle)
+    c.setStr("sideBar.foreground", t.textSecondary)
+    c.setStr("sideBar.border", t.bgSubtle)
+    c.setStr("sideBarTitle.foreground", t.textPrimary)
+    c.setStr("titleBar.activeBackground", t.bgChrome)
+    c.setStr("titleBar.activeForeground", t.textPrimary)
+    c.setStr("titleBar.border", t.bgChrome)
+    c.setStr("statusBar.background", t.bgChrome)
+    c.setStr("statusBar.foreground", t.textSecondary)
+    c.setStr("statusBar.border", t.bgChrome)
+    c.setStr("editorGroupHeader.tabsBackground", t.bgChrome)
+    c.setStr("editorGroupHeader.tabsBorder", t.bgChrome)
+    c.setStr("tab.activeBackground", t.bgCanvas)
+    c.setStr("tab.activeForeground", t.textPrimary)
+    c.setStr("tab.inactiveBackground", t.bgChrome)
+    c.setStr("tab.inactiveForeground", t.textMuted)
+    c.setStr("tab.border", t.bgChrome)
+    c.setStr("panel.background", t.bgSubtle)
+    c.setStr("panel.border", t.borderHairline)
+    c.setStr("list.activeSelectionBackground", t.bgActive)
+    c.setStr("list.activeSelectionForeground", t.textPrimary)
+    c.setStr("list.hoverBackground", t.bgElevated)
+    c.setStr("input.background", t.bgElevated)
+    c.setStr("input.foreground", t.textPrimary)
+    c.setStr("input.border", t.borderHairline)
+    c.setStr("focusBorder", t.accent)
+    c.setStr("terminal.background", t.bgCanvas)
+    c.setStr("terminal.foreground", t.textPrimary)
+    c.setStr("terminalCursor.foreground", t.cursor)
+    ansiKeys = [
+        "terminal.ansiBlack", "terminal.ansiRed", "terminal.ansiGreen", "terminal.ansiYellow",
+        "terminal.ansiBlue", "terminal.ansiMagenta", "terminal.ansiCyan", "terminal.ansiWhite",
+        "terminal.ansiBrightBlack", "terminal.ansiBrightRed", "terminal.ansiBrightGreen", "terminal.ansiBrightYellow",
+        "terminal.ansiBrightBlue", "terminal.ansiBrightMagenta", "terminal.ansiBrightCyan", "terminal.ansiBrightWhite"
+    ]
+    for i in range(len(ansiKeys)) { c.setStr(ansiKeys[i], t.ansi[i]) }
+    return c
+}
+
+func exportVsCodeTheme(t: UpLightTheme) -> str {
+    root = json.object()
+    root.setStr("$schema", "vscode://schemas/color-theme")
+    root.setStr("name", t.name)
+    root.setStr("type", t.mode)
+    root.set("colors", buildVsCodeColors(t))
+
+    tc = json.array()
+    tc.push(vscodeTokenRule("Comments", ["comment", "punctuation.definition.comment"], t.synComment, "italic"))
+    tc.push(vscodeTokenRule("Keywords", ["keyword", "storage.type", "storage.modifier"], t.synKeyword, ""))
+    tc.push(vscodeTokenRule("Types & Classes", ["entity.name.type", "entity.name.class", "support.type", "support.class"], t.synType, ""))
+    tc.push(vscodeTokenRule("Functions & Methods", ["entity.name.function", "support.function", "meta.function-call"], t.synFunc, ""))
+    tc.push(vscodeTokenRule("Strings", ["string", "punctuation.definition.string"], t.synString, ""))
+    tc.push(vscodeTokenRule("Numbers & Constants", ["constant.numeric", "constant.language", "constant.character"], t.synNumber, ""))
+    tc.push(vscodeTokenRule("Properties & JSON Keys", ["variable.other.property", "support.type.property-name", "entity.other.attribute-name"], t.synProperty, ""))
+    tc.push(vscodeTokenRule("Decorators & Macros", ["meta.decorator", "entity.name.function.macro", "punctuation.definition.annotation"], t.synDecorator, ""))
+    tc.push(vscodeTokenRule("Operators & Punctuation", ["keyword.operator", "punctuation"], t.synOperator, ""))
+    tc.push(vscodeTokenRule("Tags & Invalid", ["entity.name.tag", "invalid"], t.synTag, ""))
+    root.set("tokenColors", tc)
+    return root.stringify()
+}
+
+func exportVsCodePackageManifest() -> str {
+    pkg = json.object()
+    pkg.setStr("name", "uplight-theme")
+    pkg.setStr("displayName", "UpLight Color Theme")
+    pkg.setStr("description", "Official standard color theme for up, UpStudio, UpTerm, and modern code editors.")
+    pkg.setStr("version", "0.2.0")
+    pkg.setStr("publisher", "KennethanCeyer")
+    pkg.setStr("license", "Apache-2.0")
+    engines = json.object()
+    engines.setStr("vscode", "^1.80.0")
+    pkg.set("engines", engines)
+    cats = json.array()
+    cats.pushStr("Themes")
+    pkg.set("categories", cats)
+    contributes = json.object()
+    themes = json.array()
+    all = allUpLightThemes()
+    for i in range(len(all)) {
+        th = all[i]
+        entry = json.object()
+        entry.setStr("label", th.name)
+        uiTheme = "vs-dark"
+        if th.mode == "light" { uiTheme = "vs" }
+        entry.setStr("uiTheme", uiTheme)
+        entry.setStr("path", "./" + th.id + "-color-theme.json")
+        themes.push(entry)
+    }
+    contributes.set("themes", themes)
+    pkg.set("contributes", contributes)
+    return pkg.stringify()
+}
+
+func jbAttrLine(name: str, fgHex: str, italic: bool) -> str {
+    extra = ""
+    if italic { extra = "<option name=\"FONT_TYPE\" value=\"2\" />" }
+    return "    <option name=\"" + name + "\"><value><option name=\"FOREGROUND\" value=\"" + hexWithoutHash(fgHex) + "\" />" + extra + "</value></option>"
+}
+
+func exportJetBrainsIcls(t: UpLightTheme) -> str {
+    parent = "Darcula"
+    if t.mode == "light" { parent = "Default" }
+    lines = [
+        "<scheme name=\"" + t.name + "\" version=\"142\" parent_scheme=\"" + parent + "\">",
+        "  <metaInfo>",
+        "    <property name=\"ide\">UpStudio / JetBrains</property>",
+        "    <property name=\"originalScheme\">" + t.name + "</property>",
+        "  </metaInfo>",
+        "  <colors>",
+        "    <option name=\"CARET_COLOR\" value=\"" + hexWithoutHash(t.cursor) + "\" />",
+        "    <option name=\"CARET_ROW_COLOR\" value=\"" + hexWithoutHash(t.bgElevated) + "\" />",
+        "    <option name=\"CONSOLE_BACKGROUND_KEY\" value=\"" + hexWithoutHash(t.bgCanvas) + "\" />",
+        "    <option name=\"GUTTER_BACKGROUND\" value=\"" + hexWithoutHash(t.bgCanvas) + "\" />",
+        "    <option name=\"LINE_NUMBERS_COLOR\" value=\"" + hexWithoutHash(t.textMuted) + "\" />",
+        "    <option name=\"LINE_NUMBER_ON_CARET_ROW_COLOR\" value=\"" + hexWithoutHash(t.textPrimary) + "\" />",
+        "    <option name=\"SELECTION_BACKGROUND\" value=\"" + hexWithoutHash(t.bgSelection) + "\" />",
+        "    <option name=\"ADDED_LINES_COLOR\" value=\"" + hexWithoutHash(t.diffAdded) + "\" />",
+        "    <option name=\"MODIFIED_LINES_COLOR\" value=\"" + hexWithoutHash(t.diffModified) + "\" />",
+        "    <option name=\"DELETED_LINES_COLOR\" value=\"" + hexWithoutHash(t.diffDeleted) + "\" />",
+        "  </colors>",
+        "  <attributes>",
+        "    <option name=\"TEXT\"><value><option name=\"FOREGROUND\" value=\"" + hexWithoutHash(t.textPrimary) + "\" /><option name=\"BACKGROUND\" value=\"" + hexWithoutHash(t.bgCanvas) + "\" /></value></option>",
+        jbAttrLine("DEFAULT_KEYWORD", t.synKeyword, false),
+        jbAttrLine("DEFAULT_CLASS_NAME", t.synType, false),
+        jbAttrLine("DEFAULT_FUNCTION_DECLARATION", t.synFunc, false),
+        jbAttrLine("DEFAULT_FUNCTION_CALL", t.synFunc, false),
+        jbAttrLine("DEFAULT_STRING", t.synString, false),
+        jbAttrLine("DEFAULT_NUMBER", t.synNumber, false),
+        jbAttrLine("DEFAULT_INSTANCE_FIELD", t.synProperty, false),
+        jbAttrLine("DEFAULT_METADATA", t.synDecorator, false),
+        jbAttrLine("DEFAULT_LINE_COMMENT", t.synComment, true),
+        jbAttrLine("DEFAULT_OPERATION_SIGN", t.synOperator, false),
+        "  </attributes>",
+        "</scheme>"
+    ]
+    return lines.join("\n") + "\n"
+}
+
+func exportHelixToml(t: UpLightTheme) -> str {
+    lines = [
+        "# " + t.name + " for Helix editor (generated by uplight)",
+        "\"ui.background\" = { bg = \"" + t.bgCanvas + "\" }",
+        "\"ui.text\" = { fg = \"" + t.textPrimary + "\" }",
+        "\"ui.text.focus\" = { fg = \"" + t.textPrimary + "\", bg = \"" + t.bgActive + "\" }",
+        "\"ui.cursor\" = { fg = \"" + t.bgCanvas + "\", bg = \"" + t.cursor + "\" }",
+        "\"ui.cursorline.primary\" = { bg = \"" + t.bgElevated + "\" }",
+        "\"ui.selection\" = { bg = \"" + t.bgSelection + "\" }",
+        "\"ui.linenr\" = { fg = \"" + t.textMuted + "\" }",
+        "\"ui.linenr.selected\" = { fg = \"" + t.textPrimary + "\" }",
+        "\"ui.statusline\" = { fg = \"" + t.textSecondary + "\", bg = \"" + t.bgChrome + "\" }",
+        "\"ui.popup\" = { fg = \"" + t.textPrimary + "\", bg = \"" + t.bgSubtle + "\" }",
+        "\"comment\" = { fg = \"" + t.synComment + "\", modifiers = [\"italic\"] }",
+        "\"keyword\" = { fg = \"" + t.synKeyword + "\" }",
+        "\"type\" = { fg = \"" + t.synType + "\" }",
+        "\"function\" = { fg = \"" + t.synFunc + "\" }",
+        "\"string\" = { fg = \"" + t.synString + "\" }",
+        "\"constant.numeric\" = { fg = \"" + t.synNumber + "\" }",
+        "\"constant.builtin\" = { fg = \"" + t.synNumber + "\" }",
+        "\"variable\" = { fg = \"" + t.synVariable + "\" }",
+        "\"variable.other.member\" = { fg = \"" + t.synProperty + "\" }",
+        "\"attribute\" = { fg = \"" + t.synDecorator + "\" }",
+        "\"operator\" = { fg = \"" + t.synOperator + "\" }",
+        "\"tag\" = { fg = \"" + t.synTag + "\" }",
+        "\"diagnostic.error\" = { underline = { color = \"" + t.statusError + "\", style = \"curl\" } }",
+        "\"diagnostic.warning\" = { underline = { color = \"" + t.statusWarning + "\", style = \"curl\" } }",
+        "\"diagnostic.info\" = { underline = { color = \"" + t.statusInfo + "\", style = \"curl\" } }",
+        "\"diff.plus\" = { fg = \"" + t.diffAdded + "\" }",
+        "\"diff.delta\" = { fg = \"" + t.diffModified + "\" }",
+        "\"diff.minus\" = { fg = \"" + t.diffDeleted + "\" }"
+    ]
+    return lines.join("\n") + "\n"
+}
+
+func exportNeovimLua(t: UpLightTheme) -> str {
+    lines = [
+        "-- " + t.name + " for Neovim (generated by uplight)",
+        "vim.cmd(\"highlight clear\")",
+        "vim.o.background = \"" + t.mode + "\"",
+        "vim.g.colors_name = \"" + t.id + "\"",
+        "local hl = vim.api.nvim_set_hl",
+        "hl(0, \"Normal\", { fg = \"" + t.textPrimary + "\", bg = \"" + t.bgCanvas + "\" })",
+        "hl(0, \"CursorLine\", { bg = \"" + t.bgElevated + "\" })",
+        "hl(0, \"Visual\", { bg = \"" + t.bgSelection + "\" })",
+        "hl(0, \"LineNr\", { fg = \"" + t.textMuted + "\" })",
+        "hl(0, \"CursorLineNr\", { fg = \"" + t.textPrimary + "\" })",
+        "hl(0, \"StatusLine\", { fg = \"" + t.textSecondary + "\", bg = \"" + t.bgChrome + "\" })",
+        "hl(0, \"Comment\", { fg = \"" + t.synComment + "\", italic = true })",
+        "hl(0, \"Keyword\", { fg = \"" + t.synKeyword + "\" })",
+        "hl(0, \"Type\", { fg = \"" + t.synType + "\" })",
+        "hl(0, \"Function\", { fg = \"" + t.synFunc + "\" })",
+        "hl(0, \"String\", { fg = \"" + t.synString + "\" })",
+        "hl(0, \"Number\", { fg = \"" + t.synNumber + "\" })",
+        "hl(0, \"Identifier\", { fg = \"" + t.synVariable + "\" })",
+        "hl(0, \"Operator\", { fg = \"" + t.synOperator + "\" })",
+        "hl(0, \"PreProc\", { fg = \"" + t.synDecorator + "\" })",
+        "hl(0, \"@keyword\", { fg = \"" + t.synKeyword + "\" })",
+        "hl(0, \"@type\", { fg = \"" + t.synType + "\" })",
+        "hl(0, \"@function\", { fg = \"" + t.synFunc + "\" })",
+        "hl(0, \"@string\", { fg = \"" + t.synString + "\" })",
+        "hl(0, \"@number\", { fg = \"" + t.synNumber + "\" })",
+        "hl(0, \"@property\", { fg = \"" + t.synProperty + "\" })",
+        "hl(0, \"@attribute\", { fg = \"" + t.synDecorator + "\" })",
+        "hl(0, \"@operator\", { fg = \"" + t.synOperator + "\" })",
+        "hl(0, \"@comment\", { fg = \"" + t.synComment + "\", italic = true })",
+        "hl(0, \"@tag\", { fg = \"" + t.synTag + "\" })",
+        "hl(0, \"DiagnosticError\", { fg = \"" + t.statusError + "\" })",
+        "hl(0, \"DiagnosticWarn\", { fg = \"" + t.statusWarning + "\" })",
+        "hl(0, \"DiagnosticInfo\", { fg = \"" + t.statusInfo + "\" })",
+        "hl(0, \"DiffAdd\", { fg = \"" + t.diffAdded + "\" })",
+        "hl(0, \"DiffChange\", { fg = \"" + t.diffModified + "\" })",
+        "hl(0, \"DiffDelete\", { fg = \"" + t.diffDeleted + "\" })"
+    ]
+    for i in range(len(t.ansi)) {
+        lines.push("vim.g.terminal_color_" + str(i) + " = \"" + t.ansi[i] + "\"")
+    }
+    return lines.join("\n") + "\n"
+}
+
+func exportVimColors(t: UpLightTheme) -> str {
+    lines = [
+        "\" " + t.name + " for Vim (generated by uplight)",
+        "highlight clear",
+        "set background=" + t.mode,
+        "let g:colors_name = '" + t.id + "'",
+        "hi Normal guifg=" + t.textPrimary + " guibg=" + t.bgCanvas,
+        "hi CursorLine guibg=" + t.bgElevated,
+        "hi Visual guibg=" + t.bgSelection,
+        "hi LineNr guifg=" + t.textMuted,
+        "hi Comment guifg=" + t.synComment + " gui=italic",
+        "hi Keyword guifg=" + t.synKeyword,
+        "hi Type guifg=" + t.synType,
+        "hi Function guifg=" + t.synFunc,
+        "hi String guifg=" + t.synString,
+        "hi Number guifg=" + t.synNumber,
+        "hi Identifier guifg=" + t.synVariable,
+        "hi PreProc guifg=" + t.synDecorator,
+        "hi Operator guifg=" + t.synOperator,
+        "hi Tag guifg=" + t.synTag,
+        "hi ErrorMsg guifg=" + t.statusError,
+        "hi WarningMsg guifg=" + t.statusWarning,
+        "hi DiffAdd guifg=" + t.diffAdded,
+        "hi DiffChange guifg=" + t.diffModified,
+        "hi DiffDelete guifg=" + t.diffDeleted
+    ]
+    return lines.join("\n") + "\n"
+}
+
+func tmScopeEntry(name: str, scope: str, fg: str, style: str) -> str {
+    extra = ""
+    if style != "" { extra = "\n        <key>fontStyle</key><string>" + style + "</string>" }
+    return "    <dict><key>name</key><string>" + name + "</string><key>scope</key><string>" + scope + "</string><key>settings</key><dict><key>foreground</key><string>" + fg + "</string>" + extra + "</dict></dict>"
+}
+
+func exportTmTheme(t: UpLightTheme) -> str {
+    lines = [
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+        "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">",
+        "<plist version=\"1.0\">",
+        "<dict>",
+        "  <key>name</key><string>" + t.name + "</string>",
+        "  <key>settings</key>",
+        "  <array>",
+        "    <dict><key>settings</key><dict><key>background</key><string>" + t.bgCanvas + "</string><key>foreground</key><string>" + t.textPrimary + "</string><key>caret</key><string>" + t.cursor + "</string><key>selection</key><string>" + t.bgSelection + "</string><key>lineHighlight</key><string>" + t.bgElevated + "</string></dict></dict>",
+        tmScopeEntry("Comment", "comment", t.synComment, "italic"),
+        tmScopeEntry("Keyword", "keyword, storage", t.synKeyword, ""),
+        tmScopeEntry("Type", "entity.name.type, entity.name.class, support.type", t.synType, ""),
+        tmScopeEntry("Function", "entity.name.function, support.function", t.synFunc, ""),
+        tmScopeEntry("String", "string", t.synString, ""),
+        tmScopeEntry("Number", "constant.numeric, constant.language", t.synNumber, ""),
+        tmScopeEntry("Property", "variable.other.property, entity.other.attribute-name", t.synProperty, ""),
+        tmScopeEntry("Decorator", "meta.decorator, entity.name.function.macro", t.synDecorator, ""),
+        tmScopeEntry("Operator", "keyword.operator, punctuation", t.synOperator, ""),
+        tmScopeEntry("Tag", "entity.name.tag, invalid", t.synTag, ""),
+        "  </array>",
+        "</dict>",
+        "</plist>"
+    ]
+    return lines.join("\n") + "\n"
+}
+
+func zedSyntaxToken(color: str, style: str) -> Json {
+    tok = json.object()
+    tok.setStr("color", color)
+    if style != "" { tok.setStr("font_style", style) }
+    return tok
+}
+
+func exportZedThemeEntry(t: UpLightTheme) -> Json {
+    entry = json.object()
+    entry.setStr("name", t.name)
+    entry.setStr("appearance", t.mode)
+    st = json.object()
+    st.setStr("background", t.bgCanvas)
+    st.setStr("editor.background", t.bgCanvas)
+    st.setStr("editor.foreground", t.textPrimary)
+    st.setStr("editor.active_line.background", t.bgElevated)
+    st.setStr("editor.line_number", t.textMuted)
+    st.setStr("editor.active_line_number", t.textPrimary)
+    st.setStr("surface.background", t.bgSubtle)
+    st.setStr("status_bar.background", t.bgChrome)
+    st.setStr("title_bar.background", t.bgChrome)
+    st.setStr("border", t.borderHairline)
+    st.setStr("border.focused", t.borderFocus)
+    st.setStr("terminal.background", t.bgCanvas)
+    st.setStr("terminal.foreground", t.textPrimary)
+    st.setStr("terminal.ansi.black", t.ansi[0])
+    st.setStr("terminal.ansi.red", t.ansi[1])
+    st.setStr("terminal.ansi.green", t.ansi[2])
+    st.setStr("terminal.ansi.yellow", t.ansi[3])
+    st.setStr("terminal.ansi.blue", t.ansi[4])
+    st.setStr("terminal.ansi.magenta", t.ansi[5])
+    st.setStr("terminal.ansi.cyan", t.ansi[6])
+    st.setStr("terminal.ansi.white", t.ansi[7])
+    st.setStr("error", t.statusError)
+    st.setStr("warning", t.statusWarning)
+    st.setStr("info", t.statusInfo)
+    st.setStr("created", t.diffAdded)
+    st.setStr("modified", t.diffModified)
+    st.setStr("deleted", t.diffDeleted)
+
+    syn = json.object()
+    syn.set("comment", zedSyntaxToken(t.synComment, "italic"))
+    syn.set("keyword", zedSyntaxToken(t.synKeyword, ""))
+    syn.set("type", zedSyntaxToken(t.synType, ""))
+    syn.set("function", zedSyntaxToken(t.synFunc, ""))
+    syn.set("string", zedSyntaxToken(t.synString, ""))
+    syn.set("number", zedSyntaxToken(t.synNumber, ""))
+    syn.set("property", zedSyntaxToken(t.synProperty, ""))
+    syn.set("attribute", zedSyntaxToken(t.synDecorator, ""))
+    syn.set("operator", zedSyntaxToken(t.synOperator, ""))
+    syn.set("tag", zedSyntaxToken(t.synTag, ""))
+    st.set("syntax", syn)
+    entry.set("style", st)
+    return entry
+}
+
+func exportZedThemeBundle() -> str {
+    root = json.object()
+    root.setStr("$schema", "https://zed.dev/schema/themes/v0.2.0.json")
+    root.setStr("name", "UpLight")
+    root.setStr("author", "KennethanCeyer")
+    arr = json.array()
+    all = allUpLightThemes()
+    for i in range(len(all)) { arr.push(exportZedThemeEntry(all[i])) }
+    root.set("themes", arr)
+    return root.stringify()
+}

@@ -1,0 +1,169 @@
+# uplight/src/state_stack.up: Immutable-friendly lexer state stack for multi-line constructs, nested interpolation, and language injection
+
+# Mode constants:
+# 0 = normal
+# 1 = block comment /* ... */ (supports nesting via depth)
+# 2 = html comment <!-- ... -->
+# 3 = triple double-quoted string """..."""
+# 4 = triple single-quoted string '''...'''
+# 5 = template literal / raw backtick string
+# 6 = raw string (Rust r#"..."# or Lua [=[...]=])
+# 7 = Lua long block comment --[=[...]=]
+# 8 = C++ raw string R"delim(...)delim"
+
+# Injection constants:
+# 0 = none
+# 1 = markdown fenced code block (``` or ~~~)
+# 2 = html <script> block
+# 3 = html <style> block
+
+class LexState {
+    mode: int
+    depth: int
+    rawCount: int
+    rawDelim: str
+    injectKind: int
+    injectLang: str
+    fenceChar: int
+    fenceLen: int
+    templateLang: str
+    interpBraces: List<int>
+    interpLangs: List<str>
+
+    func init() {
+        this.mode = 0
+        this.depth = 0
+        this.rawCount = 0
+        this.rawDelim = ""
+        this.injectKind = 0
+        this.injectLang = ""
+        this.fenceChar = 0
+        this.fenceLen = 0
+        this.templateLang = ""
+        this.interpBraces = []
+        this.interpLangs = []
+    }
+}
+
+func initialLexState() -> LexState {
+    return LexState()
+}
+
+func cloneLexState(src: LexState) -> LexState {
+    st = LexState()
+    st.mode = src.mode
+    st.depth = src.depth
+    st.rawCount = src.rawCount
+    st.rawDelim = src.rawDelim
+    st.injectKind = src.injectKind
+    st.injectLang = src.injectLang
+    st.fenceChar = src.fenceChar
+    st.fenceLen = src.fenceLen
+    st.templateLang = src.templateLang
+    for i in range(len(src.interpBraces)) {
+        st.interpBraces.push(src.interpBraces[i])
+    }
+    for i in range(len(src.interpLangs)) {
+        st.interpLangs.push(src.interpLangs[i])
+    }
+    return st
+}
+
+func lexStateEquals(a: LexState, b: LexState) -> bool {
+    if a.mode != b.mode || a.depth != b.depth { return false }
+    if a.rawCount != b.rawCount || a.rawDelim != b.rawDelim { return false }
+    if a.injectKind != b.injectKind || a.injectLang != b.injectLang { return false }
+    if a.fenceChar != b.fenceChar || a.fenceLen != b.fenceLen { return false }
+    if a.templateLang != b.templateLang { return false }
+    if len(a.interpBraces) != len(b.interpBraces) { return false }
+    if len(a.interpLangs) != len(b.interpLangs) { return false }
+    for i in range(len(a.interpBraces)) {
+        if a.interpBraces[i] != b.interpBraces[i] { return false }
+    }
+    for i in range(len(a.interpLangs)) {
+        if a.interpLangs[i] != b.interpLangs[i] { return false }
+    }
+    return true
+}
+
+func pushInterpolation(st: LexState, tmplLang: str) {
+    st.interpBraces.push(0)
+    st.interpLangs.push(tmplLang)
+    st.mode = 0
+    st.templateLang = ""
+}
+
+func popInterpolation(st: LexState) -> str {
+    n = len(st.interpBraces)
+    if n == 0 { return "" }
+    newBraces: List<int> = []
+    newLangs: List<str> = []
+    for i in range(n - 1) {
+        newBraces.push(st.interpBraces[i])
+        newLangs.push(st.interpLangs[i])
+    }
+    restoredLang = st.interpLangs[n - 1]
+    st.interpBraces = newBraces
+    st.interpLangs = newLangs
+    st.mode = 5
+    st.templateLang = restoredLang
+    return restoredLang
+}
+
+func topInterpDepth(st: LexState) -> int {
+    n = len(st.interpBraces)
+    if n == 0 { return -1 }
+    return st.interpBraces[n - 1]
+}
+
+func incTopInterpDepth(st: LexState) {
+    n = len(st.interpBraces)
+    if n > 0 { st.interpBraces[n - 1] = st.interpBraces[n - 1] + 1 }
+}
+
+func decTopInterpDepth(st: LexState) -> bool {
+    n = len(st.interpBraces)
+    if n == 0 { return false }
+    cur = st.interpBraces[n - 1]
+    if cur == 0 {
+        popInterpolation(st)
+        return true
+    }
+    st.interpBraces[n - 1] = cur - 1
+    return false
+}
+
+func enterInjection(st: LexState, kind: int, lang: str, fenceChar: int, fenceLen: int) {
+    st.injectKind = kind
+    st.injectLang = lang
+    st.fenceChar = fenceChar
+    st.fenceLen = fenceLen
+    st.mode = 0
+    st.depth = 0
+    st.rawCount = 0
+    st.rawDelim = ""
+    st.templateLang = ""
+    st.interpBraces = []
+    st.interpLangs = []
+}
+
+func exitInjection(st: LexState) {
+    st.injectKind = 0
+    st.injectLang = ""
+    st.fenceChar = 0
+    st.fenceLen = 0
+    st.mode = 0
+    st.depth = 0
+    st.rawCount = 0
+    st.rawDelim = ""
+    st.templateLang = ""
+    st.interpBraces = []
+    st.interpLangs = []
+}
+
+func activeLanguage(baseLang: str, st: LexState) -> str {
+    if st.injectKind != 0 && st.injectLang != "" {
+        return st.injectLang
+    }
+    return baseLang
+}

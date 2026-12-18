@@ -1,0 +1,199 @@
+# uplight/tests/exporters_schema_test.up: Real JSON/TOML/XML schema validation for all 19 exporters and 4 code renderers
+
+import json
+import toml
+import xml
+import findUpLightTheme, allUpLightThemes from palette
+import supportedExportFormats, exportThemeByFormat from exporters
+import exportUpStudioJson, exportVsCodeTheme, exportVsCodePackageManifest, exportJetBrainsIcls, exportHelixToml, exportNeovimLua, exportVimColors, exportTmTheme, exportZedThemeBundle from exporters.editors
+import exportUptermColorTheme, exportITerm2Colors, exportWindowsTerminalBundle, exportGhosttyTheme, exportAlacrittyToml, exportKittyConf, exportWezTermToml, exportTermrecBundleJson from exporters.terminals
+import exportCssVariablesAll, exportTailwindCss, exportPygmentsCss, exportDesignTokensJson, exportJsModule, exportJsTypes from exporters.web
+import HtmlRenderOptions, parseLineRangeSpec, escapeHtmlText, renderHtmlHighlight, renderHtmlDocument, renderAnsiHighlight, renderAnsi256Highlight, renderSvgCodeCard, renderTokensJson from exporters.renderers
+
+test "JSON exporters parse cleanly via json.parse with all required schema keys" {
+    all = allUpLightThemes()
+    for i in range(len(all)) {
+        t = all[i]
+        us = json.parse(exportUpStudioJson(t))
+        assert us.isValid()
+        assert us.get("id").asStr() == t.id
+        assert us.get("ui").get("bgCanvas").asStr() == t.bgCanvas
+        assert us.get("syntax").get("keyword").asStr() == t.synKeyword
+        assert us.get("semantic").get("error").asStr() == t.statusError
+        assert us.get("ansi").len() == 16
+
+        vs = json.parse(exportVsCodeTheme(t))
+        assert vs.isValid()
+        assert vs.get("type").asStr() == t.mode
+        assert vs.get("colors").get("editor.background").asStr() == t.bgCanvas
+        assert vs.get("colors").get("terminal.ansiBrightWhite").asStr() == t.ansi[15]
+        assert vs.get("tokenColors").len() == 10
+    }
+
+    pkg = json.parse(exportVsCodePackageManifest())
+    assert pkg.isValid()
+    assert pkg.get("contributes").get("themes").len() == 4
+
+    wt = json.parse(exportWindowsTerminalBundle())
+    assert wt.isValid()
+    assert wt.get("schemes").len() == 4
+
+    zed = json.parse(exportZedThemeBundle())
+    assert zed.isValid()
+    assert zed.get("name").asStr() == "UpLight"
+    assert zed.get("themes").len() == 4
+
+    tok = json.parse(exportDesignTokensJson())
+    assert tok.isValid()
+    assert tok.get("themes").len() == 4
+    tokRaw = exportDesignTokensJson()
+    assert tokRaw.contains("\"oklch\":\"oklch(")
+    assert tokRaw.contains("\"apcaLc\":")
+
+    tr = json.parse(exportTermrecBundleJson())
+    assert tr.isValid()
+    assert tr.get("uplight-dark").get("palette").len() == 16
+    assert tr.get("uplight-light").get("mode").asStr() == "light"
+}
+
+test "TOML exporters (Alacritty, Helix, WezTerm) parse cleanly via toml.parse with required sections" {
+    all = allUpLightThemes()
+    for i in range(len(all)) {
+        t = all[i]
+        al = toml.parse(exportAlacrittyToml(t))
+        assert al.isValid()
+        assert al.get("colors").get("primary").get("background").asStr() == t.bgCanvas
+        assert al.get("colors").get("bright").get("white").asStr() == t.ansi[15]
+
+        hx = toml.parse(exportHelixToml(t))
+        assert hx.isValid()
+        assert hx.get("ui.background").get("bg").asStr() == t.bgCanvas
+        assert hx.get("keyword").get("fg").asStr() == t.synKeyword
+
+        wz = toml.parse(exportWezTermToml(t))
+        assert wz.isValid()
+        assert wz.get("metadata").get("name").asStr() == t.name
+        assert wz.get("colors").get("background").asStr() == t.bgCanvas
+        assert wz.get("colors").get("ansi").len() == 8
+        assert wz.get("colors").get("brights").len() == 8
+    }
+}
+
+test "XML exporters (JetBrains .icls, iTerm2 plist, Sublime/Bat .tmTheme) parse cleanly via xml.parse" {
+    dk = findUpLightTheme("uplight-dark")
+    lt = findUpLightTheme("uplight-light")
+
+    jbDarkRaw = exportJetBrainsIcls(dk)
+    jbDark = xml.parse(jbDarkRaw)
+    assert jbDark.isValid()
+    assert jbDark.get("tag").asStr() == "scheme"
+    assert jbDark.get("attrs").get("parent_scheme").asStr() == "Darcula"
+    assert jbDark.get("children").len() == 3
+
+    jbLight = xml.parse(exportJetBrainsIcls(lt))
+    assert jbLight.isValid()
+    assert jbLight.get("attrs").get("parent_scheme").asStr() == "Default"
+
+    iterm = xml.parse(exportITerm2Colors(dk))
+    assert iterm.isValid()
+    assert iterm.get("tag").asStr() == "plist"
+    assert iterm.get("children").len() == 1
+
+    tm = xml.parse(exportTmTheme(dk))
+    assert tm.isValid()
+    assert tm.get("tag").asStr() == "plist"
+    assert exportTmTheme(dk).contains("<key>settings</key>")
+    assert exportTmTheme(dk).contains(dk.synKeyword)
+}
+
+test "text/config/CSS/Lua/Vim/JS exporters and unified 19-format dispatcher" {
+    dk = findUpLightTheme("uplight-dark")
+    assert exportUptermColorTheme(dk).contains("ansi15 = #F7FAFE")
+    assert exportGhosttyTheme(dk).contains("palette = 15=#F7FAFE")
+    assert exportKittyConf(dk).contains("color15 #F7FAFE")
+
+    nv = exportNeovimLua(dk)
+    assert nv.contains("vim.api.nvim_set_hl")
+    assert nv.contains("@keyword")
+    assert nv.contains("vim.g.terminal_color_15")
+
+    vm = exportVimColors(dk)
+    assert vm.contains("set background=dark")
+    assert vm.contains("hi Keyword guifg=" + dk.synKeyword)
+
+    cssAll = exportCssVariablesAll()
+    assert cssAll.contains(":root[data-uplight=\"uplight-dark\"]")
+    assert cssAll.contains("--ul-ansi-15:")
+    assert exportTailwindCss(dk).contains("@theme {")
+    assert exportTailwindCss(dk).contains("--color-ul-keyword: " + dk.synKeyword)
+    assert exportPygmentsCss(dk).contains(".highlight .k")
+
+    assert exportJsModule().contains("export const UPLIGHT_DARK")
+    assert exportJsTypes().contains("export interface UpLightThemeSpec")
+
+    fmts = supportedExportFormats()
+    assert len(fmts) == 19
+    for i in range(len(fmts)) {
+        assert len(exportThemeByFormat(dk, fmts[i])) > 30
+    }
+    assert exportThemeByFormat(dk, "iterm2").contains("<plist")
+    assert exportThemeByFormat(dk, "nvim").contains("nvim_set_hl")
+    assert exportThemeByFormat(dk, "bat").contains("<plist")
+    assert exportThemeByFormat(dk, "colortheme").contains("id = uplight-dark")
+    assert exportThemeByFormat(dk, "does-not-exist") == ""
+}
+
+test "HTML, ANSI TrueColor/256, SVG code card, and JSON token stream renderers" {
+    dk = findUpLightTheme("uplight-dark")
+    r1 = parseLineRangeSpec("{1,3-5}")
+    assert len(r1) == 4 && r1[0] == 1 && r1[1] == 3 && r1[2] == 4 && r1[3] == 5
+    assert len(parseLineRangeSpec("")) == 0
+    assert len(parseLineRangeSpec("abc")) == 0
+
+    sample = "func add(a: int) -> int {\n+    return a + 1\n-    return a\n}"
+    opts = HtmlRenderOptions()
+    opts.showLineNumbers = true
+    opts.highlightLines = "{1,3-4}"
+    opts.diffMode = true
+    opts.highlightWords = ["add", "return"]
+    opts.useCssVars = true
+
+    docHtml = renderHtmlDocument(sample, "up", dk, opts)
+    assert docHtml.contains("class=\"ul-code\"")
+    assert docHtml.contains("var(--ul-bg-canvas)")
+    assert docHtml.contains("var(--ul-syn-keyword)")
+    assert docHtml.contains("class=\"ul-ln\"")
+    assert docHtml.contains("ul-line-hl")
+    assert docHtml.contains("ul-line-add")
+    assert docHtml.contains("ul-line-del")
+    assert docHtml.contains("<mark class=\"ul-word-hl\">add</mark>")
+    assert !docHtml.contains("&amp;lt;")
+
+    inlineHtml = renderHtmlHighlight("<a title=\"x\">a & b</a>", "html", dk)
+    assert inlineHtml.contains("&lt;a")
+    assert inlineHtml.contains("&quot;x&quot;")
+    assert inlineHtml.contains("&amp;")
+    assert !inlineHtml.contains("&amp;lt;")
+    assert escapeHtmlText("plain") == "plain"
+
+    ansi24 = renderAnsiHighlight("func f() { return 1 }", "up", dk)
+    assert ansi24.contains("\x1b[38;2;110;184;255mfunc\x1b[0m")
+
+    ansi256 = renderAnsi256Highlight("func f() { return 1 }", "up", dk)
+    assert ansi256.contains("\x1b[38;5;") && ansi256.contains("func\x1b[0m")
+
+    svgRaw = renderSvgCodeCard("func hi(x: int) -> bool {\n  return x < 10\n}", "up", dk, "demo.up")
+    svgXml = xml.parse(svgRaw)
+    assert svgXml.isValid()
+    assert svgXml.get("tag").asStr() == "svg"
+    assert svgRaw.contains("demo.up")
+    assert svgRaw.contains("&lt;")
+
+    jsonTokRaw = renderTokensJson("const x = 42;", "typescript", dk)
+    jsonTok = json.parse(jsonTokRaw)
+    assert jsonTok.isValid()
+    assert jsonTok.get("language").asStr() == "typescript"
+    assert jsonTok.get("theme").asStr() == "uplight-dark"
+    assert jsonTok.get("lineCount").asInt() == 1
+    assert jsonTok.get("tokenCount").asInt() >= 6
+}

@@ -1,0 +1,302 @@
+# uplight/tests/tokenizer_golden_test.up: Golden token verification across all 26 languages and tricky lexical edge cases
+
+import supportedLanguages, resolveLanguage, detectLanguageFromPath from grammars.registry
+import CodeToken from lexer_core
+import tokenizeLine, tokenizeSource from tokenizer
+
+func joinTexts(toks: List<CodeToken>) -> str {
+    parts: List<str> = []
+    for i in range(len(toks)) { parts.push(toks[i].text) }
+    return parts.join("")
+}
+
+func kindOf(toks: List<CodeToken>, text: str) -> str {
+    for i in range(len(toks)) {
+        if toks[i].text == text { return toks[i].kind }
+    }
+    return ""
+}
+
+func kindAt(toks: List<CodeToken>, lineNo: int, text: str) -> str {
+    for i in range(len(toks)) {
+        if toks[i].line == lineNo && toks[i].text == text { return toks[i].kind }
+    }
+    return ""
+}
+
+test "all 26 official languages resolve aliases and detect paths accurately" {
+    langs = supportedLanguages()
+    assert len(langs) == 26
+    assert resolveLanguage("up") == "up"
+    assert resolveLanguage("upx") == "upx"
+    assert resolveLanguage("rs") == "rust"
+    assert resolveLanguage("tsx") == "typescript"
+    assert resolveLanguage("jsx") == "javascript"
+    assert resolveLanguage("py") == "python"
+    assert resolveLanguage("golang") == "go"
+    assert resolveLanguage("h") == "c"
+    assert resolveLanguage("hpp") == "cpp"
+    assert resolveLanguage("java") == "java"
+    assert resolveLanguage("swift") == "swift"
+    assert resolveLanguage("kt") == "kotlin"
+    assert resolveLanguage("zig") == "zig"
+    assert resolveLanguage("lua") == "lua"
+    assert resolveLanguage("upquery") == "sql"
+    assert resolveLanguage("xml") == "html"
+    assert resolveLanguage("scss") == "css"
+    assert resolveLanguage("jsonc") == "json"
+    assert resolveLanguage("yml") == "yaml"
+    assert resolveLanguage("toml") == "toml"
+    assert resolveLanguage("zsh") == "bash"
+    assert resolveLanguage("docker") == "dockerfile"
+    assert resolveLanguage("md") == "markdown"
+    assert resolveLanguage("patch") == "diff"
+    assert resolveLanguage("wgsl") == "wgsl"
+    assert resolveLanguage("gql") == "graphql"
+    assert resolveLanguage("unknown") == "up"
+
+    assert detectLanguageFromPath("src/main.up") == "up"
+    assert detectLanguageFromPath("web/App.tsx") == "typescript"
+    assert detectLanguageFromPath("shader/pbr.wgsl") == "wgsl"
+    assert detectLanguageFromPath("docker/Dockerfile") == "dockerfile"
+    assert detectLanguageFromPath("Dockerfile.prod") == "dockerfile"
+    assert detectLanguageFromPath("queries/user.gql") == "graphql"
+    assert detectLanguageFromPath("changes/fix.patch") == "diff"
+    assert detectLanguageFromPath("docs/README.md") == "markdown"
+    assert detectLanguageFromPath("Makefile") == "up"
+}
+
+test "systems languages golden tokens: up, rust, go, c, cpp, java, swift, kotlin, zig, lua, wgsl" {
+    # 1. up
+    upLine = "@export func open(x: List<int>) -> bool { return this.ok && true } # note"
+    upT = tokenizeLine(upLine, "up")
+    assert joinTexts(upT) == upLine
+    assert kindOf(upT, "@export") == "decorator"
+    assert kindOf(upT, "func") == "keyword"
+    assert kindOf(upT, "open") == "func"
+    assert kindOf(upT, "List") == "type"
+    assert kindOf(upT, "int") == "type"
+    assert kindOf(upT, "ok") == "property"
+    assert kindOf(upT, "# note") == "comment"
+
+    # 2. rust (attributes, macros, nested block comments, raw strings, generics)
+    rsLine = "#![allow(dead_code)] #[derive(Debug)] pub fn map<T>(v: Vec<T>) { /* a /* b */ c */ println!(r#\"hi \"x\"\"#); }"
+    rsT = tokenizeLine(rsLine, "rust")
+    assert joinTexts(rsT) == rsLine
+    assert kindOf(rsT, "#![allow(dead_code)]") == "decorator"
+    assert kindOf(rsT, "#[derive(Debug)]") == "decorator"
+    assert kindOf(rsT, "pub") == "keyword"
+    assert kindOf(rsT, "fn") == "keyword"
+    assert kindOf(rsT, "T") == "type"
+    assert kindOf(rsT, "Vec") == "type"
+    assert kindOf(rsT, "/* a /* b */ c */") == "comment"
+    assert kindOf(rsT, "println!") == "decorator"
+    assert kindOf(rsT, "r#\"hi \"x\"\"#") == "string"
+
+    # 3. go
+    goLine = "package main; func run(s string) error { raw := `C:\\tmp\\a`; return nil }"
+    goT = tokenizeLine(goLine, "go")
+    assert joinTexts(goT) == goLine
+    assert kindOf(goT, "package") == "keyword"
+    assert kindOf(goT, "string") == "type"
+    assert kindOf(goT, "error") == "type"
+    assert kindOf(goT, "`C:\\tmp\\a`") == "string"
+    assert kindOf(goT, "nil") == "number"
+
+    # 4. c & 5. cpp (preprocessor, raw string R"tag(...)tag", templates)
+    cLine = "#include <stdint.h> const uint32_t m = 0xFFu; // hex"
+    cT = tokenizeLine(cLine, "c")
+    assert joinTexts(cT) == cLine
+    assert kindOf(cT, "#include") == "decorator"
+    assert kindOf(cT, "uint32_t") == "type"
+    assert kindOf(cT, "0xFFu") == "number"
+
+    cppLine = "template<typename T> constexpr auto s = R\"raw(a\"b)raw\";"
+    cppT = tokenizeLine(cppLine, "cpp")
+    assert joinTexts(cppT) == cppLine
+    assert kindOf(cppT, "template") == "keyword"
+    assert kindOf(cppT, "constexpr") == "keyword"
+    assert kindOf(cppT, "T") == "type"
+    assert kindOf(cppT, "R\"raw(a\"b)raw\"") == "string"
+
+    # 6. java
+    javaLine = "@Override public List<String> get(int n) { return null; }"
+    javaT = tokenizeLine(javaLine, "java")
+    assert joinTexts(javaT) == javaLine
+    assert kindOf(javaT, "@Override") == "decorator"
+    assert kindOf(javaT, "public") == "keyword"
+    assert kindOf(javaT, "String") == "type"
+
+    # 7. swift
+    swLine = "@MainActor struct View<T> { let n: Int = 1 /* o /* i */ e */ }"
+    swT = tokenizeLine(swLine, "swift")
+    assert joinTexts(swT) == swLine
+    assert kindOf(swT, "@MainActor") == "decorator"
+    assert kindOf(swT, "struct") == "keyword"
+    assert kindOf(swT, "/* o /* i */ e */") == "comment"
+
+    # 8. kotlin
+    ktLine = "data class User<T>(val id: Int) { suspend fun load() = \"\"\"hi\"\"\" }"
+    ktT = tokenizeLine(ktLine, "kotlin")
+    assert joinTexts(ktT) == ktLine
+    assert kindOf(ktT, "data") == "keyword"
+    assert kindOf(ktT, "suspend") == "keyword"
+    assert kindOf(ktT, "fun") == "keyword"
+    assert kindOf(ktT, "\"\"\"hi\"\"\"") == "string"
+
+    # 9. zig (builtins + multiline \\ string)
+    zigLine = "pub fn main() !void { const s = @import(\"std\"); }"
+    zigT = tokenizeLine(zigLine, "zig")
+    assert joinTexts(zigT) == zigLine
+    assert kindOf(zigT, "pub") == "keyword"
+    assert kindOf(zigT, "void") == "type"
+    assert kindOf(zigT, "@import") == "decorator"
+    zigMl = tokenizeLine("    \\\\raw zig line", "zig")
+    assert kindOf(zigMl, "\\\\raw zig line") == "string"
+
+    # 10. lua (long comments --[=[...]=] and long strings [[...]])
+    luaLine = "local s = [=[raw \"ok\"]=] --[[ block ]] -- tail"
+    luaT = tokenizeLine(luaLine, "lua")
+    assert joinTexts(luaT) == luaLine
+    assert kindOf(luaT, "local") == "keyword"
+    assert kindOf(luaT, "[=[raw \"ok\"]=]") == "string"
+    assert kindOf(luaT, "--[[ block ]]") == "comment"
+    assert kindOf(luaT, "-- tail") == "comment"
+
+    # 11. wgsl (attributes, vec4<f32>, fn)
+    wgslLine = "@vertex fn vsMain(@location(0) pos: vec4<f32>) -> vec4f { return pos; }"
+    wgslT = tokenizeLine(wgslLine, "wgsl")
+    assert joinTexts(wgslT) == wgslLine
+    assert kindOf(wgslT, "@vertex") == "decorator"
+    assert kindOf(wgslT, "@location") == "decorator"
+    assert kindOf(wgslT, "fn") == "keyword"
+    assert kindOf(wgslT, "vec4") == "type"
+    assert kindOf(wgslT, "f32") == "type"
+    assert kindOf(wgslT, "vec4f") == "type"
+}
+
+test "web, scripting, query, and config languages golden tokens (15 languages)" {
+    # 12. upx & 13. typescript & 14. javascript
+    upxLine = "export const Card = <Badge count={3} />"
+    upxT = tokenizeLine(upxLine, "upx")
+    assert joinTexts(upxT) == upxLine
+    assert kindOf(upxT, "export") == "keyword"
+    assert kindOf(upxT, "<Badge") == "tag"
+
+    # 15. python (decorators, prefixed raw/f-strings, types)
+    pyLine = "@cache def parse(x: str) -> dict: return fr\"v={x}\" + r'c:\\a'"
+    pyT = tokenizeLine(pyLine, "python")
+    assert joinTexts(pyT) == pyLine
+    assert kindOf(pyT, "@cache") == "decorator"
+    assert kindOf(pyT, "def") == "keyword"
+    assert kindOf(pyT, "dict") == "type"
+    assert kindOf(pyT, "fr\"v={x}\"") == "string"
+    assert kindOf(pyT, "r'c:\\a'") == "string"
+
+    # 16. sql (case-insensitive keywords, escaped quotes, block & line comments)
+    sqlLine = "SELECT /* c */ count(*) FROM users WHERE name = 'it''s' -- end"
+    sqlT = tokenizeLine(sqlLine, "sql")
+    assert joinTexts(sqlT) == sqlLine
+    assert kindOf(sqlT, "SELECT") == "keyword"
+    assert kindOf(sqlT, "/* c */") == "comment"
+    assert kindOf(sqlT, "count") == "type"
+    assert kindOf(sqlT, "'it''s'") == "string"
+    assert kindOf(sqlT, "-- end") == "comment"
+
+    # 17. html, 18. css, 19. json, 20. yaml, 21. toml
+    htmlT = tokenizeLine("<div class=\"box\"><!-- ok --></div>", "html")
+    assert kindOf(htmlT, "<div") == "tag"
+    assert kindOf(htmlT, "class") == "property"
+    assert kindOf(htmlT, "<!-- ok -->") == "comment"
+
+    cssT = tokenizeLine("@media (min-width: 16px) { --ul-bg: #0A0C10; }", "css")
+    assert kindOf(cssT, "@media") == "keyword"
+    assert kindOf(cssT, "16px") == "number"
+    assert kindOf(cssT, "--ul-bg") == "property"
+    assert kindOf(cssT, "#0A0C10") == "number"
+
+    jsonT = tokenizeLine("  \"path\": \"C:\\\\a\\\\\\\"b\\\"\"", "json")
+    assert kindOf(jsonT, "\"path\"") == "property"
+    assert kindOf(jsonT, "\"C:\\\\a\\\\\\\"b\\\"\"") == "string"
+
+    yamlT = tokenizeLine("service-name: uplight # yaml", "yaml")
+    assert kindOf(yamlT, "service-name") == "property"
+    assert kindOf(yamlT, "# yaml") == "comment"
+
+    tomlT = tokenizeSource("[toolchain]\nup = \"0.4.2\"", "toml")
+    assert kindAt(tomlT, 0, "[toolchain]") == "tag"
+    assert kindAt(tomlT, 1, "up") == "property"
+
+    # 22. bash, 23. dockerfile, 24. markdown, 25. diff, 26. graphql
+    shLine = "echo \"$(printf \"%s\" 'raw \\')\" $THEME ${HOME}"
+    shT = tokenizeLine(shLine, "bash")
+    assert joinTexts(shT) == shLine
+    assert kindOf(shT, "echo") == "keyword"
+    assert kindOf(shT, "$THEME") == "property"
+    assert kindOf(shT, "${HOME}") == "property"
+
+    dkT = tokenizeLine("COPY --from=builder $APP_DIR /app # build", "dockerfile")
+    assert kindOf(dkT, "COPY") == "keyword"
+    assert kindOf(dkT, "--from") == "decorator"
+    assert kindOf(dkT, "$APP_DIR") == "property"
+    assert kindOf(dkT, "# build") == "comment"
+
+    mdT = tokenizeSource("# Title\n> quote\nUse `uplight` [docs]", "markdown")
+    assert kindAt(mdT, 0, "# Title") == "keyword"
+    assert kindAt(mdT, 1, "> quote") == "comment"
+    assert kindAt(mdT, 2, "`uplight`") == "string"
+    assert kindAt(mdT, 2, "[docs]") == "tag"
+
+    diffT = tokenizeSource("--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n-old\n+new\n ctx", "diff")
+    assert kindAt(diffT, 0, "--- a/x") == "keyword"
+    assert kindAt(diffT, 2, "@@ -1,2 +1,2 @@") == "diff-hunk"
+    assert kindAt(diffT, 3, "-old") == "diff-del"
+    assert kindAt(diffT, 4, "+new") == "diff-add"
+    assert kindAt(diffT, 5, " ctx") == "plain"
+
+    gqlT = tokenizeLine("query GetUser($id: ID!) { user(id: $id) { name } }", "graphql")
+    assert kindOf(gqlT, "query") == "keyword"
+    assert kindOf(gqlT, "$id") == "property"
+    assert kindOf(gqlT, "ID") == "type"
+}
+
+test "tricky disambiguation: regex vs division, generics vs comparison, nested interpolation, and Unicode identifiers" {
+    # Regex literal vs division operator
+    reLine = "const re = /foo\\/[a-z/]+/gi; const q = a / b / 2; return /bar/u;"
+    reT = tokenizeLine(reLine, "typescript")
+    assert joinTexts(reT) == reLine
+    assert kindOf(reT, "/foo\\/[a-z/]+/gi") == "regex"
+    assert kindOf(reT, "/bar/u") == "regex"
+    assert kindOf(reT, "/") == "operator"
+
+    # Generics <T> vs comparison < operator
+    genLine = "function map<key, val>(m: Map<key, val>) { return a < b && c > d; }"
+    genT = tokenizeLine(genLine, "typescript")
+    assert joinTexts(genT) == genLine
+    assert kindOf(genT, "key") == "type"
+    assert kindOf(genT, "val") == "type"
+    assert kindOf(genT, "a") == "variable"
+    assert kindOf(genT, "b") == "variable"
+    assert kindOf(genT, "c") == "variable"
+    assert kindOf(genT, "d") == "variable"
+
+    # Nested template literal interpolation ${...} emits structured host tokens
+    tmplLine = "const msg = `outer ${wrap(`inner ${count + 1}`, { k: 2 })} end`;"
+    tmplT = tokenizeLine(tmplLine, "typescript")
+    assert joinTexts(tmplT) == tmplLine
+    assert kindOf(tmplT, "${") == "operator"
+    assert kindOf(tmplT, "wrap") == "func"
+    assert kindOf(tmplT, "count") == "variable"
+    assert kindOf(tmplT, "1") == "number"
+    assert kindOf(tmplT, "2") == "number"
+
+    # Unicode identifiers (Korean, Greek, Latin accented) remain intact and lossless
+    uniLine = "const 가격 = α + naïve(42);"
+    uniT = tokenizeLine(uniLine, "typescript")
+    assert joinTexts(uniT) == uniLine
+    assert kindOf(uniT, "const") == "keyword"
+    assert kindOf(uniT, "가격") == "variable"
+    assert kindOf(uniT, "α") == "variable"
+    assert kindOf(uniT, "naïve") == "func"
+    assert kindOf(uniT, "42") == "number"
+}

@@ -1,0 +1,182 @@
+# uplight/src/grammars/registry.up: 26-language grammar registry, integer lang IDs, alias resolution, path detection, and feature flags
+
+import isSystemsKeyword, isSystemsType from grammars.systems
+import isWebDataKeyword, isWebDataType, isConstantForLang from grammars.web_data
+
+# Language integer IDs for O(1) hot-loop dispatch:
+# 0=up, 1=upx, 2=rust, 3=typescript, 4=javascript, 5=python, 6=go, 7=c, 8=cpp,
+# 9=java, 10=swift, 11=kotlin, 12=zig, 13=lua, 14=sql, 15=html, 16=css,
+# 17=json, 18=yaml, 19=toml, 20=bash, 21=dockerfile, 22=markdown, 23=diff,
+# 24=wgsl, 25=graphql
+
+func supportedLanguages() -> List<str> {
+    return [
+        "up", "upx", "rust", "typescript", "javascript",
+        "python", "go", "c", "cpp", "java",
+        "swift", "kotlin", "zig", "lua", "sql",
+        "html", "css", "json", "yaml", "toml",
+        "bash", "dockerfile", "markdown", "diff", "wgsl",
+        "graphql"
+    ]
+}
+
+func resolveLanguage(lang: str) -> str {
+    low = lang.trim().toLower()
+    if low == "up" { return "up" }
+    if low == "upx" { return "upx" }
+    if low == "rust" || low == "rs" { return "rust" }
+    if low == "typescript" || low == "ts" || low == "tsx" { return "typescript" }
+    if low == "javascript" || low == "js" || low == "jsx" || low == "mjs" || low == "cjs" { return "javascript" }
+    if low == "python" || low == "py" || low == "pyw" { return "python" }
+    if low == "go" || low == "golang" { return "go" }
+    if low == "c" || low == "h" { return "c" }
+    if low == "cpp" || low == "c++" || low == "cc" || low == "cxx" || low == "hpp" || low == "hh" || low == "hxx" { return "cpp" }
+    if low == "java" { return "java" }
+    if low == "swift" { return "swift" }
+    if low == "kotlin" || low == "kt" || low == "kts" { return "kotlin" }
+    if low == "zig" { return "zig" }
+    if low == "lua" { return "lua" }
+    if low == "sql" || low == "upquery" || low == "upq" || low == "psql" || low == "sqlite" { return "sql" }
+    if low == "html" || low == "htm" || low == "xml" || low == "svg" || low == "xhtml" { return "html" }
+    if low == "css" || low == "scss" || low == "less" { return "css" }
+    if low == "json" || low == "jsonc" || low == "json5" { return "json" }
+    if low == "yaml" || low == "yml" { return "yaml" }
+    if low == "toml" { return "toml" }
+    if low == "bash" || low == "sh" || low == "shell" || low == "zsh" || low == "fish" { return "bash" }
+    if low == "dockerfile" || low == "docker" || low == "containerfile" { return "dockerfile" }
+    if low == "markdown" || low == "md" || low == "mdx" { return "markdown" }
+    if low == "diff" || low == "patch" { return "diff" }
+    if low == "wgsl" { return "wgsl" }
+    if low == "graphql" || low == "gql" { return "graphql" }
+    return "up"
+}
+
+func languageId(lang: str) -> int {
+    if lang == "up" { return 0 }
+    if lang == "upx" { return 1 }
+    if lang == "rust" { return 2 }
+    if lang == "typescript" { return 3 }
+    if lang == "javascript" { return 4 }
+    if lang == "python" { return 5 }
+    if lang == "go" { return 6 }
+    if lang == "c" { return 7 }
+    if lang == "cpp" { return 8 }
+    if lang == "java" { return 9 }
+    if lang == "swift" { return 10 }
+    if lang == "kotlin" { return 11 }
+    if lang == "zig" { return 12 }
+    if lang == "lua" { return 13 }
+    if lang == "sql" { return 14 }
+    if lang == "html" { return 15 }
+    if lang == "css" { return 16 }
+    if lang == "json" { return 17 }
+    if lang == "yaml" { return 18 }
+    if lang == "toml" { return 19 }
+    if lang == "bash" { return 20 }
+    if lang == "dockerfile" { return 21 }
+    if lang == "markdown" { return 22 }
+    if lang == "diff" { return 23 }
+    if lang == "wgsl" { return 24 }
+    if lang == "graphql" { return 25 }
+    return 0
+}
+
+func hasExplicitLanguage(lang: str) -> bool {
+    low = lang.trim().toLower()
+    if low == "" { return false }
+    if low == "up" { return true }
+    return resolveLanguage(low) != "up"
+}
+
+func detectLanguageFromPath(filePath: str) -> str {
+    low = filePath.trim().toLower()
+    slashIdx = -1
+    for i in range(len(low)) {
+        b = low.byteAt(i)
+        if b == 47 || b == 92 { slashIdx = i }
+    }
+    base = low
+    if slashIdx >= 0 && slashIdx + 1 < len(low) {
+        base = low.slice(slashIdx + 1, len(low))
+    }
+    if base == "dockerfile" || base.startsWith("dockerfile.") || base == "containerfile" {
+        return "dockerfile"
+    }
+    dotIdx = -1
+    for i in range(len(base)) {
+        if base.byteAt(i) == 46 { dotIdx = i }
+    }
+    if dotIdx < 0 || dotIdx + 1 >= len(base) { return "up" }
+    return resolveLanguage(base.slice(dotIdx + 1, len(base)))
+}
+
+func isKeywordForLangId(lid: int, word: str) -> bool {
+    n = len(word)
+    if n < 2 || n > 14 { return false }
+    if lid == 0 || lid == 2 || (lid >= 6 && lid <= 13) || lid == 24 {
+        return isSystemsKeyword(lid, word)
+    }
+    return isWebDataKeyword(lid, word)
+}
+
+func isTypeForLangId(lid: int, word: str) -> bool {
+    n = len(word)
+    if n < 2 || n > 14 { return false }
+    if lid == 0 || lid == 2 || (lid >= 6 && lid <= 13) || lid == 24 {
+        return isSystemsType(lid, word)
+    }
+    return isWebDataType(lid, word)
+}
+
+func isConstantForLangId(lid: int, word: str) -> bool {
+    n = len(word)
+    if n < 3 || n > 9 { return false }
+    return isConstantForLang(lid, word)
+}
+
+func hasHashCommentId(lid: int) -> bool {
+    return lid == 0 || lid == 5 || lid == 18 || lid == 19 || lid == 20 || lid == 21 || lid == 25
+}
+
+func hasSlashCommentId(lid: int) -> bool {
+    return lid == 1 || lid == 2 || lid == 3 || lid == 4 || (lid >= 6 && lid <= 12) || lid == 17 || lid == 24
+}
+
+func hasBlockCommentId(lid: int) -> bool {
+    return hasSlashCommentId(lid) || lid == 16 || lid == 14 || lid == 0
+}
+
+func supportsNestedBlockCommentsId(lid: int) -> bool {
+    return lid == 2 || lid == 10 || lid == 11 || lid == 0 || lid == 24
+}
+
+func supportsRegexLiteralsId(lid: int) -> bool {
+    return lid == 1 || lid == 3 || lid == 4
+}
+
+func supportsTemplateLiteralsId(lid: int) -> bool {
+    return lid == 1 || lid == 3 || lid == 4
+}
+
+func supportsTripleQuoteStringsId(lid: int) -> bool {
+    return lid == 5 || lid == 0 || lid == 11 || lid == 10 || lid == 9 || lid == 25
+}
+
+func supportsGenericsId(lid: int) -> bool {
+    return lid == 1 || lid == 2 || lid == 3 || lid == 8 || lid == 9 || lid == 10 || lid == 11 || lid == 0 || lid == 24
+}
+
+func allowsPascalTypesId(lid: int) -> bool {
+    return lid <= 13 || lid == 24 || lid == 25
+}
+
+func taggedTemplateLanguage(tagName: str) -> str {
+    n = len(tagName)
+    if n < 3 || n > 7 { return "" }
+    low = tagName.toLower()
+    if low == "sql" || low == "upquery" || low == "psql" { return "sql" }
+    if low == "gql" || low == "graphql" { return "graphql" }
+    if low == "html" || low == "svg" { return "html" }
+    if low == "css" { return "css" }
+    return ""
+}

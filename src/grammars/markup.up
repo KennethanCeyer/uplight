@@ -1,0 +1,126 @@
+# uplight/src/grammars/markup.up: Line-oriented Diff, Markdown (fenced injection), and HTML <script>/<style> injection scanners
+
+import LexState, enterInjection from state_stack
+import resolveLanguage, hasExplicitLanguage from grammars.registry
+import CodeToken, makeToken, isByteSpace, sliceRange, findSubstrFrom, findSubstrCI from lexer_core
+
+func scanDiffLine(line: str, lineNo: int) -> List<CodeToken> {
+    out: List<CodeToken> = []
+    n = len(line)
+    if n == 0 { return out }
+    if line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ") || line.startsWith("index ") {
+        out.push(makeToken(lineNo, "keyword", 0, n, line, "diff"))
+        return out
+    }
+    if line.startsWith("@@") {
+        out.push(makeToken(lineNo, "diff-hunk", 0, n, line, "diff"))
+        return out
+    }
+    b0 = line.byteAt(0)
+    if b0 == 43 {
+        out.push(makeToken(lineNo, "diff-add", 0, n, line, "diff"))
+        return out
+    }
+    if b0 == 45 {
+        out.push(makeToken(lineNo, "diff-del", 0, n, line, "diff"))
+        return out
+    }
+    out.push(makeToken(lineNo, "plain", 0, n, line, "diff"))
+    return out
+}
+
+func scanMarkdownLine(line: str, lineNo: int, st: LexState) -> List<CodeToken> {
+    out: List<CodeToken> = []
+    n = len(line)
+    if n == 0 { return out }
+    i = 0
+    while i < n && isByteSpace(line.byteAt(i)) { i += 1 }
+    if i < n && (line.byteAt(i) == 96 || line.byteAt(i) == 126) {
+        fc = line.byteAt(i)
+        j = i
+        while j < n && line.byteAt(j) == fc { j += 1 }
+        if j - i >= 3 {
+            info = sliceRange(line, j, n).trim()
+            langTok = info
+            spIdx = findSubstrFrom(info, " ", 0)
+            if spIdx >= 0 { langTok = sliceRange(info, 0, spIdx) }
+            if hasExplicitLanguage(langTok) {
+                enterInjection(st, 1, resolveLanguage(langTok), fc, j - i)
+            } else {
+                enterInjection(st, 1, "markdown-plain", fc, j - i)
+            }
+            out.push(makeToken(lineNo, "decorator", 0, n, line, "markdown"))
+            return out
+        }
+    }
+    if i < n && line.byteAt(i) == 35 {
+        out.push(makeToken(lineNo, "keyword", 0, n, line, "markdown"))
+        return out
+    }
+    if i < n && line.byteAt(i) == 62 {
+        out.push(makeToken(lineNo, "comment", 0, n, line, "markdown"))
+        return out
+    }
+    if i > 0 { out.push(makeToken(lineNo, "plain", 0, i, sliceRange(line, 0, i), "markdown")) }
+    while i < n {
+        b = line.byteAt(i)
+        if b == 96 {
+            endIdx = findSubstrFrom(line, "`", i + 1)
+            if endIdx < 0 { endIdx = n - 1 }
+            out.push(makeToken(lineNo, "string", i, endIdx + 1, sliceRange(line, i, endIdx + 1), "markdown"))
+            i = endIdx + 1
+            continue
+        }
+        if b == 91 {
+            closeB = findSubstrFrom(line, "]", i + 1)
+            if closeB > i {
+                out.push(makeToken(lineNo, "tag", i, closeB + 1, sliceRange(line, i, closeB + 1), "markdown"))
+                i = closeB + 1
+                continue
+            }
+        }
+        j = i + 1
+        while j < n && line.byteAt(j) != 96 && line.byteAt(j) != 91 { j += 1 }
+        out.push(makeToken(lineNo, "plain", i, j, sliceRange(line, i, j), "markdown"))
+        i = j
+    }
+    return out
+}
+
+func isMarkdownClosingFence(line: str, st: LexState) -> bool {
+    n = len(line)
+    i = 0
+    while i < n && isByteSpace(line.byteAt(i)) { i += 1 }
+    if i >= n || line.byteAt(i) != st.fenceChar { return false }
+    j = i
+    while j < n && line.byteAt(j) == st.fenceChar { j += 1 }
+    if j - i < st.fenceLen { return false }
+    while j < n {
+        if !isByteSpace(line.byteAt(j)) { return false }
+        j += 1
+    }
+    return true
+}
+
+func detectHtmlOpenInjection(line: str, tagStart: int, tagEnd: int, st: LexState) {
+    tagWord = sliceRange(line, tagStart, tagEnd).toLower()
+    if tagWord != "<script" && tagWord != "<style" { return }
+    closeTag = "</script>"
+    injKind = 2
+    injLang = "javascript"
+    if tagWord == "<style" {
+        closeTag = "</style>"
+        injKind = 3
+        injLang = "css"
+    }
+    gtIdx = findSubstrFrom(line, ">", tagEnd)
+    if gtIdx < 0 { return }
+    if findSubstrCI(line, closeTag, gtIdx + 1) >= 0 { return }
+    if injKind == 2 {
+        head = sliceRange(line, tagStart, gtIdx).toLower()
+        if head.contains("typescript") || head.contains("lang=\"ts\"") || head.contains("lang='ts'") {
+            injLang = "typescript"
+        }
+    }
+    enterInjection(st, injKind, injLang, 0, 0)
+}

@@ -1,789 +1,137 @@
-# uplight/src/tokenizer.up: Fast zero-regex byte-scanning multi-language tokenizer and highlighter
+# uplight/src/tokenizer.up: Public tokenizer facade, embedded language injection orchestrator, and incremental editor re-tokenizer
 
-import UpLightTheme, parseHexColor, tokenColorForKind from palette
-
-class CodeToken {
-    line: int
-    kind: str
-    start: int
-    end: int
-    text: str
-
-    func init(line: int, kind: str, start: int, end: int, text: str) {
-        this.line = line
-        this.kind = kind
-        this.start = start
-        this.end = end
-        this.text = text
-    }
-}
-
-func supportedLanguages() -> List<str> {
-    return [
-        "up", "upx", "typescript", "rust", "go",
-        "python", "swift", "c", "json", "css",
-        "sql", "bash", "toml", "yaml", "html"
-    ]
-}
-
-func resolveLanguage(lang: str) -> str {
-    low = lang.trim().toLower()
-    if low == "upx" || low == "js" || low == "jsx" || low == "javascript" { return "upx" }
-    if low == "typescript" || low == "ts" || low == "tsx" { return "typescript" }
-    if low == "rust" || low == "rs" { return "rust" }
-    if low == "go" || low == "golang" { return "go" }
-    if low == "python" || low == "py" { return "python" }
-    if low == "swift" { return "swift" }
-    if low == "c" || low == "h" || low == "cpp" || low == "c++" || low == "cc" || low == "hpp" { return "c" }
-    if low == "json" || low == "jsonc" { return "json" }
-    if low == "css" || low == "scss" { return "css" }
-    if low == "sql" || low == "upquery" || low == "upq" { return "sql" }
-    if low == "bash" || low == "sh" || low == "shell" || low == "zsh" { return "bash" }
-    if low == "toml" { return "toml" }
-    if low == "yaml" || low == "yml" { return "yaml" }
-    if low == "html" || low == "htm" || low == "xml" { return "html" }
-    return "up"
-}
-
-func detectLanguageFromPath(filePath: str) -> str {
-    low = filePath.trim().toLower()
-    dotIdx = -1
-    for i in range(len(low)) {
-        if low.byteAt(i) == 46 { dotIdx = i }
-    }
-    if dotIdx < 0 || dotIdx + 1 >= len(low) { return "up" }
-    ext = low.readN(dotIdx + 1, len(low) - dotIdx - 1).toStr()
-    return resolveLanguage(ext)
-}
-
-func isByteSpace(b: int) -> bool { return b == 32 || b == 9 }
-func isByteDigit(b: int) -> bool { return b >= 48 && b <= 57 }
-func isByteUpper(b: int) -> bool { return b >= 65 && b <= 90 }
-func isByteLower(b: int) -> bool { return b >= 97 && b <= 122 }
-func isByteHex(b: int) -> bool {
-    return isByteDigit(b) || (b >= 65 && b <= 70) || (b >= 97 && b <= 102)
-}
-func isByteIdentStart(b: int) -> bool {
-    return isByteUpper(b) || isByteLower(b) || b == 95 || b == 36
-}
-func isByteIdentCont(b: int) -> bool {
-    return isByteIdentStart(b) || isByteDigit(b)
-}
-
-func sliceRange(s: str, start: int, end: int) -> str {
-    if end <= start { return "" }
-    return s.readN(start, end - start).toStr()
-}
-
-func findSubstrFrom(s: str, needle: str, fromIdx: int) -> int {
-    n = len(s)
-    m = len(needle)
-    if m == 0 || fromIdx + m > n { return -1 }
-    first = needle.byteAt(0)
-    limit = n - m + 1
-    i = fromIdx
-    while i < limit {
-        if s.byteAt(i) == first {
-            matched = true
-            k = 1
-            while k < m {
-                if s.byteAt(i + k) != needle.byteAt(k) {
-                    matched = false
-                    break
-                }
-                k += 1
-            }
-            if matched { return i }
-        }
-        i += 1
-    }
-    return -1
-}
-
-func isPascalCase(word: str) -> bool {
-    n = len(word)
-    if n == 0 || !isByteUpper(word.byteAt(0)) { return false }
-    if n == 1 { return true }
-    i = 1
-    while i < n {
-        if isByteLower(word.byteAt(i)) { return true }
-        i += 1
-    }
-    return false
-}
-
-func isKeywordForLang(lang: str, word: str) -> bool {
-    if lang == "up" {
-        return word == "func" || word == "class" || word == "enum" || word == "import" || word == "from" || word == "export" || word == "return" || word == "if" || word == "else" || word == "for" || word == "in" || word == "while" || word == "break" || word == "continue" || word == "match" || word == "test" || word == "assert"
-    }
-    if lang == "upx" || lang == "typescript" {
-        return word == "import" || word == "from" || word == "export" || word == "function" || word == "const" || word == "let" || word == "var" || word == "return" || word == "if" || word == "else" || word == "for" || word == "of" || word == "in" || word == "while" || word == "async" || word == "await" || word == "new" || word == "class" || word == "type" || word == "interface" || word == "readonly" || word == "throw" || word == "as"
-    }
-    if lang == "rust" {
-        return word == "pub" || word == "fn" || word == "struct" || word == "enum" || word == "impl" || word == "trait" || word == "let" || word == "mut" || word == "const" || word == "if" || word == "else" || word == "for" || word == "in" || word == "while" || word == "loop" || word == "match" || word == "return" || word == "use" || word == "mod"
-    }
-    if lang == "go" {
-        return word == "package" || word == "import" || word == "type" || word == "struct" || word == "interface" || word == "func" || word == "var" || word == "const" || word == "if" || word == "else" || word == "for" || word == "range" || word == "return" || word == "go" || word == "defer"
-    }
-    if lang == "python" {
-        return word == "from" || word == "import" || word == "class" || word == "def" || word == "return" || word == "if" || word == "elif" || word == "else" || word == "for" || word == "in" || word == "while" || word == "try" || word == "except" || word == "with" || word == "as" || word == "and" || word == "or" || word == "not" || word == "pass"
-    }
-    if lang == "swift" {
-        return word == "import" || word == "struct" || word == "class" || word == "enum" || word == "func" || word == "let" || word == "var" || word == "if" || word == "else" || word == "for" || word == "in" || word == "while" || word == "return" || word == "guard"
-    }
-    if lang == "c" {
-        return word == "const" || word == "static" || word == "struct" || word == "enum" || word == "typedef" || word == "return" || word == "if" || word == "else" || word == "for" || word == "while" || word == "switch" || word == "case" || word == "break" || word == "sizeof"
-    }
-    if lang == "sql" {
-        low = word.toLower()
-        return low == "select" || low == "from" || low == "where" || low == "and" || low == "or" || low == "group" || low == "by" || low == "order" || low == "asc" || low == "desc" || low == "limit" || low == "as" || low == "join" || low == "insert" || low == "into" || low == "update" || low == "set" || low == "delete"
-    }
-    if lang == "bash" {
-        return word == "set" || word == "echo" || word == "mkdir" || word == "cp" || word == "open" || word == "if" || word == "then" || word == "else" || word == "fi" || word == "for" || word == "do" || word == "done" || word == "export" || word == "local" || word == "return"
-    }
-    return false
-}
-
-func isTypeForLang(lang: str, word: str) -> bool {
-    if lang == "up" {
-        return word == "int" || word == "float" || word == "bool" || word == "str" || word == "byte" || word == "nil" || word == "List" || word == "Map" || word == "Set" || word == "Json"
-    }
-    if lang == "typescript" {
-        return word == "string" || word == "number" || word == "boolean" || word == "void" || word == "Promise" || word == "Record"
-    }
-    if lang == "rust" {
-        return word == "u8" || word == "u32" || word == "u64" || word == "i32" || word == "i64" || word == "usize" || word == "f32" || word == "f64" || word == "bool" || word == "str" || word == "String" || word == "Vec" || word == "Self"
-    }
-    if lang == "go" {
-        return word == "string" || word == "int" || word == "int64" || word == "float64" || word == "bool" || word == "error"
-    }
-    if lang == "python" {
-        return word == "int" || word == "float" || word == "str" || word == "bool" || word == "list" || word == "dict"
-    }
-    if lang == "c" {
-        return word == "void" || word == "int" || word == "char" || word == "double" || word == "float" || word == "bool" || word == "size_t" || word == "uint8_t" || word == "uint32_t" || word == "int32_t"
-    }
-    if lang == "sql" {
-        low = word.toLower()
-        return low == "count" || low == "round" || low == "avg" || low == "sum" || low == "min" || low == "max"
-    }
-    return false
-}
-
-func isConstantWord(word: str) -> bool {
-    return word == "true" || word == "false" || word == "nil" || word == "null" || word == "undefined" || word == "this" || word == "self" || word == "True" || word == "False" || word == "None"
-}
-
-func hasHashComment(lang: str) -> bool {
-    return lang == "up" || lang == "python" || lang == "bash" || lang == "toml" || lang == "yaml"
-}
-
-func hasSlashComment(lang: str) -> bool {
-    return lang == "upx" || lang == "typescript" || lang == "rust" || lang == "go" || lang == "swift" || lang == "c"
-}
-
-func hasBlockComment(lang: str) -> bool {
-    return hasSlashComment(lang) || lang == "css" || lang == "sql" || lang == "up"
-}
-
-func isOperatorBreak(b: int, lang: str) -> bool {
-    if isByteSpace(b) || isByteDigit(b) || isByteIdentStart(b) { return true }
-    if b == 34 || b == 39 || b == 96 || b == 64 { return true }
-    if b == 35 || b == 47 || b == 45 || b == 60 || b == 62 { return true }
-    if lang == "toml" && b == 91 { return true }
-    return false
-}
+import LexState, initialLexState, cloneLexState, lexStateEquals, exitInjection from state_stack
+import supportedLanguages, resolveLanguage, detectLanguageFromPath from grammars.registry
+import CodeToken, makeToken, sliceRange, findSubstrCI from lexer_core
+import scanDiffLine, scanMarkdownLine, isMarkdownClosingFence from grammars.markup
+import scanCodeLine, scanCodeLineFlat from line_scanner
 
 class LineScanResult {
     tokens: List<CodeToken>
-    state: int
+    state: LexState
 
-    func init(tokens: List<CodeToken>, state: int) {
+    func init(tokens: List<CodeToken>, state: LexState) {
         this.tokens = tokens
         this.state = state
     }
 }
 
-func tryScanRustRawString(line: str, start: int) -> int {
-    n = len(line)
-    j = start
-    if j < n && line.byteAt(j) == 98 { j += 1 }
-    if j >= n || line.byteAt(j) != 114 { return -1 }
-    j += 1
-    hashes = 0
-    while j < n && line.byteAt(j) == 35 {
-        hashes += 1
-        j += 1
+class IncrementalDoc {
+    lines: List<str>
+    tokenLines: List<List<CodeToken>>
+    endStates: List<LexState>
+    lang: str
+    lastRescannedCount: int
+
+    func init(lang: str) {
+        this.lines = []
+        this.tokenLines = []
+        this.endStates = []
+        this.lang = resolveLanguage(lang)
+        this.lastRescannedCount = 0
     }
-    if j >= n || line.byteAt(j) != 34 { return -1 }
-    j += 1
-    while j < n {
-        if line.byteAt(j) == 34 {
-            matched = true
-            k = 0
-            while k < hashes {
-                if j + 1 + k >= n || line.byteAt(j + 1 + k) != 35 {
-                    matched = false
-                    break
-                }
-                k += 1
-            }
-            if matched { return j + 1 + hashes }
-        }
-        j += 1
-    }
-    return n
 }
 
-func isPythonStringPrefixByte(b: int) -> bool {
-    return b == 114 || b == 82 || b == 102 || b == 70 || b == 98 || b == 66 || b == 117 || b == 85
-}
-
-func scanSimpleQuoted(line: str, start: int, quoteByte: int) -> int {
-    n = len(line)
-    j = start + 1
-    while j < n {
-        bj = line.byteAt(j)
-        if bj == 92 && j + 1 < n {
-            j += 2
-            continue
-        }
-        if bj == quoteByte { return j + 1 }
-        j += 1
-    }
-    return n
-}
-
-func scanTemplateLiteral(line: str, start: int) -> int {
-    n = len(line)
-    j = start + 1
-    while j < n {
-        bj = line.byteAt(j)
-        if bj == 92 && j + 1 < n {
-            j += 2
-            continue
-        }
-        if bj == 36 && j + 1 < n && line.byteAt(j + 1) == 123 {
-            j += 2
-            depth = 1
-            while j < n && depth > 0 {
-                cb = line.byteAt(j)
-                if cb == 123 {
-                    depth += 1
-                    j += 1
-                } else if cb == 125 {
-                    depth -= 1
-                    j += 1
-                } else if cb == 34 || cb == 39 {
-                    j = scanSimpleQuoted(line, j, cb)
-                } else if cb == 96 {
-                    nestedEnd = scanTemplateLiteral(line, j)
-                    if nestedEnd < 0 { return -1 }
-                    j = nestedEnd
-                } else {
-                    j += 1
-                }
-            }
-            continue
-        }
-        if bj == 96 { return j + 1 }
-        j += 1
-    }
-    return -1
-}
-
-func scanBashDoubleQuoted(line: str, start: int) -> int {
-    n = len(line)
-    j = start + 1
-    while j < n {
-        bj = line.byteAt(j)
-        if bj == 92 && j + 1 < n {
-            j += 2
-            continue
-        }
-        if bj == 36 && j + 1 < n && line.byteAt(j + 1) == 40 {
-            j += 2
-            depth = 1
-            while j < n && depth > 0 {
-                cb = line.byteAt(j)
-                if cb == 40 {
-                    depth += 1
-                    j += 1
-                } else if cb == 41 {
-                    depth -= 1
-                    j += 1
-                } else if cb == 34 {
-                    j = scanBashDoubleQuoted(line, j)
-                } else if cb == 39 {
-                    j = scanSimpleQuoted(line, j, 39)
-                } else {
-                    j += 1
-                }
-            }
-            continue
-        }
-        if bj == 34 { return j + 1 }
-        j += 1
-    }
-    return n
-}
-
-func scanLineWithState(line: str, lineNo: int, rawLang: str, initState: int) -> LineScanResult {
-    lang = resolveLanguage(rawLang)
+func scanLineState(line: str, lineNo: int, rawBaseLang: str, initState: LexState) -> LineScanResult {
+    baseLang = resolveLanguage(rawBaseLang)
+    st = cloneLexState(initState)
     out: List<CodeToken> = []
-    n = len(line)
-    i = 0
-    state = initState
-    inHtmlTag = false
 
-    # Active multi-line state continuation:
-    # 1 = /* ... */ block comment, 2 = <!-- ... --> HTML comment,
-    # 3 = Python """...""", 4 = Python '''...''', 5 = backtick template/raw string
-    if state == 1 {
-        closeIdx = findSubstrFrom(line, "*/", 0)
-        if closeIdx < 0 {
-            if n > 0 { out.push(CodeToken(lineNo, "comment", 0, n, line)) }
-            return LineScanResult(out, 1)
+    if st.injectKind == 1 {
+        if isMarkdownClosingFence(line, st) {
+            exitInjection(st)
+            out.push(makeToken(lineNo, "decorator", 0, len(line), line, "markdown"))
+            return LineScanResult(out, st)
         }
-        out.push(CodeToken(lineNo, "comment", 0, closeIdx + 2, sliceRange(line, 0, closeIdx + 2)))
-        i = closeIdx + 2
-        state = 0
-    } else if state == 2 {
-        closeIdx = findSubstrFrom(line, "-->", 0)
-        if closeIdx < 0 {
-            if n > 0 { out.push(CodeToken(lineNo, "comment", 0, n, line)) }
-            return LineScanResult(out, 2)
+        if st.injectLang == "markdown-plain" {
+            if len(line) > 0 { out.push(makeToken(lineNo, "string", 0, len(line), line, "markdown")) }
+            return LineScanResult(out, st)
         }
-        out.push(CodeToken(lineNo, "comment", 0, closeIdx + 3, sliceRange(line, 0, closeIdx + 3)))
-        i = closeIdx + 3
-        state = 0
-    } else if state == 3 {
-        closeIdx = findSubstrFrom(line, "\"\"\"", 0)
-        if closeIdx < 0 {
-            if n > 0 { out.push(CodeToken(lineNo, "string", 0, n, line)) }
-            return LineScanResult(out, 3)
-        }
-        out.push(CodeToken(lineNo, "string", 0, closeIdx + 3, sliceRange(line, 0, closeIdx + 3)))
-        i = closeIdx + 3
-        state = 0
-    } else if state == 4 {
-        closeIdx = findSubstrFrom(line, "'''", 0)
-        if closeIdx < 0 {
-            if n > 0 { out.push(CodeToken(lineNo, "string", 0, n, line)) }
-            return LineScanResult(out, 4)
-        }
-        out.push(CodeToken(lineNo, "string", 0, closeIdx + 3, sliceRange(line, 0, closeIdx + 3)))
-        i = closeIdx + 3
-        state = 0
-    } else if state == 5 {
-        endIdx = scanTemplateLiteral(line, -1)
-        if lang == "go" {
-            closeIdx = findSubstrFrom(line, "`", 0)
-            if closeIdx >= 0 { endIdx = closeIdx + 1 }
-            else { endIdx = -1 }
-        }
-        if endIdx < 0 {
-            if n > 0 { out.push(CodeToken(lineNo, "string", 0, n, line)) }
-            return LineScanResult(out, 5)
-        }
-        out.push(CodeToken(lineNo, "string", 0, endIdx, sliceRange(line, 0, endIdx)))
-        i = endIdx
-        state = 0
+        if st.injectLang == "diff" { return LineScanResult(scanDiffLine(line, lineNo), st) }
+        scanCodeLine(line, lineNo, 0, st.injectLang, st, out)
+        return LineScanResult(out, st)
     }
 
-    while i < n {
-        b = line.byteAt(i)
-
-        # Whitespace run
-        if isByteSpace(b) {
-            j = i + 1
-            while j < n && isByteSpace(line.byteAt(j)) { j += 1 }
-            out.push(CodeToken(lineNo, "plain", i, j, sliceRange(line, i, j)))
-            i = j
-            continue
+    if st.injectKind == 2 || st.injectKind == 3 {
+        closeTag = "</script>"
+        if st.injectKind == 3 { closeTag = "</style>" }
+        closeIdx = findSubstrCI(line, closeTag, 0)
+        if closeIdx >= 0 {
+            if closeIdx > 0 {
+                scanCodeLine(sliceRange(line, 0, closeIdx), lineNo, 0, st.injectLang, st, out)
+            }
+            exitInjection(st)
+            scanCodeLine(sliceRange(line, closeIdx, len(line)), lineNo, closeIdx, "html", st, out)
+            return LineScanResult(out, st)
         }
-
-        # HTML comment <!-- ... -->
-        if (lang == "html" || lang == "upx") && b == 60 && i + 3 < n && line.byteAt(i + 1) == 33 && line.byteAt(i + 2) == 45 && line.byteAt(i + 3) == 45 {
-            closeIdx = findSubstrFrom(line, "-->", i + 4)
-            if closeIdx < 0 {
-                out.push(CodeToken(lineNo, "comment", i, n, sliceRange(line, i, n)))
-                return LineScanResult(out, 2)
-            }
-            out.push(CodeToken(lineNo, "comment", i, closeIdx + 3, sliceRange(line, i, closeIdx + 3)))
-            i = closeIdx + 3
-            continue
-        }
-
-        # Block /* ... */ and line // comments
-        if b == 47 && i + 1 < n {
-            b1 = line.byteAt(i + 1)
-            if hasBlockComment(lang) && b1 == 42 {
-                closeIdx = findSubstrFrom(line, "*/", i + 2)
-                if closeIdx < 0 {
-                    out.push(CodeToken(lineNo, "comment", i, n, sliceRange(line, i, n)))
-                    return LineScanResult(out, 1)
-                }
-                out.push(CodeToken(lineNo, "comment", i, closeIdx + 2, sliceRange(line, i, closeIdx + 2)))
-                i = closeIdx + 2
-                continue
-            }
-            if hasSlashComment(lang) && b1 == 47 {
-                out.push(CodeToken(lineNo, "comment", i, n, sliceRange(line, i, n)))
-                return LineScanResult(out, 0)
-            }
-        }
-
-        # Hash # (comments, Rust #[attr], C #directive, CSS #hex)
-        if b == 35 {
-            if lang == "rust" && i + 1 < n && line.byteAt(i + 1) == 91 {
-                j = i + 2
-                while j < n && line.byteAt(j) != 93 { j += 1 }
-                if j < n { j += 1 }
-                out.push(CodeToken(lineNo, "decorator", i, j, sliceRange(line, i, j)))
-                i = j
-                continue
-            }
-            if lang == "c" {
-                j = i + 1
-                while j < n && isByteIdentCont(line.byteAt(j)) { j += 1 }
-                out.push(CodeToken(lineNo, "decorator", i, j, sliceRange(line, i, j)))
-                i = j
-                continue
-            }
-            if lang == "css" {
-                j = i + 1
-                while j < n && isByteHex(line.byteAt(j)) { j += 1 }
-                out.push(CodeToken(lineNo, "number", i, j, sliceRange(line, i, j)))
-                i = j
-                continue
-            }
-            if hasHashComment(lang) {
-                out.push(CodeToken(lineNo, "comment", i, n, sliceRange(line, i, n)))
-                return LineScanResult(out, 0)
-            }
-        }
-
-        # Double dash -- (SQL comment or CSS custom property)
-        if b == 45 && i + 1 < n && line.byteAt(i + 1) == 45 {
-            if lang == "sql" {
-                out.push(CodeToken(lineNo, "comment", i, n, sliceRange(line, i, n)))
-                return LineScanResult(out, 0)
-            }
-            if lang == "css" {
-                j = i + 2
-                while j < n && (isByteIdentCont(line.byteAt(j)) || line.byteAt(j) == 45) { j += 1 }
-                out.push(CodeToken(lineNo, "property", i, j, sliceRange(line, i, j)))
-                i = j
-                continue
-            }
-        }
-
-        # Decorators / CSS at-rules @name
-        if b == 64 {
-            j = i + 1
-            while j < n && (isByteIdentCont(line.byteAt(j)) || line.byteAt(j) == 46 || line.byteAt(j) == 45) { j += 1 }
-            dk = "decorator"
-            if lang == "css" { dk = "keyword" }
-            out.push(CodeToken(lineNo, dk, i, j, sliceRange(line, i, j)))
-            i = j
-            continue
-        }
-
-        # TOML [section]
-        if lang == "toml" && b == 91 && i == 0 {
-            j = i + 1
-            while j < n && line.byteAt(j) != 93 { j += 1 }
-            if j < n { j += 1 }
-            out.push(CodeToken(lineNo, "tag", i, j, sliceRange(line, i, j)))
-            i = j
-            continue
-        }
-
-        # Bash $VAR / ${VAR}
-        if lang == "bash" && b == 36 {
-            j = i + 1
-            if j < n && line.byteAt(j) == 123 {
-                j += 1
-                while j < n && line.byteAt(j) != 125 { j += 1 }
-                if j < n { j += 1 }
-            } else {
-                while j < n && isByteIdentCont(line.byteAt(j)) { j += 1 }
-            }
-            out.push(CodeToken(lineNo, "property", i, j, sliceRange(line, i, j)))
-            i = j
-            continue
-        }
-
-        # Rust raw strings: r"...", r#"..."#, br#"..."#
-        if lang == "rust" && (b == 114 || b == 98) {
-            rawEnd = tryScanRustRawString(line, i)
-            if rawEnd > i {
-                out.push(CodeToken(lineNo, "string", i, rawEnd, sliceRange(line, i, rawEnd)))
-                i = rawEnd
-                continue
-            }
-        }
-
-        # Python prefixed strings: r"...", f"...", fr"...", b'...'
-        if lang == "python" && isPythonStringPrefixByte(b) {
-            pEnd = i + 1
-            if pEnd < n && isPythonStringPrefixByte(line.byteAt(pEnd)) { pEnd += 1 }
-            if pEnd < n && (line.byteAt(pEnd) == 34 || line.byteAt(pEnd) == 39) {
-                qByte = line.byteAt(pEnd)
-                if pEnd + 2 < n && line.byteAt(pEnd + 1) == qByte && line.byteAt(pEnd + 2) == qByte {
-                    delim = "\"\"\""
-                    nextState = 3
-                    if qByte == 39 {
-                        delim = "'''"
-                        nextState = 4
-                    }
-                    closeIdx = findSubstrFrom(line, delim, pEnd + 3)
-                    if closeIdx < 0 {
-                        out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
-                        return LineScanResult(out, nextState)
-                    }
-                    out.push(CodeToken(lineNo, "string", i, closeIdx + 3, sliceRange(line, i, closeIdx + 3)))
-                    i = closeIdx + 3
-                    continue
-                }
-                endIdx = scanSimpleQuoted(line, pEnd, qByte)
-                out.push(CodeToken(lineNo, "string", i, endIdx, sliceRange(line, i, endIdx)))
-                i = endIdx
-                continue
-            }
-        }
-
-        # Strings, template literals, raw backticks, and Python triple quotes
-        if b == 34 || b == 39 || b == 96 {
-            if lang == "python" && (b == 34 || b == 39) && i + 2 < n && line.byteAt(i + 1) == b && line.byteAt(i + 2) == b {
-                delim = "\"\"\""
-                nextState = 3
-                if b == 39 {
-                    delim = "'''"
-                    nextState = 4
-                }
-                closeIdx = findSubstrFrom(line, delim, i + 3)
-                if closeIdx < 0 {
-                    out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
-                    return LineScanResult(out, nextState)
-                }
-                out.push(CodeToken(lineNo, "string", i, closeIdx + 3, sliceRange(line, i, closeIdx + 3)))
-                i = closeIdx + 3
-                continue
-            }
-            if b == 96 && (lang == "typescript" || lang == "upx") {
-                endIdx = scanTemplateLiteral(line, i)
-                if endIdx < 0 {
-                    out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
-                    return LineScanResult(out, 5)
-                }
-                out.push(CodeToken(lineNo, "string", i, endIdx, sliceRange(line, i, endIdx)))
-                i = endIdx
-                continue
-            }
-            if b == 96 && lang == "go" {
-                closeIdx = findSubstrFrom(line, "`", i + 1)
-                if closeIdx < 0 {
-                    out.push(CodeToken(lineNo, "string", i, n, sliceRange(line, i, n)))
-                    return LineScanResult(out, 5)
-                }
-                out.push(CodeToken(lineNo, "string", i, closeIdx + 1, sliceRange(line, i, closeIdx + 1)))
-                i = closeIdx + 1
-                continue
-            }
-            if b == 34 && lang == "bash" {
-                endIdx = scanBashDoubleQuoted(line, i)
-                out.push(CodeToken(lineNo, "string", i, endIdx, sliceRange(line, i, endIdx)))
-                i = endIdx
-                continue
-            }
-            j = i + 1
-            while j < n {
-                bj = line.byteAt(j)
-                if lang == "sql" && b == 39 && bj == 39 && j + 1 < n && line.byteAt(j + 1) == 39 {
-                    j += 2
-                    continue
-                }
-                if !(lang == "bash" && b == 39) && bj == 92 && j + 1 < n {
-                    j += 2
-                    continue
-                }
-                if bj == b {
-                    j += 1
-                    break
-                }
-                j += 1
-            }
-            sk = "string"
-            if lang == "json" && b == 34 {
-                k = j
-                while k < n && isByteSpace(line.byteAt(k)) { k += 1 }
-                if k < n && line.byteAt(k) == 58 { sk = "property" }
-            }
-            out.push(CodeToken(lineNo, sk, i, j, sliceRange(line, i, j)))
-            i = j
-            continue
-        }
-
-        # JSX / HTML tags
-        if (lang == "upx" || lang == "html") && b == 60 && i + 1 < n {
-            b1 = line.byteAt(i + 1)
-            if isByteUpper(b1) || isByteLower(b1) || b1 == 47 || (lang == "html" && b1 == 33) {
-                j = i + 1
-                if b1 == 47 || b1 == 33 { j += 1 }
-                while j < n && (isByteIdentCont(line.byteAt(j)) || line.byteAt(j) == 45) { j += 1 }
-                out.push(CodeToken(lineNo, "tag", i, j, sliceRange(line, i, j)))
-                if lang == "html" { inHtmlTag = true }
-                i = j
-                continue
-            }
-        }
-        if lang == "html" && b == 62 {
-            inHtmlTag = false
-            out.push(CodeToken(lineNo, "tag", i, i + 1, ">"))
-            i += 1
-            continue
-        }
-
-        # Numbers
-        if isByteDigit(b) {
-            j = i + 1
-            if b == 48 && j < n {
-                b1 = line.byteAt(j)
-                if b1 == 120 || b1 == 88 || b1 == 98 || b1 == 66 { j += 1 }
-            }
-            while j < n && (isByteHex(line.byteAt(j)) || line.byteAt(j) == 46 || line.byteAt(j) == 95 || line.byteAt(j) == 37) {
-                j += 1
-            }
-            if lang == "css" {
-                while j < n && isByteLower(line.byteAt(j)) { j += 1 }
-            }
-            out.push(CodeToken(lineNo, "number", i, j, sliceRange(line, i, j)))
-            i = j
-            continue
-        }
-
-        # Identifiers
-        if isByteIdentStart(b) {
-            j = i + 1
-            allowHyphen = lang == "css" || lang == "toml" || lang == "yaml" || lang == "html"
-            while j < n && (isByteIdentCont(line.byteAt(j)) || (allowHyphen && line.byteAt(j) == 45)) {
-                j += 1
-            }
-            if lang == "rust" && j < n && line.byteAt(j) == 33 {
-                out.push(CodeToken(lineNo, "decorator", i, j + 1, sliceRange(line, i, j + 1)))
-                i = j + 1
-                continue
-            }
-            word = sliceRange(line, i, j)
-            kind = "variable"
-            if lang == "html" && inHtmlTag {
-                kind = "property"
-            } else if isKeywordForLang(lang, word) {
-                kind = "keyword"
-            } else if isTypeForLang(lang, word) || (lang != "sql" && lang != "bash" && lang != "json" && lang != "css" && lang != "toml" && lang != "yaml" && lang != "html" && isPascalCase(word)) {
-                kind = "type"
-            } else if isConstantWord(word) {
-                kind = "number"
-            } else if j < n && line.byteAt(j) == 40 {
-                kind = "func"
-            } else if i > 0 && line.byteAt(i - 1) == 46 && lang != "css" {
-                kind = "property"
-            } else if (lang == "css" || lang == "yaml") && j < n && line.byteAt(j) == 58 {
-                kind = "property"
-            } else if lang == "toml" {
-                k = j
-                while k < n && isByteSpace(line.byteAt(k)) { k += 1 }
-                if k < n && line.byteAt(k) == 61 { kind = "property" }
-            }
-            out.push(CodeToken(lineNo, kind, i, j, word))
-            i = j
-            continue
-        }
-
-        # Coalesced operator / punctuation run
-        j = i + 1
-        while j < n && !isOperatorBreak(line.byteAt(j), lang) { j += 1 }
-        out.push(CodeToken(lineNo, "operator", i, j, sliceRange(line, i, j)))
-        i = j
+        scanCodeLine(line, lineNo, 0, st.injectLang, st, out)
+        return LineScanResult(out, st)
     }
-    return LineScanResult(out, state)
+
+    if baseLang == "diff" { return LineScanResult(scanDiffLine(line, lineNo), st) }
+    if baseLang == "markdown" { return LineScanResult(scanMarkdownLine(line, lineNo, st), st) }
+    scanCodeLine(line, lineNo, 0, baseLang, st, out)
+    return LineScanResult(out, st)
 }
 
 func tokenizeLine(line: str, lang: str) -> List<CodeToken> {
-    res = scanLineWithState(line, 0, lang, 0)
-    return res.tokens
+    return scanLineState(line, 0, lang, initialLexState()).tokens
+}
+
+func tokenizeLineSpans(line: str, lang: str) -> List<int> {
+    spans: List<int> = []
+    st = initialLexState()
+    scanCodeLineFlat(line, 0, 0, resolveLanguage(lang), st, spans)
+    return spans
 }
 
 func tokenizeSource(code: str, lang: str) -> List<CodeToken> {
     rawLines = code.split("\n")
     out: List<CodeToken> = []
-    state = 0
+    st = initialLexState()
     for i in range(len(rawLines)) {
-        ln = rawLines[i]
-        res = scanLineWithState(ln, i, lang, state)
-        state = res.state
+        res = scanLineState(rawLines[i], i, lang, st)
+        st = res.state
         toks = res.tokens
-        for j in range(len(toks)) {
-            out.push(toks[j])
-        }
+        for j in range(len(toks)) { out.push(toks[j]) }
     }
     return out
 }
 
-func escapeHtmlText(text: str) -> str {
-    s = text.replace("&", "&amp;")
-    s = s.replace("<", "&lt;")
-    s = s.replace(">", "&gt;")
-    return s.replace("\"", "&quot;")
-}
-
-func renderAnsiHighlight(code: str, lang: str, t: UpLightTheme) -> str {
+func createIncrementalDoc(code: str, lang: str) -> IncrementalDoc {
+    doc = IncrementalDoc(lang)
     rawLines = code.split("\n")
-    renderedLines: List<str> = []
-    state = 0
+    st = initialLexState()
     for i in range(len(rawLines)) {
         ln = rawLines[i]
-        res = scanLineWithState(ln, i, lang, state)
-        state = res.state
-        toks = res.tokens
-        parts: List<str> = []
-        for j in range(len(toks)) {
-            tk = toks[j]
-            if tk.kind == "plain" {
-                parts.push(tk.text)
-            } else {
-                c = parseHexColor(tokenColorForKind(t, tk.kind))
-                parts.push("\x1b[38;2;" + str(c.r) + ";" + str(c.g) + ";" + str(c.b) + "m" + tk.text + "\x1b[0m")
-            }
-        }
-        renderedLines.push(parts.join(""))
+        res = scanLineState(ln, i, doc.lang, st)
+        st = res.state
+        doc.lines.push(ln)
+        doc.tokenLines.push(res.tokens)
+        doc.endStates.push(st)
     }
-    return renderedLines.join("\n")
+    doc.lastRescannedCount = len(rawLines)
+    return doc
 }
 
-func renderHtmlHighlight(code: str, lang: str, t: UpLightTheme) -> str {
-    rawLines = code.split("\n")
-    renderedLines: List<str> = []
-    state = 0
-    for i in range(len(rawLines)) {
-        ln = rawLines[i]
-        res = scanLineWithState(ln, i, lang, state)
-        state = res.state
-        toks = res.tokens
-        parts: List<str> = []
-        for j in range(len(toks)) {
-            tk = toks[j]
-            safe = escapeHtmlText(tk.text)
-            if tk.kind == "plain" {
-                parts.push(safe)
-            } else {
-                hex = tokenColorForKind(t, tk.kind)
-                parts.push("<span style=\"color:" + hex + "\">" + safe + "</span>")
-            }
-        }
-        renderedLines.push(parts.join(""))
+func updateIncrementalLine(doc: IncrementalDoc, lineIdx: int, newLine: str) -> int {
+    if lineIdx < 0 || lineIdx >= len(doc.lines) { return 0 }
+    doc.lines[lineIdx] = newLine
+    st = initialLexState()
+    if lineIdx > 0 { st = cloneLexState(doc.endStates[lineIdx - 1]) }
+    rescanned = 0
+    i = lineIdx
+    while i < len(doc.lines) {
+        res = scanLineState(doc.lines[i], i, doc.lang, st)
+        nextSt = cloneLexState(res.state)
+        same = lexStateEquals(nextSt, doc.endStates[i])
+        doc.tokenLines[i] = res.tokens
+        doc.endStates[i] = nextSt
+        st = cloneLexState(nextSt)
+        rescanned += 1
+        if i >= lineIdx && same { break }
+        i += 1
     }
-    return renderedLines.join("\n")
+    doc.lastRescannedCount = rescanned
+    return rescanned
 }

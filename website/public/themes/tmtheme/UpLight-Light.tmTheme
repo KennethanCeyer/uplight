@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>name</key><string>UpLight Light</string>
+  <key>settings</key>
+  <array>
+    <dict><key>settings</key><dict><key>background</key><string>#FFFFFF</string><key>foreground</key><string>#0E131B</string><key>caret</key><string>#1864CF</string><key>selection</key><string>#CCE2FF</string><key>lineHighlight</key><string>#E8EAEE</string></dict></dict>
+    <dict><key>name</key><string>Comment</string><key>scope</key><string>comment</string><key>settings</key><dict><key>foreground</key><string>#5A6678</string>
+        <key>fontStyle</key><string>italic</string></dict></dict>
+    <dict><key>name</key><string>Keyword</string><key>scope</key><string>keyword, storage</string><key>settings</key><dict><key>foreground</key><string>#1864CF</string></dict></dict>
+    <dict><key>name</key><string>Type</string><key>scope</key><string>entity.name.type, entity.name.class, support.type</string><key>settings</key><dict><key>foreground</key><string>#0A7568</string></dict></dict>
+    <dict><key>name</key><string>Function</string><key>scope</key><string>entity.name.function, support.function</string><key>settings</key><dict><key>foreground</key><string>#07718A</string></dict></dict>
+    <dict><key>name</key><string>String</string><key>scope</key><string>string</string><key>settings</key><dict><key>foreground</key><string>#1E753E</string></dict></dict>
+    <dict><key>name</key><string>Number</string><key>scope</key><string>constant.numeric, constant.language</string><key>settings</key><dict><key>foreground</key><string>#B04E18</string></dict></dict>
+    <dict><key>name</key><string>Property</string><key>scope</key><string>variable.other.property, entity.other.attribute-name</string><key>settings</key><dict><key>foreground</key><string>#2858AD</string></dict></dict>
+    <dict><key>name</key><string>Decorator</string><key>scope</key><string>meta.decorator, entity.name.function.macro</string><key>settings</key><dict><key>foreground</key><string>#AE3762</string></dict></dict>
+    <dict><key>name</key><string>Operator</string><key>scope</key><string>keyword.operator, punctuation</string><key>settings</key><dict><key>foreground</key><string>#4B5768</string></dict></dict>
+    <dict><key>name</key><string>Tag</string><key>scope</key><string>entity.name.tag, invalid</string><key>settings</key><dict><key>foreground</key><string>#BE3445</string></dict></dict>
+  </array>
+</dict>
+</plist>

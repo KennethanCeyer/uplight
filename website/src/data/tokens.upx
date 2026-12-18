@@ -1,6 +1,6 @@
 // Auto-generated from themes/tokens/uplight.json by scripts/sync-assets.mjs
 export const UPLIGHT_DATA = {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "themes": [
     {
       "id": "uplight-dark",
@@ -75,6 +75,8 @@ export const UPLIGHT_DATA = {
           "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 18.4,
           "inkGrade": "AAA"
         },
@@ -89,6 +91,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal background",
           "contrast": 1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 17.9,
           "inkGrade": "AAA"
         },
@@ -103,6 +107,8 @@ export const UPLIGHT_DATA = {
           "role": "Sidebars and secondary panels",
           "contrast": 1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 17.1,
           "inkGrade": "AAA"
         },
@@ -117,6 +123,8 @@ export const UPLIGHT_DATA = {
           "role": "Active tab, hover states, and popovers",
           "contrast": 1.1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 16.1,
           "inkGrade": "AAA"
         },
@@ -131,6 +139,8 @@ export const UPLIGHT_DATA = {
           "role": "Selected list rows and active controls",
           "contrast": 1.3,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 14.3,
           "inkGrade": "AAA"
         },
@@ -145,6 +155,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal text selection",
           "contrast": 1.5,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 11.8,
           "inkGrade": "AAA"
         },
@@ -158,7 +170,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(96.9% 0.007 261)",
           "role": "Code identifiers and headings",
           "contrast": 17.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -100.9,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ui",
@@ -170,7 +184,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(76.7% 0.025 260)",
           "role": "Labels and breadcrumbs",
           "contrast": 9.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -61.1,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ui",
@@ -182,7 +198,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(61.1% 0.030 262)",
           "role": "Line numbers and placeholders",
           "contrast": 5.2,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": -36.2,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ui",
@@ -194,7 +212,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(76.3% 0.127 249)",
           "role": "Focus indicator and cursor",
           "contrast": 9.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -60.9,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "syntax",
@@ -206,7 +226,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(76.3% 0.127 249)",
           "role": "Keywords: func, class, import, return",
           "contrast": 9.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -60.9,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "syntax",
@@ -218,7 +240,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(86.5% 0.097 206)",
           "role": "Function declarations and calls",
           "contrast": 13.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -81.4,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -230,7 +254,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(84.8% 0.112 170)",
           "role": "Types, classes, and structs",
           "contrast": 12.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -79,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -242,7 +268,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(86.9% 0.119 142)",
           "role": "String literals",
           "contrast": 13.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -82.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -254,7 +282,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(85.5% 0.094 68)",
           "role": "Numeric literals and constants",
           "contrast": 12.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -76.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -266,7 +296,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(88.7% 0.048 255)",
           "role": "Fields and object keys",
           "contrast": 14,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -83.8,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -278,7 +310,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(81.1% 0.100 0)",
           "role": "Attributes and macros",
           "contrast": 10.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -66.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "syntax",
@@ -290,7 +324,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(72.4% 0.028 257)",
           "role": "Operators and punctuation",
           "contrast": 8,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -53.8,
+          "apcaGrade": "Lc45+"
         },
         {
           "group": "syntax",
@@ -302,7 +338,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(62.4% 0.031 261)",
           "role": "Comments and docstrings",
           "contrast": 5.5,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": -38.1,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "syntax",
@@ -314,7 +352,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(77.5% 0.117 17)",
           "role": "Markup tags and diagnostics",
           "contrast": 9.1,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -60.1,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "semantic",
@@ -326,7 +366,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(84.8% 0.117 161)",
           "role": "Passing checks and added diff lines",
           "contrast": 12.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -78.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -338,7 +380,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(89.6% 0.102 90)",
           "role": "Compiler warnings",
           "contrast": 14.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -85.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -350,7 +394,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(77.5% 0.117 17)",
           "role": "Errors, breakpoints, and deleted lines",
           "contrast": 9.1,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -60.1,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "semantic",
@@ -362,7 +408,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(76.3% 0.127 249)",
           "role": "LSP hints and modified diff lines",
           "contrast": 9.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -60.9,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -374,7 +422,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(23.5% 0.017 264)",
           "role": "Terminal color slot 0",
           "contrast": 1.2,
-          "grade": "FAIL"
+          "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ansi",
@@ -386,7 +436,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(77.5% 0.117 17)",
           "role": "Terminal color slot 1",
           "contrast": 9.1,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -60.1,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -398,7 +450,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(86.9% 0.119 142)",
           "role": "Terminal color slot 2",
           "contrast": 13.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -82.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -410,7 +464,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(89.6% 0.102 90)",
           "role": "Terminal color slot 3",
           "contrast": 14.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -85.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -422,7 +478,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(76.3% 0.127 249)",
           "role": "Terminal color slot 4",
           "contrast": 9.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -60.9,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -434,7 +492,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(81.1% 0.100 0)",
           "role": "Terminal color slot 5",
           "contrast": 10.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -66.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -446,7 +506,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(86.5% 0.097 206)",
           "role": "Terminal color slot 6",
           "contrast": 13.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -81.4,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -458,7 +520,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(92.9% 0.015 261)",
           "role": "Terminal color slot 7",
           "contrast": 15.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -92.4,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -470,7 +534,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(59.8% 0.030 262)",
           "role": "Terminal color slot 8",
           "contrast": 4.9,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": -34.3,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ansi",
@@ -482,7 +548,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(83.9% 0.082 15)",
           "role": "Terminal color slot 9",
           "contrast": 11.6,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -72.6,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -494,7 +562,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(91.4% 0.088 142)",
           "role": "Terminal color slot 10",
           "contrast": 15.6,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -91.1,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -506,7 +576,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(93.3% 0.078 92)",
           "role": "Terminal color slot 11",
           "contrast": 16.1,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -93.3,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -518,7 +590,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(83.2% 0.089 247)",
           "role": "Terminal color slot 12",
           "contrast": 11.8,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -73.5,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -530,7 +604,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(87.4% 0.066 359)",
           "role": "Terminal color slot 13",
           "contrast": 13,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -79.4,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -542,7 +618,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(91.0% 0.072 205)",
           "role": "Terminal color slot 14",
           "contrast": 15.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -90.1,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -554,7 +632,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(98.4% 0.006 255)",
           "role": "Terminal color slot 15",
           "contrast": 18.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -104.1,
+          "apcaGrade": "Lc90+"
         }
       ]
     },
@@ -631,6 +711,8 @@ export const UPLIGHT_DATA = {
           "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1.2,
           "grade": "FAIL",
+          "apcaLc": 8.9,
+          "apcaGrade": "FAIL",
           "inkContrast": 15.7,
           "inkGrade": "AAA"
         },
@@ -645,6 +727,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal background",
           "contrast": 1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 18.6,
           "inkGrade": "AAA"
         },
@@ -659,6 +743,8 @@ export const UPLIGHT_DATA = {
           "role": "Sidebars and secondary panels",
           "contrast": 1.1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 16.9,
           "inkGrade": "AAA"
         },
@@ -673,6 +759,8 @@ export const UPLIGHT_DATA = {
           "role": "Active tab, hover states, and popovers",
           "contrast": 1.2,
           "grade": "FAIL",
+          "apcaLc": 10,
+          "apcaGrade": "FAIL",
           "inkContrast": 15.5,
           "inkGrade": "AAA"
         },
@@ -687,6 +775,8 @@ export const UPLIGHT_DATA = {
           "role": "Selected list rows and active controls",
           "contrast": 1.3,
           "grade": "FAIL",
+          "apcaLc": 16.1,
+          "apcaGrade": "FAIL",
           "inkContrast": 14.1,
           "inkGrade": "AAA"
         },
@@ -701,6 +791,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal text selection",
           "contrast": 1.3,
           "grade": "FAIL",
+          "apcaLc": 15.9,
+          "apcaGrade": "FAIL",
           "inkContrast": 14.1,
           "inkGrade": "AAA"
         },
@@ -714,7 +806,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(18.6% 0.018 260)",
           "role": "Code identifiers and headings",
           "contrast": 18.6,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 105.2,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ui",
@@ -726,7 +820,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(39.8% 0.031 258)",
           "role": "Labels and breadcrumbs",
           "contrast": 9.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 91.4,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ui",
@@ -738,7 +834,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.3% 0.032 258)",
           "role": "Line numbers and placeholders",
           "contrast": 5.9,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 79.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ui",
@@ -750,7 +848,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.3% 0.181 259)",
           "role": "Focus indicator and cursor",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 77.2,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -762,7 +862,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.3% 0.181 259)",
           "role": "Keywords: func, class, import, return",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 77.2,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -774,7 +876,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.8% 0.091 221)",
           "role": "Function declarations and calls",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 77.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -786,7 +890,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.6% 0.089 181)",
           "role": "Types, classes, and structs",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 77.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -798,7 +904,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(49.8% 0.118 151)",
           "role": "String literals",
           "contrast": 5.7,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 78.3,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -810,7 +918,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(54.2% 0.143 45)",
           "role": "Numeric literals and constants",
           "contrast": 5.3,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.8,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -822,7 +932,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(47.6% 0.146 261)",
           "role": "Fields and object keys",
           "contrast": 6.8,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 83,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -834,7 +946,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.2% 0.158 2)",
           "role": "Attributes and macros",
           "contrast": 6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 78.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -846,7 +960,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(45.3% 0.032 257)",
           "role": "Operators and punctuation",
           "contrast": 7.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 85.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -858,7 +974,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.032 258)",
           "role": "Comments and docstrings",
           "contrast": 5.8,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 79.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -870,7 +988,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(53.9% 0.174 19)",
           "role": "Markup tags and diagnostics",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -882,7 +1002,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(49.3% 0.107 159)",
           "role": "Passing checks and added diff lines",
           "contrast": 5.9,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 78.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -894,7 +1016,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(53.5% 0.117 66)",
           "role": "Compiler warnings",
           "contrast": 5.3,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -906,7 +1030,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(53.9% 0.174 19)",
           "role": "Errors, breakpoints, and deleted lines",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -918,7 +1044,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.3% 0.181 259)",
           "role": "LSP hints and modified diff lines",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 77.2,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -930,7 +1058,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(22.9% 0.020 258)",
           "role": "Terminal color slot 0",
           "contrast": 16.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 103.8,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -942,7 +1072,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(53.9% 0.174 19)",
           "role": "Terminal color slot 1",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -954,7 +1086,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(49.8% 0.118 151)",
           "role": "Terminal color slot 2",
           "contrast": 5.7,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 78.3,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -966,7 +1100,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(53.5% 0.117 66)",
           "role": "Terminal color slot 3",
           "contrast": 5.3,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -978,7 +1114,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.3% 0.181 259)",
           "role": "Terminal color slot 4",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 77.2,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -990,7 +1128,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.2% 0.158 2)",
           "role": "Terminal color slot 5",
           "contrast": 6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 78.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1002,7 +1142,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.8% 0.091 221)",
           "role": "Terminal color slot 6",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 77.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1014,7 +1156,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(93.1% 0.006 265)",
           "role": "Terminal color slot 7",
           "contrast": 1.2,
-          "grade": "FAIL"
+          "grade": "FAIL",
+          "apcaLc": 11.2,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ansi",
@@ -1026,7 +1170,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(51.0% 0.031 257)",
           "role": "Terminal color slot 8",
           "contrast": 5.7,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 78.7,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1038,7 +1184,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(60.0% 0.175 17)",
           "role": "Terminal color slot 9",
           "contrast": 4.3,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 68.9,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1050,7 +1198,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(57.1% 0.133 152)",
           "role": "Terminal color slot 10",
           "contrast": 4.2,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 68.5,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1062,7 +1212,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(60.7% 0.129 68)",
           "role": "Terminal color slot 11",
           "contrast": 4,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 66.6,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1074,7 +1226,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(59.5% 0.178 258)",
           "role": "Terminal color slot 12",
           "contrast": 4.1,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 67.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1086,7 +1240,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(59.2% 0.157 1)",
           "role": "Terminal color slot 13",
           "contrast": 4.4,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 70.1,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1098,7 +1254,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(58.7% 0.103 219)",
           "role": "Terminal color slot 14",
           "contrast": 4,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 67.1,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1110,7 +1268,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(18.6% 0.018 260)",
           "role": "Terminal color slot 15",
           "contrast": 18.6,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 105.2,
+          "apcaGrade": "Lc90+"
         }
       ]
     },
@@ -1187,6 +1347,8 @@ export const UPLIGHT_DATA = {
           "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 17.8,
           "inkGrade": "AAA"
         },
@@ -1201,6 +1363,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal background",
           "contrast": 1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 17,
           "inkGrade": "AAA"
         },
@@ -1215,6 +1379,8 @@ export const UPLIGHT_DATA = {
           "role": "Sidebars and secondary panels",
           "contrast": 1.1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 16.1,
           "inkGrade": "AAA"
         },
@@ -1229,6 +1395,8 @@ export const UPLIGHT_DATA = {
           "role": "Active tab, hover states, and popovers",
           "contrast": 1.2,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 14.7,
           "inkGrade": "AAA"
         },
@@ -1243,6 +1411,8 @@ export const UPLIGHT_DATA = {
           "role": "Selected list rows and active controls",
           "contrast": 1.3,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 12.8,
           "inkGrade": "AAA"
         },
@@ -1257,6 +1427,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal text selection",
           "contrast": 1.6,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 10.8,
           "inkGrade": "AAA"
         },
@@ -1270,7 +1442,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(97.3% 0.009 265)",
           "role": "Code identifiers and headings",
           "contrast": 17,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -101.1,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ui",
@@ -1282,7 +1456,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(78.0% 0.025 260)",
           "role": "Labels and breadcrumbs",
           "contrast": 9.2,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -62.8,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ui",
@@ -1294,7 +1470,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(63.4% 0.031 261)",
           "role": "Line numbers and placeholders",
           "contrast": 5.4,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": -39,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ui",
@@ -1306,7 +1484,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(79.2% 0.111 247)",
           "role": "Focus indicator and cursor",
           "contrast": 9.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -65.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "syntax",
@@ -1318,7 +1498,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(79.2% 0.111 247)",
           "role": "Keywords: func, class, import, return",
           "contrast": 9.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -65.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "syntax",
@@ -1330,7 +1512,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(88.2% 0.092 206)",
           "role": "Function declarations and calls",
           "contrast": 13.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -84.3,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1342,7 +1526,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(87.2% 0.107 171)",
           "role": "Types, classes, and structs",
           "contrast": 13.1,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -83,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1354,7 +1540,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(88.9% 0.109 141)",
           "role": "String literals",
           "contrast": 13.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -85.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1366,7 +1554,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(88.2% 0.080 71)",
           "role": "Numeric literals and constants",
           "contrast": 12.8,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -81.6,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1378,7 +1568,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(90.7% 0.041 256)",
           "role": "Fields and object keys",
           "contrast": 14,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -87.3,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1390,7 +1582,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(84.0% 0.084 359)",
           "role": "Attributes and macros",
           "contrast": 10.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -72,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "syntax",
@@ -1402,7 +1596,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(74.7% 0.028 257)",
           "role": "Operators and punctuation",
           "contrast": 8.2,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -57.1,
+          "apcaGrade": "Lc45+"
         },
         {
           "group": "syntax",
@@ -1414,7 +1610,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(65.0% 0.033 261)",
           "role": "Comments and docstrings",
           "contrast": 5.7,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": -41.4,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "syntax",
@@ -1426,7 +1624,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(80.2% 0.102 16)",
           "role": "Markup tags and diagnostics",
           "contrast": 9.5,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -64.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "semantic",
@@ -1438,7 +1638,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(87.3% 0.109 162)",
           "role": "Passing checks and added diff lines",
           "contrast": 13.1,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -83.2,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -1450,7 +1652,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(91.4% 0.092 91)",
           "role": "Compiler warnings",
           "contrast": 14.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -88.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -1462,7 +1666,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(80.2% 0.102 16)",
           "role": "Errors, breakpoints, and deleted lines",
           "contrast": 9.5,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -64.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "semantic",
@@ -1474,7 +1680,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(79.2% 0.111 247)",
           "role": "LSP hints and modified diff lines",
           "contrast": 9.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -65.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1486,7 +1694,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(26.4% 0.022 266)",
           "role": "Terminal color slot 0",
           "contrast": 1.2,
-          "grade": "FAIL"
+          "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ansi",
@@ -1498,7 +1708,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(80.2% 0.102 16)",
           "role": "Terminal color slot 1",
           "contrast": 9.5,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -64.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1510,7 +1722,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(88.9% 0.109 141)",
           "role": "Terminal color slot 2",
           "contrast": 13.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -85.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1522,7 +1736,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(91.4% 0.092 91)",
           "role": "Terminal color slot 3",
           "contrast": 14.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -88.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1534,7 +1750,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(79.2% 0.111 247)",
           "role": "Terminal color slot 4",
           "contrast": 9.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -65.7,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1546,7 +1764,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(84.0% 0.084 359)",
           "role": "Terminal color slot 5",
           "contrast": 10.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -72,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -1558,7 +1778,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(88.2% 0.092 206)",
           "role": "Terminal color slot 6",
           "contrast": 13.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -84.3,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1570,7 +1792,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(94.1% 0.015 257)",
           "role": "Terminal color slot 7",
           "contrast": 15.5,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -94.3,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -1582,7 +1806,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(62.1% 0.033 262)",
           "role": "Terminal color slot 8",
           "contrast": 5.1,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": -37.1,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ansi",
@@ -1594,7 +1820,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(86.3% 0.069 14)",
           "role": "Terminal color slot 9",
           "contrast": 11.8,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -76.8,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1606,7 +1834,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(92.9% 0.077 141)",
           "role": "Terminal color slot 10",
           "contrast": 15.3,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -93.4,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -1618,7 +1848,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(94.4% 0.069 92)",
           "role": "Terminal color slot 11",
           "contrast": 15.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -95.1,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -1630,7 +1862,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(85.7% 0.076 245)",
           "role": "Terminal color slot 12",
           "contrast": 12,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -77.7,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1642,7 +1876,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(90.0% 0.054 356)",
           "role": "Terminal color slot 13",
           "contrast": 13.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -84.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -1654,7 +1890,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(92.1% 0.065 206)",
           "role": "Terminal color slot 14",
           "contrast": 14.9,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -91.6,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -1666,7 +1904,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(98.4% 0.006 255)",
           "role": "Terminal color slot 15",
           "contrast": 17.6,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": -103.6,
+          "apcaGrade": "Lc90+"
         }
       ]
     },
@@ -1743,6 +1983,8 @@ export const UPLIGHT_DATA = {
           "role": "Outer rail, titlebar, and statusbar",
           "contrast": 1.2,
           "grade": "FAIL",
+          "apcaLc": 7.6,
+          "apcaGrade": "FAIL",
           "inkContrast": 14.4,
           "inkGrade": "AAA"
         },
@@ -1757,6 +1999,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal background",
           "contrast": 1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 16.8,
           "inkGrade": "AAA"
         },
@@ -1771,6 +2015,8 @@ export const UPLIGHT_DATA = {
           "role": "Sidebars and secondary panels",
           "contrast": 1.1,
           "grade": "FAIL",
+          "apcaLc": 0,
+          "apcaGrade": "FAIL",
           "inkContrast": 15.5,
           "inkGrade": "AAA"
         },
@@ -1785,6 +2031,8 @@ export const UPLIGHT_DATA = {
           "role": "Active tab, hover states, and popovers",
           "contrast": 1.2,
           "grade": "FAIL",
+          "apcaLc": 10,
+          "apcaGrade": "FAIL",
           "inkContrast": 13.9,
           "inkGrade": "AAA"
         },
@@ -1799,6 +2047,8 @@ export const UPLIGHT_DATA = {
           "role": "Selected list rows and active controls",
           "contrast": 1.4,
           "grade": "FAIL",
+          "apcaLc": 17.5,
+          "apcaGrade": "FAIL",
           "inkContrast": 12.3,
           "inkGrade": "AAA"
         },
@@ -1813,6 +2063,8 @@ export const UPLIGHT_DATA = {
           "role": "Editor and terminal text selection",
           "contrast": 1.2,
           "grade": "FAIL",
+          "apcaLc": 11.7,
+          "apcaGrade": "FAIL",
           "inkContrast": 13.5,
           "inkGrade": "AAA"
         },
@@ -1826,7 +2078,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(20.8% 0.018 260)",
           "role": "Code identifiers and headings",
           "contrast": 16.8,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 100.5,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ui",
@@ -1838,7 +2092,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(40.7% 0.028 261)",
           "role": "Labels and breadcrumbs",
           "contrast": 8.4,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 86.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ui",
@@ -1850,7 +2106,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.027 258)",
           "role": "Line numbers and placeholders",
           "contrast": 5.5,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ui",
@@ -1862,7 +2120,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.174 258)",
           "role": "Focus indicator and cursor",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1874,7 +2134,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.174 258)",
           "role": "Keywords: func, class, import, return",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1886,7 +2148,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(49.2% 0.088 221)",
           "role": "Function declarations and calls",
           "contrast": 5.7,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1898,7 +2162,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(49.0% 0.086 181)",
           "role": "Types, classes, and structs",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.4,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1910,7 +2176,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(48.3% 0.115 151)",
           "role": "String literals",
           "contrast": 5.8,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1922,7 +2190,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.5% 0.139 45)",
           "role": "Numeric literals and constants",
           "contrast": 5.4,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 73.8,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "syntax",
@@ -1934,7 +2204,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(45.7% 0.140 261)",
           "role": "Fields and object keys",
           "contrast": 6.9,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 81.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1946,7 +2218,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.9% 0.154 2)",
           "role": "Attributes and macros",
           "contrast": 5.9,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.4,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1958,7 +2232,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(45.8% 0.029 260)",
           "role": "Operators and punctuation",
           "contrast": 6.8,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 80.9,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1970,7 +2246,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.027 258)",
           "role": "Comments and docstrings",
           "contrast": 5.5,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "syntax",
@@ -1982,7 +2260,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.4% 0.169 19)",
           "role": "Markup tags and diagnostics",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 74.3,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "semantic",
@@ -1994,7 +2274,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(47.7% 0.103 159)",
           "role": "Passing checks and added diff lines",
           "contrast": 5.9,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.8,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "semantic",
@@ -2006,7 +2288,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(51.9% 0.114 66)",
           "role": "Compiler warnings",
           "contrast": 5.4,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 74,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "semantic",
@@ -2018,7 +2302,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.4% 0.169 19)",
           "role": "Errors, breakpoints, and deleted lines",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 74.3,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "semantic",
@@ -2030,7 +2316,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.174 258)",
           "role": "LSP hints and modified diff lines",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -2042,7 +2330,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(25.9% 0.021 261)",
           "role": "Terminal color slot 0",
           "contrast": 14.7,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 98.5,
+          "apcaGrade": "Lc90+"
         },
         {
           "group": "ansi",
@@ -2054,7 +2344,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(52.4% 0.169 19)",
           "role": "Terminal color slot 1",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 74.3,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2066,7 +2358,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(48.3% 0.115 151)",
           "role": "Terminal color slot 2",
           "contrast": 5.8,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -2078,7 +2372,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(51.9% 0.114 66)",
           "role": "Terminal color slot 3",
           "contrast": 5.4,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 74,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2090,7 +2386,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.174 258)",
           "role": "Terminal color slot 4",
           "contrast": 5.6,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.1,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -2102,7 +2400,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.9% 0.154 2)",
           "role": "Terminal color slot 5",
           "contrast": 5.9,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 76.4,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -2114,7 +2414,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(49.2% 0.088 221)",
           "role": "Terminal color slot 6",
           "contrast": 5.7,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75.5,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -2126,7 +2428,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(92.0% 0.012 85)",
           "role": "Terminal color slot 7",
           "contrast": 1.2,
-          "grade": "FAIL"
+          "grade": "FAIL",
+          "apcaLc": 9.2,
+          "apcaGrade": "FAIL"
         },
         {
           "group": "ansi",
@@ -2138,7 +2442,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(50.7% 0.027 258)",
           "role": "Terminal color slot 8",
           "contrast": 5.5,
-          "grade": "AA"
+          "grade": "AA",
+          "apcaLc": 75,
+          "apcaGrade": "Lc75+"
         },
         {
           "group": "ansi",
@@ -2150,7 +2456,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(59.0% 0.169 17)",
           "role": "Terminal color slot 9",
           "contrast": 4.2,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 66.1,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2162,7 +2470,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(55.6% 0.129 152)",
           "role": "Terminal color slot 10",
           "contrast": 4.2,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 66.5,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2174,7 +2484,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(59.3% 0.126 69)",
           "role": "Terminal color slot 11",
           "contrast": 3.9,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 64.3,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2186,7 +2498,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(58.1% 0.168 258)",
           "role": "Terminal color slot 12",
           "contrast": 4.1,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 65.5,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2198,7 +2512,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(57.9% 0.150 1)",
           "role": "Terminal color slot 13",
           "contrast": 4.4,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 67.6,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2210,7 +2526,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(57.1% 0.100 219)",
           "role": "Terminal color slot 14",
           "contrast": 4.1,
-          "grade": "AA-Large"
+          "grade": "AA-Large",
+          "apcaLc": 65.2,
+          "apcaGrade": "Lc60+"
         },
         {
           "group": "ansi",
@@ -2222,7 +2540,9 @@ export const UPLIGHT_DATA = {
           "oklch": "oklch(20.8% 0.018 260)",
           "role": "Terminal color slot 15",
           "contrast": 16.8,
-          "grade": "AAA"
+          "grade": "AAA",
+          "apcaLc": 100.5,
+          "apcaGrade": "Lc90+"
         }
       ]
     }
