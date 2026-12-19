@@ -4,10 +4,11 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { App } from "./App.upx";
 
 const rootEl = document.getElementById("root");
+const initialPath = typeof window !== "undefined" && window.location ? window.location.pathname : "/";
 if (rootEl) {
   if (rootEl.hasChildNodes()) {
-    hydrateRoot(rootEl, <App />);
+    hydrateRoot(rootEl, <App initialPath={initialPath} />);
   } else {
-    createRoot(rootEl).render(<App />);
+    createRoot(rootEl).render(<App initialPath={initialPath} />);
   }
 }

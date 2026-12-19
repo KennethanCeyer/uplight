@@ -1,0 +1,49 @@
+import { DocsLayout } from "wrapup";
+import { DOCS_CHAPTERS, DOCS_GROUPS, getDocChapter } from "../data/docs.upx";
+import { renderDocWidget } from "../components/DocsWidgets.upx";
+
+export function DocsPage({ slug, siteMode, activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+  const chapter = getDocChapter(slug);
+
+  return (
+    <DocsLayout
+      chapters={DOCS_CHAPTERS}
+      groups={DOCS_GROUPS}
+      activeSlug={chapter.slug}
+      docsBasePath="/docs"
+      navigate={navigate}
+      theme={siteMode}
+      filterPlaceholder="Filter 16 guides..."
+      mainId="main-content"
+      editUrl="https://github.com/KennethanCeyer/uplight/blob/main/website/src/data/docs.upx"
+      issueUrl="https://github.com/KennethanCeyer/uplight/issues/new"
+      renderWidget={(widgetId) =>
+        renderDocWidget(widgetId, {
+          chapter,
+          activeTheme,
+          selectedThemeId,
+          onSelectTheme,
+          navigate,
+          onNotify
+        })
+      }
+      sidebarFooter={
+        <div className="ul-docs-sidebar-foot">
+          <a
+            href="/playground"
+            className="ul-sidebar-cta"
+            onClick={(e) => {
+              if (navigate) {
+                e.preventDefault();
+                navigate("/playground");
+              }
+            }}
+          >
+            <i className="ri-play-circle-line" />
+            <span>Try Live Playground</span>
+          </a>
+        </div>
+      }
+    />
+  );
+}

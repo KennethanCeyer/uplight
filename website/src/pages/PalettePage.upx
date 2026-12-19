@@ -1,0 +1,40 @@
+import { PaletteCards } from "../components/PaletteCards.upx";
+
+export function PalettePage({ activeTheme, allThemes, onSelectTheme, navigate, onNotify }) {
+  const go = (e, href) => {
+    if (navigate) {
+      e.preventDefault();
+      navigate(href);
+    }
+  };
+
+  return (
+    <main id="main-content" tabIndex={-1} className="ul-wrap ul-page">
+      <div className="ul-page-head">
+        <div>
+          <span className="ul-eyebrow ul-tnum">40 TOKENS PER MODE / HEX, RGB, OKLCH, HSL, CSS</span>
+          <h1>Palette Studio</h1>
+          <p className="ul-lead">
+            Explore syntax, UI surface ladder, semantic status, ANSI 16 terminal slots, and 4-mode side-by-side comparisons with verified WCAG 2.1 contrast badges.
+          </p>
+        </div>
+        <div className="ul-hero-ctas">
+          <a href="/themes/tokens/uplight.json" download className="ul-btn-secondary">
+            <i className="ri-download-2-line" /> uplight.json
+          </a>
+          <a href="/docs/contrast-accessibility" className="ul-btn-secondary" onClick={(e) => go(e, "/docs/contrast-accessibility")}>
+            <i className="ri-shield-check-line" /> Contrast Report
+          </a>
+        </div>
+      </div>
+
+      <PaletteCards
+        theme={activeTheme}
+        allThemes={allThemes}
+        onSelectTheme={onSelectTheme}
+        onNotify={onNotify}
+        initialGroup="syntax"
+      />
+    </main>
+  );
+}

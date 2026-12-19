@@ -1,28 +1,61 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { SiteHeader, SiteFooter, scrollToElementById } from "wrapup";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import {
+  SiteHeader,
+  SiteFooter,
+  SearchModal,
+  buildDocsSearchIndex,
+  normalizePath,
+  parseRouteHash,
+  scrollToElementById
+} from "wrapup";
 import { UPLIGHT_DATA, UP_LOGO_PATH } from "./data/tokens.upx";
-import { StudioPlayground } from "./components/StudioPlayground.upx";
-import { PaletteCards } from "./components/PaletteCards.upx";
-import { AppGuides } from "./components/AppGuides.upx";
+import { DOCS_CHAPTERS, DOCS_GROUPS, getDocChapter } from "./data/docs.upx";
+import { HomePage } from "./pages/HomePage.upx";
+import { PlaygroundPage } from "./pages/PlaygroundPage.upx";
+import { PalettePage } from "./pages/PalettePage.upx";
+import { InstallPage } from "./pages/InstallPage.upx";
+import { DocsPage } from "./pages/DocsPage.upx";
 
-const UPLIGHT_DOCS_COLUMNS = [
+const SITE_PAGES = [
   {
-    heading: "Theme System",
-    wide: false,
-    items: [
-      { slug: "playground", title: "Live Playground", subtitle: "Editable UpStudio & UpTerm preview", href: "/#playground" },
-      { slug: "palette", title: "Color Palette & ANSI 16", subtitle: "Dark, Light, Dusk, and Paper tokens", href: "/#palette" },
-      { slug: "tokens-json", title: "Canonical Tokens JSON", subtitle: "Download uplight.json", href: "/themes/tokens/uplight.json", external: true }
-    ]
+    id: "pg-home",
+    title: "UpLight Home",
+    crumb: "Page",
+    icon: "ri-home-4-line",
+    description: "Pastel color theme overview, 4 modes, and supported apps.",
+    path: "/"
   },
   {
-    heading: "Editor & Terminal Guides",
-    wide: false,
-    items: [
-      { slug: "guides", title: "Install Guides", subtitle: "UpStudio, UpTerm, VS Code, JetBrains, iTerm2, Windows Terminal", href: "/#guides" },
-      { slug: "vscode-theme", title: "VS Code Theme JSON", subtitle: "Download UpLight Dark theme", href: "/themes/vscode/uplight-dark-color-theme.json", external: true },
-      { slug: "iterm2-theme", title: "iTerm2 Color Preset", subtitle: "Download UpLight-Dark.itermcolors", href: "/themes/iterm2/UpLight-Dark.itermcolors", external: true }
-    ]
+    id: "pg-playground",
+    title: "Live Playground",
+    crumb: "Interactive",
+    icon: "ri-play-circle-line",
+    description: "Editable 15-language studio playground with Explorer, Search, Git diff, Debug, and Tokens.",
+    path: "/playground"
+  },
+  {
+    id: "pg-palette",
+    title: "Palette Studio",
+    crumb: "Colors",
+    icon: "ri-palette-line",
+    description: "Browse syntax, surfaces, semantic, ANSI 16, and 4-mode side-by-side comparison swatches.",
+    path: "/palette"
+  },
+  {
+    id: "pg-install",
+    title: "Install Hub",
+    crumb: "Downloads",
+    icon: "ri-download-2-line",
+    description: "One-click theme downloads and quick commands for 19 editors, terminals, and CSS targets.",
+    path: "/install"
+  },
+  {
+    id: "pg-docs",
+    title: "Documentation",
+    crumb: "Docs",
+    icon: "ri-book-open-line",
+    description: "16 visual guides covering design philosophy, surface hierarchy, contrast gates, setup, and CLI.",
+    path: "/docs/overview"
   }
 ];
 
@@ -34,13 +67,45 @@ function UpLightLogo() {
   );
 }
 
-export function App() {
+function getTitleForRoute(routePath) {
+  const norm = normalizePath(routePath);
+  if (norm === "/") return "UpLight | Pastel color theme for up, UpStudio, UpTerm, and editors";
+  if (norm === "/playground") return "UpLight Playground | Interactive 15-language studio preview";
+  if (norm === "/palette") return "UpLight Palette Studio | Syntax, surfaces, ANSI 16 & 4-mode compare";
+  if (norm === "/install" || norm === "/guides") return "UpLight Install Hub | Theme downloads for editors and terminals";
+  if (norm === "/docs" || norm.startsWith("/docs/")) {
+    const slug = norm === "/docs" ? "overview" : norm.slice("/docs/".length);
+    const ch = getDocChapter(slug);
+    return `${ch.title} | UpLight Docs`;
+  }
+  return "UpLight | Pastel color theme system";
+}
+
+export function App({ initialPath }) {
   const allThemes = UPLIGHT_DATA.themes || [];
+  const [route, setRoute] = useState(() => {
+    if (initialPath) return normalizePath(initialPath);
+    if (typeof window !== "undefined" && window.location) {
+      return normalizePath(window.location.pathname);
+    }
+    return "/";
+  });
   const [siteMode, setSiteMode] = useState("dark");
   const [selectedThemeId, setSelectedThemeId] = useState("uplight-dark");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const transitionTimerRef = useRef(null);
+
+  const searchItems = useMemo(
+    () =>
+      buildDocsSearchIndex({
+        pages: SITE_PAGES,
+        chapters: DOCS_CHAPTERS,
+        docsBasePath: "/docs"
+      }),
+    []
+  );
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -50,11 +115,36 @@ export function App() {
         setSelectedThemeId(cur === "light" ? "uplight-light" : "uplight-dark");
       }
     }
+    const onPopState = () => {
+      if (typeof window !== "undefined" && window.location) {
+        setRoute(normalizePath(window.location.pathname));
+      }
+    };
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("popstate", onPopState);
+      window.addEventListener("keydown", onKeyDown);
+    }
     return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("popstate", onPopState);
+        window.removeEventListener("keydown", onKeyDown);
+      }
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.title = getTitleForRoute(route);
+    }
+  }, [route]);
 
   const notify = useCallback((message, swatch) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -98,37 +188,109 @@ export function App() {
     setSelectedThemeId(nextId);
   }, [triggerThemeTransition]);
 
-  const navigate = (href) => {
-    if (typeof window === "undefined") return;
-    if (href && href.indexOf("#") >= 0) {
-      const id = href.slice(href.indexOf("#") + 1);
-      if (window.history && window.history.pushState) {
-        window.history.pushState(null, "", "#" + id);
+  const navigate = useCallback((href, explicitHash) => {
+    if (!href) return;
+    if (/^https?:\/\//i.test(href)) {
+      if (typeof window !== "undefined") {
+        window.open(href, "_blank", "noopener,noreferrer");
       }
-      scrollToElementById(id, 88);
-    } else if (href === "/") {
-      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      return;
     }
-  };
+    const hash = parseRouteHash(href, explicitHash);
+    const nextPath = normalizePath(href);
+    const fullUrl = hash ? `${nextPath}#${hash}` : nextPath;
+
+    setRoute(nextPath);
+    if (typeof window !== "undefined") {
+      if (window.history && window.history.pushState) {
+        window.history.pushState(null, "", fullUrl);
+      }
+      if (hash) {
+        setTimeout(() => scrollToElementById(hash, 88), 40);
+      } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    }
+  }, []);
 
   const activeTheme = allThemes.find((t) => t.id === selectedThemeId) || allThemes[0];
+
+  let pageView = null;
+  if (route === "/playground") {
+    pageView = (
+      <PlaygroundPage
+        activeTheme={activeTheme}
+        allThemes={allThemes}
+        onSelectTheme={selectThemeVariant}
+        navigate={navigate}
+        onNotify={notify}
+      />
+    );
+  } else if (route === "/palette") {
+    pageView = (
+      <PalettePage
+        activeTheme={activeTheme}
+        allThemes={allThemes}
+        onSelectTheme={selectThemeVariant}
+        navigate={navigate}
+        onNotify={notify}
+      />
+    );
+  } else if (route === "/install" || route === "/guides") {
+    pageView = (
+      <InstallPage
+        siteMode={siteMode}
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={selectThemeVariant}
+        navigate={navigate}
+        onNotify={notify}
+      />
+    );
+  } else if (route === "/docs" || route.startsWith("/docs/")) {
+    const slug = route === "/docs" ? "overview" : route.slice("/docs/".length);
+    pageView = (
+      <DocsPage
+        slug={slug}
+        siteMode={siteMode}
+        activeTheme={activeTheme}
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={selectThemeVariant}
+        navigate={navigate}
+        onNotify={notify}
+      />
+    );
+  } else {
+    pageView = (
+      <HomePage
+        activeTheme={activeTheme}
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={selectThemeVariant}
+        navigate={navigate}
+        onNotify={notify}
+      />
+    );
+  }
 
   return (
     <div className="ul-app">
       <SiteHeader
         brand={{ name: "UpLight", href: "/", logoNode: <UpLightLogo /> }}
         navItems={[
-          { label: "Docs", href: "/#guides", isDocs: true },
-          { label: "Playground", href: "/#playground" },
-          { label: "Palette", href: "/#palette" },
-          { label: "Install", href: "/#guides" }
+          { label: "Docs", href: "/docs/overview", isDocs: true, matchPrefix: true, aliases: ["/docs"] },
+          { label: "Playground", href: "/playground" },
+          { label: "Palette", href: "/palette" },
+          { label: "Install", href: "/install", aliases: ["/guides"] }
         ]}
-        docsColumns={UPLIGHT_DOCS_COLUMNS}
-        route="/"
+        docsChapters={DOCS_CHAPTERS}
+        docsGroups={DOCS_GROUPS}
+        docsBasePath="/docs"
+        defaultDocSlug="overview"
+        route={route}
         navigate={navigate}
         theme={siteMode}
         toggleTheme={toggleSiteMode}
+        onOpenSearch={() => setSearchOpen(true)}
+        searchLabel="Search"
         showSkipLink={true}
         skipToContentHref="#main-content"
         skipToContentLabel="Skip to main content"
@@ -136,59 +298,29 @@ export function App() {
         repoTitle="GitHub: KennethanCeyer/uplight"
       />
 
-      <main id="main-content" tabIndex={-1} className="ul-wrap">
-        <section id="playground" className="ul-hero">
-          <div className="ul-hero-top">
-            <div>
-              <h1>UpLight</h1>
-              <p className="ul-lead">
-                Pastel color theme with sky blue keywords for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, macOS Terminal, and Microsoft Terminal.
-              </p>
-            </div>
-            <div className="ul-hero-ctas">
-              <a href="#guides" className="ul-btn-primary">
-                <i className="ri-download-2-line" /> Install
-              </a>
-              <a href="#palette" className="ul-btn-secondary">
-                <i className="ri-palette-line" /> Palette
-              </a>
-            </div>
-          </div>
-
-          <StudioPlayground
-            theme={activeTheme}
-            allThemes={allThemes}
-            onSelectTheme={selectThemeVariant}
-            onNotify={notify}
-          />
-        </section>
-
-        <PaletteCards
-          theme={activeTheme}
-          allThemes={allThemes}
-          onSelectTheme={selectThemeVariant}
-          onNotify={notify}
-        />
-
-        <AppGuides
-          siteMode={siteMode}
-          selectedThemeId={selectedThemeId}
-          onSelectTheme={selectThemeVariant}
-          onNotify={notify}
-        />
-      </main>
+      {pageView}
 
       <SiteFooter
         brandName="UpLight"
-        metaText="0.1.0, Apache-2.0. Built with up and upx."
+        metaText="0.2.0, Apache-2.0. Built with up and upx."
         links={[
-          { label: "Playground", href: "/#playground" },
-          { label: "Palette", href: "/#palette" },
-          { label: "Install", href: "/#guides" },
+          { label: "Docs", href: "/docs/overview" },
+          { label: "Playground", href: "/playground" },
+          { label: "Palette", href: "/palette" },
+          { label: "Install", href: "/install" },
           { label: "GitHub", href: "https://github.com/KennethanCeyer/uplight", external: true }
         ]}
         ecosystemCurrent="uplight"
         navigate={navigate}
+      />
+
+      <SearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        items={searchItems}
+        navigate={navigate}
+        placeholder="Search UpLight docs, modes, tokens, CLI..."
+        emptyHint="Try 'dark', 'vscode', 'ansi', or 'audit'."
       />
 
       <div className="ul-toast-region" role="status" aria-live="polite" aria-atomic="true">

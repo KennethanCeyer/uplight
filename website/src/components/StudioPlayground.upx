@@ -13,15 +13,53 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
   const [cursorInfo, setCursorInfo] = useState({ line: 13, col: 9 });
   const [copied, setCopied] = useState(false);
   const [activeRail, setActiveRail] = useState("explorer");
+  const [searchQuery, setSearchQuery] = useState("");
   const preRef = useRef(null);
   const gutterRef = useRef(null);
+  const textareaRef = useRef(null);
 
   const sample = LANGUAGE_SAMPLES.find((s) => s.id === activeLang) || LANGUAGE_SAMPLES[0];
   const code = buffers[activeLang] ?? sample.code;
+  const rawLines = useMemo(() => code.split("\n"), [code]);
   const tokenizedLines = useMemo(() => tokenizeCode(code, activeLang), [code, activeLang]);
   const bps = breakpoints[activeLang] || [];
   const primarySwatch = (theme.swatches || []).find((s) => s.token === "textPrimary");
   const primaryContrast = primarySwatch ? `${primarySwatch.contrast}:1 ${primarySwatch.grade || "AAA"}` : "WCAG AA+";
+  const syntaxSwatches = useMemo(
+    () => (theme.swatches || []).filter((s) => s.group === "syntax"),
+    [theme]
+  );
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const out = [];
+    for (let i = 0; i < rawLines.length; i++) {
+      if (rawLines[i].toLowerCase().includes(q)) {
+        out.push({ line: i + 1, text: rawLines[i].trim() || "(blank)" });
+      }
+    }
+    return out;
+  }, [rawLines, searchQuery]);
+
+  const gitDiffLines = useMemo(() => {
+    const origLines = sample.code.split("\n");
+    const maxLen = Math.max(origLines.length, rawLines.length);
+    const diffs = [];
+    for (let i = 0; i < maxLen; i++) {
+      const a = origLines[i];
+      const b = rawLines[i];
+      if (a === b) continue;
+      if (a === undefined) {
+        diffs.push({ line: i + 1, kind: "add", text: b });
+      } else if (b === undefined) {
+        diffs.push({ line: i + 1, kind: "del", text: a });
+      } else {
+        diffs.push({ line: i + 1, kind: "mod", text: b });
+      }
+    }
+    return diffs;
+  }, [sample.code, rawLines]);
 
   const updateCode = (next) => {
     setBuffers((prev) => ({ ...prev, [activeLang]: next }));
@@ -30,6 +68,24 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
   const resetCode = () => {
     setBuffers((prev) => ({ ...prev, [activeLang]: sample.code }));
     if (onNotify) onNotify(`Reset ${sample.filename} sample`, theme.syntax.keyword);
+  };
+
+  const jumpToLine = (lineNo) => {
+    const targetLine = Math.max(1, Math.min(lineNo, rawLines.length));
+    setCursorInfo({ line: targetLine, col: 1 });
+    if (textareaRef.current) {
+      let offset = 0;
+      for (let i = 0; i < targetLine - 1; i++) {
+        offset += rawLines[i].length + 1;
+      }
+      textareaRef.current.focus();
+      textareaRef.current.selectionStart = offset;
+      textareaRef.current.selectionEnd = offset;
+      const scrollTop = Math.max(0, (targetLine - 4) * 22);
+      textareaRef.current.scrollTop = scrollTop;
+      if (preRef.current) preRef.current.scrollTop = scrollTop;
+      if (gutterRef.current) gutterRef.current.scrollTop = scrollTop;
+    }
   };
 
   const handleCopy = () => {
@@ -41,10 +97,17 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
     setTimeout(() => setCopied(false), 1500);
   };
 
+  const copyToken = (sw) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(sw.hex).catch(() => {});
+    }
+    if (onNotify) onNotify(`Copied ${sw.label}: ${sw.hex}`, sw.hex);
+  };
+
   const toggleBreakpoint = (lineNo) => {
     setBreakpoints((prev) => {
       const cur = prev[activeLang] || [];
-      const next = cur.includes(lineNo) ? cur.filter((x) => x !== lineNo) : [...cur, lineNo];
+      const next = cur.includes(lineNo) ? cur.filter((x) => x !== lineNo) : [...cur, lineNo].sort((a, b) => a - b);
       return { ...prev, [activeLang]: next };
     });
   };
@@ -164,6 +227,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
             className="ul-icon-btn"
             style={{ color: ui.textSecondary }}
             title="Copy code"
+            aria-label="Copy code"
             onClick={handleCopy}
           >
             <i className={copied ? "ri-check-line" : "ri-file-copy-line"} style={{ color: copied ? sem.success : ui.textSecondary }} />
@@ -173,6 +237,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
             className="ul-icon-btn"
             style={{ color: ui.textSecondary }}
             title="Reset sample code"
+            aria-label="Reset sample code"
             onClick={resetCode}
           >
             <i className="ri-refresh-line" />
@@ -198,6 +263,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
                 className={`ul-rail-btn ${active ? "is-active" : ""}`}
                 title={item.label}
                 aria-label={item.label}
+                aria-pressed={active}
                 style={{
                   background: active ? ui.bgActive : "transparent",
                   color: active ? ui.accent : ui.textMuted
@@ -211,38 +277,196 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
         </aside>
 
         <aside className="ul-ide-sidebar" style={{ background: ui.bgSubtle }}>
-          <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
-            <span>SAMPLES</span>
-            <span className="ul-tnum">{LANGUAGE_SAMPLES.length}</span>
-          </div>
-          <div className="ul-file-list">
-            {LANGUAGE_SAMPLES.map((item) => {
-              const active = item.id === activeLang;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`ul-file-row ${active ? "is-active" : ""}`}
-                  style={{
-                    background: active ? ui.bgActive : "transparent",
-                    color: active ? ui.textPrimary : ui.textSecondary
-                  }}
-                  onClick={() => setActiveLang(item.id)}
-                >
-                  <i className={item.icon} style={{ color: active ? theme.syntax.func : ui.textMuted }} />
-                  <span className="ul-file-name">{item.filename}</span>
-                  <span className="ul-file-lang" style={{ color: ui.textMuted }}>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          {activeRail === "explorer" && (
+            <>
+              <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
+                <span>SAMPLES</span>
+                <span className="ul-tnum">{LANGUAGE_SAMPLES.length}</span>
+              </div>
+              <div className="ul-file-list">
+                {LANGUAGE_SAMPLES.map((item) => {
+                  const active = item.id === activeLang;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`ul-file-row ${active ? "is-active" : ""}`}
+                      style={{
+                        background: active ? ui.bgActive : "transparent",
+                        color: active ? ui.textPrimary : ui.textSecondary
+                      }}
+                      onClick={() => setActiveLang(item.id)}
+                    >
+                      <i className={item.icon} style={{ color: active ? theme.syntax.func : ui.textMuted }} />
+                      <span className="ul-file-name">{item.filename}</span>
+                      <span className="ul-file-lang" style={{ color: ui.textMuted }}>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {activeRail === "search" && (
+            <>
+              <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
+                <span>SEARCH</span>
+                <span className="ul-tnum">{searchMatches.length}</span>
+              </div>
+              <input
+                type="search"
+                className="ul-ide-search-input"
+                placeholder={`Find in ${sample.filename}...`}
+                aria-label="Search current file"
+                value={searchQuery}
+                style={{ background: ui.bgCanvas, color: ui.textPrimary, borderColor: ui.borderHairline }}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <div className="ul-file-list">
+                {!searchQuery.trim() && (
+                  <p className="ul-rail-empty" style={{ color: ui.textMuted }}>
+                    Type a keyword or token to locate lines in {sample.filename}.
+                  </p>
+                )}
+                {searchQuery.trim() && searchMatches.length === 0 && (
+                  <p className="ul-rail-empty" style={{ color: ui.textMuted }}>
+                    No matches for "{searchQuery.trim()}".
+                  </p>
+                )}
+                {searchMatches.map((m) => (
+                  <button
+                    key={m.line}
+                    type="button"
+                    className="ul-file-row"
+                    style={{ color: ui.textSecondary }}
+                    onClick={() => jumpToLine(m.line)}
+                  >
+                    <span className="ul-tnum" style={{ color: theme.syntax.keyword }}>L{m.line}</span>
+                    <span className="ul-file-name">{m.text}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {activeRail === "git" && (
+            <>
+              <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
+                <span>GIT DIFF</span>
+                <span className="ul-tnum">{gitDiffLines.length}</span>
+              </div>
+              <div className="ul-file-list">
+                {gitDiffLines.length === 0 ? (
+                  <p className="ul-rail-empty" style={{ color: ui.textMuted }}>
+                    Working buffer matches sample. Edit code to inspect live diff colors.
+                  </p>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="ul-rail-action-btn"
+                      style={{ background: ui.bgActive, color: ui.textPrimary }}
+                      onClick={resetCode}
+                    >
+                      <i className="ri-refresh-line" /> Revert {sample.filename}
+                    </button>
+                    {gitDiffLines.slice(0, 14).map((d, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        className="ul-file-row"
+                        style={{ color: ui.textSecondary }}
+                        onClick={() => jumpToLine(d.line)}
+                      >
+                        <span
+                          className="ul-tnum"
+                          style={{ color: d.kind === "add" ? sem.diffAdded : d.kind === "del" ? sem.diffDeleted : sem.diffModified }}
+                        >
+                          {d.kind === "add" ? "+" : d.kind === "del" ? "-" : "~"}{d.line}
+                        </span>
+                        <span className="ul-file-name">{d.text.trim() || "(blank)"}</span>
+                      </button>
+                    ))}
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
+          {activeRail === "debug" && (
+            <>
+              <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
+                <span>BREAKPOINTS</span>
+                <span className="ul-tnum">{bps.length}</span>
+              </div>
+              <button
+                type="button"
+                className="ul-rail-action-btn"
+                style={{ background: ui.bgActive, color: ui.textPrimary }}
+                onClick={() => toggleBreakpoint(cursorInfo.line)}
+              >
+                <i className="ri-add-line" /> Toggle Ln {cursorInfo.line}
+              </button>
+              <div className="ul-file-list">
+                {bps.length === 0 ? (
+                  <p className="ul-rail-empty" style={{ color: ui.textMuted }}>
+                    Click any line number in the gutter to toggle breakpoints.
+                  </p>
+                ) : (
+                  bps.map((ln) => (
+                    <div key={ln} className="ul-bp-list-row" style={{ color: ui.textSecondary }}>
+                      <button type="button" className="ul-file-row" style={{ color: ui.textSecondary }} onClick={() => jumpToLine(ln)}>
+                        <span className="ul-bp-dot" style={{ background: sem.error }} />
+                        <span className="ul-tnum" style={{ color: ui.textPrimary }}>Ln {ln}</span>
+                        <span className="ul-file-name">{(rawLines[ln - 1] || "").trim()}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="ul-icon-btn"
+                        style={{ color: ui.textMuted }}
+                        aria-label={`Remove breakpoint on line ${ln}`}
+                        onClick={() => toggleBreakpoint(ln)}
+                      >
+                        <i className="ri-close-line" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </>
+          )}
+
+          {activeRail === "palette" && (
+            <>
+              <div className="ul-ide-sidebar-hdr" style={{ color: ui.textMuted }}>
+                <span>TOKENS</span>
+                <span className="ul-tnum">{syntaxSwatches.length}</span>
+              </div>
+              <div className="ul-file-list">
+                {syntaxSwatches.map((sw) => (
+                  <button
+                    key={sw.token}
+                    type="button"
+                    className="ul-file-row"
+                    style={{ color: ui.textSecondary }}
+                    title={`Copy ${sw.label}: ${sw.hex} (${sw.contrast}:1 ${sw.grade})`}
+                    onClick={() => copyToken(sw)}
+                  >
+                    <span className="ul-token-chip-dot" style={{ background: sw.hex }} />
+                    <span className="ul-file-name" style={{ color: sw.hex }}>{sw.label}</span>
+                    <span className="ul-file-lang ul-tnum" style={{ color: ui.textMuted }}>{sw.hex}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </aside>
 
         <div className="ul-ide-main">
           <div className="ul-ide-editor-panel" style={{ background: ui.bgCanvas }}>
             <div className="ul-ide-tabs" style={{ background: ui.bgSubtle }}>
               <div className="ul-ide-tab-list">
-                {LANGUAGE_SAMPLES.slice(0, 5).map((item) => {
+                {LANGUAGE_SAMPLES.slice(0, 6).map((item) => {
                   const active = item.id === activeLang;
                   return (
                     <button
@@ -319,6 +543,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
                 </pre>
 
                 <textarea
+                  ref={textareaRef}
                   className="ul-code-input"
                   value={code}
                   spellCheck={false}
@@ -354,13 +579,13 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
                 <span style={{ color: theme.ansi[2] }}>➜</span>{" "}
                 <span style={{ color: theme.ansi[6] }}>uplight</span>{" "}
                 <span style={{ color: theme.ansi[5] }}>git:(main)</span>{" "}
-                <span style={{ color: ui.textPrimary }}>uplight check-contrast</span>
+                <span style={{ color: ui.textPrimary }}>uplight --audit</span>
               </div>
               <div>
                 <span style={{ color: theme.ansi[2] }}>PASS</span>{" "}
                 <span style={{ color: ui.textPrimary }}>{theme.id}</span>{" "}
-                <span style={{ color: ui.textSecondary }}>26/26 WCAG 2.1 AA/AAA, 40 swatches, 16 ANSI</span>{" "}
-                <span style={{ color: theme.ansi[3] }}>(8.2ms)</span>
+                <span style={{ color: ui.textSecondary }}>(26 WCAG, 16 APCA, 24 CVD, 16 ANSI)</span>{" "}
+                <span style={{ color: theme.ansi[3] }}>(7.4ms)</span>
               </div>
             </div>
           </div>

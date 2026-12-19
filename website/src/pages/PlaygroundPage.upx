@@ -1,0 +1,39 @@
+import { StudioPlayground } from "../components/StudioPlayground.upx";
+
+export function PlaygroundPage({ activeTheme, allThemes, onSelectTheme, navigate, onNotify }) {
+  const go = (e, href) => {
+    if (navigate) {
+      e.preventDefault();
+      navigate(href);
+    }
+  };
+
+  return (
+    <main id="main-content" tabIndex={-1} className="ul-wrap ul-page">
+      <div className="ul-page-head">
+        <div>
+          <span className="ul-eyebrow ul-tnum">INTERACTIVE STUDIO</span>
+          <h1>Live Playground</h1>
+          <p className="ul-lead">
+            Edit real code across 15 languages, inspect Explorer, Search, Git diff, Debug breakpoints, and live syntax tokens across all 4 modes.
+          </p>
+        </div>
+        <div className="ul-hero-ctas">
+          <a href="/docs/syntax-tokens" className="ul-btn-secondary" onClick={(e) => go(e, "/docs/syntax-tokens")}>
+            <i className="ri-book-open-line" /> Syntax Docs
+          </a>
+          <a href="/palette" className="ul-btn-secondary" onClick={(e) => go(e, "/palette")}>
+            <i className="ri-palette-line" /> Color Studio
+          </a>
+        </div>
+      </div>
+
+      <StudioPlayground
+        theme={activeTheme}
+        allThemes={allThemes}
+        onSelectTheme={onSelectTheme}
+        onNotify={onNotify}
+      />
+    </main>
+  );
+}

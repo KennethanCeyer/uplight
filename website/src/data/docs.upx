@@ -1,0 +1,907 @@
+export const DOCS_GROUPS = [
+  "Design System",
+  "Editors & Terminals",
+  "Integration & CLI"
+];
+
+export const DOCS_CHAPTERS = [
+  {
+    slug: "overview",
+    group: "Design System",
+    title: "Overview & Philosophy",
+    subtitle: "Why sky blue keywords, OKLCH lightness, and 4 modes",
+    description: "UpLight is a pastel color theme system built around sky blue keywords, neutral surfaces, and mathematically verified contrast across 19 editor, terminal, and web targets.",
+    related: ["four-modes", "surface-hierarchy", "syntax-tokens", "contrast-accessibility"],
+    sections: [
+      {
+        id: "core-principles",
+        heading: "Design Principles",
+        body: "Most code themes trade legibility for saturation or drift across tools. UpLight derives all 68 theme files from one canonical token source so your editor, terminal, and web docs stay visually identical.",
+        widget: "overview-principles"
+      },
+      {
+        id: "why-sky-blue-oklch",
+        heading: "Why Sky Blue Keywords and OKLCH Balance",
+        body: "Instead of neon purple or harsh red control flow, UpLight anchors structural keywords on cool sky blue (#6EB8FF in dark, #1864CF in light) and distributes every other syntax category across balanced OKLCH lightness bands.",
+        bullets: [
+          "**Perceptual parity**: Dark syntax tokens sit within OKLCH L = 76% to 89% (L = 48% to 54% in light), so strings, types, and functions carry equal visual weight without glowing.",
+          "**Neutral chrome**: Surfaces carry minimal chroma (C <= 0.019) so code syntax, diagnostics, and selection highlights stand out cleanly.",
+          "**Zero drift**: One `up` generator compiles `uplight.json` and all 19 platform targets with automated WCAG, APCA, and color-vision deficiency gates."
+        ]
+      },
+      {
+        id: "what-is-included",
+        heading: "What Ships in UpLight",
+        table: {
+          headers: ["Layer", "Count", "Details"],
+          rows: [
+            ["Variants", "4 modes", "Dark (#0A0C10), Light (#FFFFFF), Dusk (#11141B), Paper (#FAF8F5)"],
+            ["Design Tokens", "40 per mode", "14 UI tokens, 11 syntax roles, 7 semantic states, 16 ANSI terminal slots"],
+            ["Export Targets", "19 formats", "68 generated files for IDEs, GPU terminals, Neovim, Zed, CSS, and Tailwind"],
+            ["Built-in Engine", "26 languages", "State-machine syntax highlighter with HTML, ANSI, SVG, and JSON renderers"]
+          ]
+        }
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "four-modes",
+    group: "Design System",
+    title: "Four Modes: Dark, Light, Dusk & Paper",
+    subtitle: "Side-by-side comparison and lighting selection guide",
+    description: "Choose between crisp charcoal Dark, bright daylight Light, soft slate Dusk, and warm low-glare Paper. Every mode keeps the same hue semantics so switching never breaks muscle memory.",
+    related: ["overview", "surface-hierarchy", "contrast-accessibility", "web-css-tokens"],
+    sections: [
+      {
+        id: "side-by-side-modes",
+        heading: "Visual Comparison Across All 4 Modes",
+        body: "Compare canvas elevation, sky blue keyword luminance, and verified contrast ratios side by side. Click any mode card to preview real macOS Retina VS Code captures.",
+        widget: "four-modes-compare"
+      },
+      {
+        id: "when-to-use-each-mode",
+        heading: "Choosing the Right Mode",
+        table: {
+          headers: ["Mode", "Canvas", "Primary Contrast", "Best Environment"],
+          rows: [
+            ["uplight-dark", "#0A0C10", "17.9:1 (AAA)", "Dim rooms, OLED laptops, long coding sessions needing crisp blacks"],
+            ["uplight-light", "#FFFFFF", "18.6:1 (AAA)", "Bright daylight offices, outdoor screens, screen sharing and slides"],
+            ["uplight-dusk", "#11141B", "17.0:1 (AAA)", "Mixed ambient light or monitors where deep black causes halation"],
+            ["uplight-paper", "#FAF8F5", "16.8:1 (AAA)", "Long reading, code review, and docs writing with warmer glare control"]
+          ]
+        }
+      },
+      {
+        id: "hue-consistency",
+        heading: "Consistent Hue Mapping",
+        body: "Switching from Dark to Light or Paper never scrambles token meanings. Keywords stay sky blue, types stay mint-teal, functions stay cyan, strings stay sage green, and errors stay coral.",
+        callout: {
+          tone: "info",
+          title: "Automatic OS Appearance Sync",
+          body: "Ghostty, iTerm2, UpStudio, and `uplight.css` support automatic Dark/Light switching. Pair `uplight-dark` with `uplight-light` (or `uplight-dusk` with `uplight-paper`) for smooth day-to-night transitions."
+        }
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "surface-hierarchy",
+    group: "Design System",
+    title: "UI Surface Ladder & Depth",
+    subtitle: "6-step neutral elevation mapped to real IDE and terminal chrome",
+    description: "UpLight defines UI depth through six carefully stepped neutral surfaces instead of heavy borders or drop shadows. Every surface guarantees AAA text legibility.",
+    related: ["overview", "four-modes", "web-css-tokens", "custom-ports"],
+    sections: [
+      {
+        id: "interactive-surface-map",
+        heading: "Interactive IDE Surface Map",
+        body: "Select any step in the 6-level surface ladder to see exactly where it maps inside an editor or terminal window and inspect its primary ink contrast.",
+        widget: "surface-ladder-diagram"
+      },
+      {
+        id: "surface-roles",
+        heading: "Surface Token Mapping",
+        table: {
+          headers: ["Token", "Dark / Light", "UI Region", "Why It Matters"],
+          rows: [
+            ["bgChrome", "#06070A / #EAECEF", "Outer titlebar, activity rail, statusbar", "Frames the workspace without competing with code"],
+            ["bgCanvas", "#0A0C10 / #FFFFFF", "Main editor and terminal canvas", "Anchor surface against which all syntax contrast is verified"],
+            ["bgSubtle", "#101217 / #F3F4F6", "File explorer, side panels, embedded terminal", "Separates navigation panes cleanly without harsh lines"],
+            ["bgElevated", "#161920 / #E8EAEE", "Active line highlight, hover rows, popovers", "Signals focus and interactive containers at a glance"],
+            ["bgActive", "#1F242D / #DCE0E6", "Selected sidebar items, active tab pills", "Clearly marks the active item in dense trees and lists"],
+            ["bgSelection", "#1A3252 / #CCE2FF", "Text selection and search match spans", "Blue-tinted highlight keeping primary text above 10:1 AAA"]
+          ]
+        }
+      },
+      {
+        id: "borders-and-ink",
+        heading: "Borders, Focus, and Ink Tiers",
+        bullets: [
+          "**Three ink tiers**: `textPrimary` (code and headings, AAA), `textSecondary` (UI labels and breadcrumbs, AAA), and `textMuted` (line numbers and inactive metadata, AA).",
+          "**Hairline vs focus borders**: Use `borderHairline` for subtle pane dividers and `borderFocus` for active inputs or keyboard focus rings.",
+          "**Common mistake**: Avoid reusing `bgSubtle` as the main code canvas; syntax contrast targets are calibrated specifically against `bgCanvas`."
+        ]
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "syntax-tokens",
+    group: "Design System",
+    title: "Semantic Syntax Tokens",
+    subtitle: "11 syntax roles with live tokenizer preview and inline swatches",
+    description: "Every language construct maps to one of 11 semantic roles. Test how real code highlights across all 4 variants and inspect each token inline.",
+    related: ["overview", "ansi-palette", "contrast-accessibility", "custom-ports"],
+    sections: [
+      {
+        id: "live-syntax-preview",
+        heading: "Live Token Explorer",
+        body: "Click any token chip to copy its value and inspect how the live UpLight tokenizer highlights real `up`, TypeScript, and Rust code. Open the full [Playground](/playground) to edit 15 languages live.",
+        widget: "syntax-live-preview"
+      },
+      {
+        id: "token-role-reference",
+        heading: "Syntax Role Reference",
+        table: {
+          headers: ["Token", "Dark / Light", "Language Constructs"],
+          rows: [
+            ["synKeyword", "#6EB8FF / #1864CF", "Control flow, declarations (`func`, `class`, `import`, `return`, `if`)"],
+            ["synType", "#7BE5C2 / #0A7568", "Types, structs, traits, interfaces, generic parameters"],
+            ["synFunc", "#7FE5F2 / #07718A", "Function definitions, method calls, built-in helpers"],
+            ["synString", "#A6E89F / #1E753E", "String literals, template text, raw strings, regex bodies"],
+            ["synNumber", "#F9C48C / #B04E18", "Numbers, booleans, null literals, enum constants"],
+            ["synProperty", "#C5DCFA / #2858AD", "Object keys, struct fields, CSS properties, TOML/YAML keys"],
+            ["synDecorator", "#F7A6BE / #AE3762", "Decorators (`@export`), Rust macros, preprocessor directives"],
+            ["synOperator", "#9BA7B8 / #4B5768", "Operators (`->`, `&&`, `::`) and structural punctuation"],
+            ["synComment", "#7D889B / #5A6678", "Line comments, block comments, docstrings (italic)"],
+            ["synVariable", "#F2F5FA / #0E131B", "Local variables, parameters, plain identifiers"],
+            ["synTag", "#F7969B / #BE3445", "HTML/UPX/JSX tags and diagnostic highlights"]
+          ]
+        }
+      },
+      {
+        id: "punctuation-restraint",
+        heading: "Keeping Noise Low",
+        body: "Variables stay on `textPrimary` and operators sit one step softer on `synOperator`. Keeping high-frequency tokens quiet lets keywords, types, and literals form clear visual landmarks."
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "ansi-palette",
+    group: "Design System",
+    title: "ANSI 16 Terminal Palette",
+    subtitle: "Normal 0-7 and Bright 8-15 slots tuned for real shell output",
+    description: "Terminal apps rely on ANSI 0-15 for prompts, git diffs, test runners, and compiler diagnostics. UpLight maps every ANSI slot directly to the same pastel hues used in your editor.",
+    related: ["syntax-tokens", "install-iterm2-terminal", "install-windows-terminal", "install-gpu-terminals"],
+    sections: [
+      {
+        id: "live-ansi-preview",
+        heading: "Live Terminal & 16-Slot Matrix",
+        body: "Preview a realistic build, git status, and test run alongside all 16 ANSI color slots. Click any cell to copy its hex code.",
+        widget: "ansi-terminal-preview"
+      },
+      {
+        id: "slot-mapping",
+        heading: "ANSI Slot Semantics",
+        table: {
+          headers: ["Slot", "Name", "Common Terminal Role"],
+          rows: [
+            ["0 / 8", "Black / Bright Black", "Subtle background blocks and muted timestamps or git hashes"],
+            ["1 / 9", "Red / Bright Red", "Compiler errors, deleted diff lines, failing tests"],
+            ["2 / 10", "Green / Bright Green", "Passing tests, added diff lines, active branch prompt"],
+            ["3 / 11", "Yellow / Bright Yellow", "Warnings, execution durations, modified file flags"],
+            ["4 / 12", "Blue / Bright Blue", "Directory names (`ls`), info badges, links"],
+            ["5 / 13", "Rose / Bright Rose", "Git branch tags, symlinks, decorators"],
+            ["6 / 14", "Cyan / Bright Cyan", "Current working directory, command names, headers"],
+            ["7 / 15", "White / Bright White", "Standard foreground and bold emphasis output"]
+          ]
+        }
+      },
+      {
+        id: "bright-black-gotcha",
+        heading: "Why Bright Black (ANSI 8) Never Disappears",
+        body: "A classic terminal bug is setting ANSI 8 (`brightBlack`) too close to the background, making zsh autosuggestions and dim log lines unreadable. UpLight calibrates ANSI 8 to pass WCAG AA (4.9:1 in Dark, 5.7:1 in Light, 5.1:1 in Dusk, 5.5:1 in Paper)."
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "contrast-accessibility",
+    group: "Design System",
+    title: "Contrast & Accessibility",
+    subtitle: "Automated WCAG 2.1 AA/AAA, APCA Lc, and color-vision gates",
+    description: "Every UpLight release is gated by automated contrast math in CI: 26 WCAG 2.1 checks, 16 APCA-W3 perceptual lightness checks, and 24 color-vision deficiency simulations per variant.",
+    related: ["four-modes", "cli-and-audit", "surface-hierarchy", "ansi-palette"],
+    sections: [
+      {
+        id: "contrast-scorecard",
+        heading: "Interactive Contrast Scorecard",
+        body: "Inspect live WCAG 2.1 ratios, APCA Lc values, and pass thresholds for every token across all 4 variants.",
+        widget: "contrast-audit-visual"
+      },
+      {
+        id: "verified-audit-output",
+        heading: "Verified CLI Audit Output",
+        body: "Running `uplight --audit` executes all 66 contrast and CVD checks across all 4 variants (264 checks total) and returns a non-zero exit code if any token regresses.",
+        codeTitle: "Actual output from ./dist/uplight --audit",
+        codeLang: "bash",
+        code: `$ uplight --audit
+PASS uplight-dark (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)
+PASS uplight-light (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)
+PASS uplight-dusk (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)
+PASS uplight-paper (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)`
+      },
+      {
+        id: "color-vision-deficiency",
+        heading: "Color-Vision Deficiency (CVD) & Thresholds",
+        bullets: [
+          "**Primary text & syntax (Dark / Dusk)**: Enforced at WCAG 2.1 **AAA (>= 7.0:1)** against `bgCanvas`, and primary text stays AAA across `bgSubtle`, `bgElevated`, and `bgSelection`.",
+          "**Light & Paper syntax**: All syntax and semantic roles pass WCAG 2.1 **AA (>= 4.5:1)** while primary and secondary ink achieve **AAA (>= 8.4:1)**.",
+          "**Protanopia, Deuteranopia, Tritanopia**: Simulated foreground/background pairs for text, keywords, types, strings, comments, and error/warning/success states are checked automatically in every test run."
+        ]
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "install-upstudio-upterm",
+    group: "Editors & Terminals",
+    title: "UpStudio & UpTerm Setup",
+    subtitle: "Built-in default theme with instant variant switching",
+    description: "UpStudio and UpTerm bundle all four UpLight variants natively. No manual installation is required unless you want custom overrides.",
+    related: ["install-vscode", "four-modes", "ansi-palette", "cli-and-audit"],
+    sections: [
+      {
+        id: "upstudio-preview",
+        heading: "Built-In Preview & Theme Files",
+        demo: {
+          dark: "/images/guide_upstudio_dark.webp",
+          light: "/images/guide_upstudio_light.webp",
+          alt: "UpStudio running UpLight theme",
+          caption: "UpStudio with UpLight syntax tokens, surface ladder, and integrated UpTerm ANSI palette."
+        },
+        widget: "app-downloads:upstudio-upterm"
+      },
+      {
+        id: "switching-variants",
+        heading: "Switching Variants",
+        steps: [
+          {
+            title: "In UpStudio",
+            text: "Press `Cmd + Shift + T` on macOS (`Ctrl + Shift + T` on Linux/Windows) and select `UpLight Dark`, `UpLight Light`, `UpLight Dusk`, or `UpLight Paper`."
+          },
+          {
+            title: "In UpTerm",
+            text: "Launch with `upterm --theme uplight-dark` or switch live inside a session using `@theme uplight-light`."
+          },
+          {
+            title: "Optional local override",
+            text: "Drop a modified `.colortheme` into `~/.config/upterm/themes/` (or `%APPDATA%\\upterm\\themes\\` on Windows)."
+          }
+        ],
+        codeTitle: "CLI launch & optional override",
+        codeLang: "bash",
+        code: `# Launch with any built-in variant
+upstudio --theme uplight-dark .
+upterm --theme uplight-dusk
+
+# Optional .colortheme override (macOS / Linux)
+mkdir -p ~/.config/upterm/themes
+curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes/upterm/uplight-dark.colortheme \\
+  -o ~/.config/upterm/themes/uplight-dark.colortheme`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "install-vscode",
+    group: "Editors & Terminals",
+    title: "VS Code, Cursor & Windsurf",
+    subtitle: "Install all 4 variants with matching editor and integrated terminal",
+    description: "Install the local UpLight theme extension once to get Dark, Light, Dusk, and Paper across VS Code, Cursor, and Windsurf, including matching integrated terminal colors.",
+    related: ["install-upstudio-upterm", "install-jetbrains", "four-modes", "syntax-tokens"],
+    sections: [
+      {
+        id: "vscode-preview",
+        heading: "Real macOS Retina Preview",
+        demo: {
+          dark: "/images/guide_vscode_dark.webp",
+          light: "/images/guide_vscode_light.webp",
+          alt: "Visual Studio Code running UpLight theme",
+          caption: "Visual Studio Code captured on macOS Retina with UpLight syntax, UI chrome, and Up grammar."
+        },
+        widget: "app-downloads:vscode"
+      },
+      {
+        id: "vscode-install-steps",
+        heading: "Quick Install (macOS, Linux & Windows)",
+        steps: [
+          {
+            title: "Copy the theme bundle into your extensions folder",
+            text: "Run the shell or PowerShell snippet below. For Cursor, replace `.vscode` with `.cursor`; for Windsurf, use `.windsurf`."
+          },
+          {
+            title: "Reload the editor window",
+            text: "Open the Command Palette (`Cmd + Shift + P` / `Ctrl + Shift + P`) and run `Developer: Reload Window`."
+          },
+          {
+            title: "Select an UpLight variant",
+            text: "Press `Cmd + K` then `Cmd + T` (`Ctrl + K Ctrl + T` on Linux/Windows) and pick `UpLight Dark`, `UpLight Light`, `UpLight Dusk`, or `UpLight Paper`."
+          }
+        ],
+        codeTitle: "macOS / Linux install script",
+        codeLang: "bash",
+        code: `EXT="$HOME/.vscode/extensions/uplight-theme"
+mkdir -p "$EXT"
+BASE="https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes/vscode"
+for f in package.json uplight-dark-color-theme.json uplight-light-color-theme.json uplight-dusk-color-theme.json uplight-paper-color-theme.json; do
+  curl -fsSL "$BASE/$f" -o "$EXT/$f"
+done`
+      },
+      {
+        id: "vscode-windows-and-tips",
+        heading: "Windows PowerShell & Common Tips",
+        codeTitle: "Windows PowerShell",
+        codeLang: "bash",
+        code: `$ext = "$env:USERPROFILE\\.vscode\\extensions\\uplight-theme"
+New-Item -ItemType Directory -Force $ext | Out-Null
+$base = "https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes/vscode"
+@("package.json","uplight-dark-color-theme.json","uplight-light-color-theme.json","uplight-dusk-color-theme.json","uplight-paper-color-theme.json") | ForEach-Object {
+  Invoke-WebRequest "$base/$_" -OutFile "$ext\\$_"
+}`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "install-jetbrains",
+    group: "Editors & Terminals",
+    title: "JetBrains IDEs Setup",
+    subtitle: "Import .icls color schemes for IntelliJ, PyCharm, WebStorm, RustRover & GoLand",
+    description: "Every UpLight variant ships as a standard JetBrains `.icls` XML color scheme covering editor syntax, gutter, diff stripes, and built-in console ANSI colors.",
+    related: ["install-vscode", "install-iterm2-terminal", "syntax-tokens", "four-modes"],
+    sections: [
+      {
+        id: "jetbrains-preview",
+        heading: "Real JetBrains IDE Preview",
+        demo: {
+          dark: "/images/guide_jetbrains_dark.webp",
+          light: "/images/guide_jetbrains_light.webp",
+          alt: "JetBrains IDE running UpLight .icls scheme",
+          caption: "JetBrains IDE (PyCharm CE) on macOS Retina running UpLight .icls."
+        },
+        widget: "app-downloads:jetbrains"
+      },
+      {
+        id: "jetbrains-import",
+        heading: "Import via Settings or Copy Directly",
+        steps: [
+          {
+            title: "Download the .icls file",
+            text: "Pick Dark, Light, Dusk, or Paper above (or fetch via curl below)."
+          },
+          {
+            title: "Import in Editor Settings",
+            text: "Open `Settings > Editor > Color Scheme`, click the gear icon next to Scheme, and select `Import Scheme > IntelliJ IDEA color scheme (.icls)`."
+          },
+          {
+            title: "Apply and match UI theme",
+            text: "Pair `UpLight Dark` / `Dusk` with JetBrains Dark UI and `UpLight Light` / `Paper` with JetBrains Light UI."
+          }
+        ],
+        codeTitle: "Copy into all installed JetBrains IDEs (macOS)",
+        codeLang: "bash",
+        code: `curl -fsSLO "https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes/jetbrains/UpLight-Dark.icls"
+for d in ~/Library/Application\\ Support/JetBrains/*/colors; do
+  [ -d "$d" ] && cp "UpLight-Dark.icls" "$d/"
+done`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "install-iterm2-terminal",
+    group: "Editors & Terminals",
+    title: "iTerm2 & macOS Terminal",
+    subtitle: "One-click .itermcolors import with auto Dark/Light mode and Terminal.app guide",
+    description: "Import UpLight into iTerm2 in two clicks with automatic macOS appearance switching, or configure native Terminal.app profiles using the exact ANSI hex table.",
+    related: ["ansi-palette", "install-gpu-terminals", "install-windows-terminal", "four-modes"],
+    sections: [
+      {
+        id: "iterm2-setup",
+        heading: "iTerm2 Setup (.itermcolors)",
+        demo: {
+          dark: "/images/guide_iterm2_dark.webp",
+          light: "/images/guide_iterm2_light.webp",
+          alt: "iTerm2 running UpLight .itermcolors preset",
+          caption: "iTerm2 on macOS Retina using UpLight-Dark.itermcolors and UpLight-Light.itermcolors."
+        },
+        widget: "app-downloads:iterm2",
+        steps: [
+          {
+            title: "Download and open the preset",
+            text: "Double-click `UpLight-Dark.itermcolors` (and `UpLight-Light.itermcolors`) in Finder, or run `open` from your shell."
+          },
+          {
+            title: "Apply in iTerm2 Settings",
+            text: "Press `Cmd + ,`, open `Profiles > Colors > Color Presets`, and select `UpLight-Dark`."
+          },
+          {
+            title: "Enable automatic Dark/Light switching",
+            text: "Check `Use different colors for light and dark mode` in `Profiles > Colors`, then assign `UpLight-Light` for Light Mode and `UpLight-Dark` for Dark Mode."
+          }
+        ],
+        codeTitle: "Download & import into iTerm2",
+        codeLang: "bash",
+        code: `BASE="https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes/iterm2"
+curl -fsSLO "$BASE/UpLight-Dark.itermcolors"
+curl -fsSLO "$BASE/UpLight-Light.itermcolors"
+open UpLight-Dark.itermcolors UpLight-Light.itermcolors`
+      },
+      {
+        id: "macos-terminal-setup",
+        heading: "macOS Terminal.app Profile",
+        demo: {
+          dark: "/images/guide_terminal_dark.webp",
+          light: "/images/guide_terminal_light.webp",
+          alt: "macOS Terminal.app running UpLight profile",
+          caption: "macOS Terminal.app on Retina configured with UpLight background, cursor, and ANSI 16."
+        },
+        body: "Open Terminal Settings (`Cmd + ,`), duplicate a profile under `Profiles`, and apply the Background, Text, Cursor, Selection, and ANSI 0-15 hex values from the [Palette](/palette) page or the `uplight show` CLI.",
+        codeTitle: "Print exact hex values for Terminal.app",
+        codeLang: "bash",
+        code: `uplight show uplight-dark`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "install-windows-terminal",
+    group: "Editors & Terminals",
+    title: "Windows Terminal Setup",
+    subtitle: "Drop-in JSON color schemes for Windows 11 and Windows 10",
+    description: "Add all 4 UpLight variants to Microsoft Windows Terminal by pasting the generated scheme block into `settings.json`.",
+    related: ["ansi-palette", "install-vscode", "install-iterm2-terminal", "four-modes"],
+    sections: [
+      {
+        id: "wt-preview",
+        heading: "Real Windows 11 Preview",
+        demo: {
+          dark: "/images/guide_wt_dark.webp",
+          light: "/images/guide_wt_light.webp",
+          alt: "Windows Terminal running UpLight JSON color scheme",
+          caption: "Microsoft Windows Terminal captured natively on Windows with UpLight Dark and Light."
+        },
+        widget: "app-downloads:windows-terminal"
+      },
+      {
+        id: "wt-settings-json",
+        heading: "Add to settings.json",
+        steps: [
+          {
+            title: "Open Windows Terminal JSON settings",
+            text: "Press `Ctrl + ,` and click `Open JSON file` at the bottom of the left sidebar."
+          },
+          {
+            title: "Paste the UpLight scheme into \"schemes\"",
+            text: "Add the JSON object below (or copy all 4 schemes from `themes/windows-terminal/uplight.json`)."
+          },
+          {
+            title: "Activate as default profile theme",
+            text: "Set `\"colorScheme\": \"UpLight Dark\"` (or `\"UpLight Light\"`) under `profiles.defaults` and save."
+          }
+        ],
+        codeTitle: "%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState\\settings.json",
+        codeLang: "json",
+        code: `{
+  "schemes": [
+    {
+      "name": "UpLight Dark",
+      "background": "#0A0C10",
+      "foreground": "#F2F5FA",
+      "cursorColor": "#6EB8FF",
+      "selectionBackground": "#1A3252",
+      "black": "#1A1E26", "red": "#F7969B", "green": "#A6E89F", "yellow": "#F7DA8C",
+      "blue": "#6EB8FF", "purple": "#F7A6BE", "cyan": "#7FE5F2", "white": "#E2E8F2",
+      "brightBlack": "#768092", "brightRed": "#FBB5B9", "brightGreen": "#C2F2BC", "brightYellow": "#FCE8AD",
+      "brightBlue": "#99CEFF", "brightPurple": "#FBC4D4", "brightCyan": "#A8F0F8", "brightWhite": "#F7FAFE"
+    }
+  ],
+  "profiles": {
+    "defaults": {
+      "colorScheme": "UpLight Dark"
+    }
+  }
+}`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "install-gpu-terminals",
+    group: "Editors & Terminals",
+    title: "Ghostty, Alacritty, Kitty & Helix",
+    subtitle: "Native config files for GPU terminals and modal editors",
+    description: "First-class theme files for Ghostty, Alacritty, Kitty, WezTerm, Helix, Neovim, Vim, Zed, and Bat, all generated from the same canonical palette.",
+    related: ["ansi-palette", "install-iterm2-terminal", "custom-ports", "cli-and-audit"],
+    sections: [
+      {
+        id: "gpu-terminal-preview",
+        heading: "Real GPU Terminal Capture",
+        demo: {
+          dark: "/images/guide_gpu_dark.webp",
+          light: "/images/guide_gpu_light.webp",
+          alt: "GPU terminal running UpLight theme",
+          caption: "Native GPU terminal running UpLight Dark and Light with live CLI contrast and syntax output."
+        },
+        widget: "app-downloads:gpu-terminals"
+      },
+      {
+        id: "ghostty-alacritty-kitty",
+        heading: "Ghostty, Alacritty & Kitty",
+        codeTitle: "Install into ~/.config/ for Ghostty, Alacritty, and Kitty",
+        codeLang: "bash",
+        code: `BASE="https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes"
+
+# Ghostty (automatic Dark/Light switching)
+mkdir -p ~/.config/ghostty/themes
+curl -fsSL "$BASE/ghostty/uplight-dark"  -o ~/.config/ghostty/themes/uplight-dark
+curl -fsSL "$BASE/ghostty/uplight-light" -o ~/.config/ghostty/themes/uplight-light
+echo "theme = dark:uplight-dark,light:uplight-light" >> ~/.config/ghostty/config
+
+# Alacritty
+mkdir -p ~/.config/alacritty/themes
+curl -fsSL "$BASE/alacritty/uplight-dark.toml" -o ~/.config/alacritty/themes/uplight-dark.toml
+# Add to alacritty.toml: [general] import = ["~/.config/alacritty/themes/uplight-dark.toml"]
+
+# Kitty
+mkdir -p ~/.config/kitty
+curl -fsSL "$BASE/kitty/uplight-dark.conf" -o ~/.config/kitty/uplight-dark.conf
+echo "include uplight-dark.conf" >> ~/.config/kitty/kitty.conf`
+      },
+      {
+        id: "helix-neovim-zed",
+        heading: "Helix, Neovim, Zed & WezTerm",
+        body: "UpLight also exports native files for modal editors and modern terminals in the `themes/` directory.",
+        table: {
+          headers: ["Target", "Config Path", "Activation"],
+          rows: [
+            ["Helix", "~/.config/helix/themes/uplight-dark.toml", "`theme = \"uplight-dark\"` in `config.toml`"],
+            ["Neovim", "~/.config/nvim/colors/uplight-dark.lua", "`:colorscheme uplight-dark`"],
+            ["Vim", "~/.vim/colors/uplight-dark.vim", "`:colorscheme uplight-dark`"],
+            ["Zed", "~/.config/zed/themes/uplight.json", "Theme Picker > `UpLight Dark` / `Light`"],
+            ["WezTerm", "~/.config/wezterm/colors/uplight-dark.toml", "`config.color_scheme = 'UpLight Dark'`"],
+            ["Bat / Sublime", "`bat --config-dir`/themes/UpLight-Dark.tmTheme", "`bat cache --build && bat --theme=\"UpLight Dark\"`"]
+          ]
+        }
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "web-css-tokens",
+    group: "Integration & CLI",
+    title: "Web CSS & data-uplight",
+    subtitle: "Zero-JS CSS custom properties, data-uplight switching, and Tailwind v4",
+    description: "Drop `uplight.css` into any web app or documentation site and switch between Dark, Light, Dusk, and Paper with a single `data-uplight` HTML attribute.",
+    related: ["tokens-schema", "surface-hierarchy", "four-modes", "cli-and-audit"],
+    sections: [
+      {
+        id: "live-css-preview",
+        heading: "Live data-uplight Interactive Preview",
+        body: "Switch modes below to test real `--ul-*` CSS custom properties applied live to a surface + code block without page reloads.",
+        widget: "web-css-live"
+      },
+      {
+        id: "css-usage",
+        heading: "Using uplight.css",
+        codeTitle: "HTML & CSS variable integration",
+        codeLang: "css",
+        code: `/* 1. Include /themes/css/uplight.css and set data-uplight="uplight-dark" on <html> */
+.code-card {
+  background: var(--ul-bg-canvas);
+  color: var(--ul-text-primary);
+  border: 1px solid var(--ul-border-hairline);
+}
+.code-card-header {
+  background: var(--ul-bg-subtle);
+  color: var(--ul-text-secondary);
+}
+.tok-keyword  { color: var(--ul-syn-keyword); }
+.tok-type     { color: var(--ul-syn-type); }
+.tok-function { color: var(--ul-syn-func); }
+.tok-string   { color: var(--ul-syn-string); }
+.tok-comment  { color: var(--ul-syn-comment); font-style: italic; }`
+      },
+      {
+        id: "tailwind-pygments",
+        heading: "Tailwind v4 & Pygments CSS",
+        body: "Need Tailwind utility classes or server-rendered syntax CSS? UpLight also exports `themes/tailwind/uplight-tailwind.css` (`@theme` tokens) and `themes/pygments/uplight-dark.css` / `uplight-light.css`.",
+        widget: "app-downloads:web-css"
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "tokens-schema",
+    group: "Integration & CLI",
+    title: "Canonical uplight.json Schema",
+    subtitle: "Machine-readable HEX, RGB, HSL, OKLCH, WCAG & APCA metadata",
+    description: "`themes/tokens/uplight.json` is the single source of truth for design tooling, web apps, and custom theme generators.",
+    related: ["web-css-tokens", "custom-ports", "contrast-accessibility", "cli-and-audit"],
+    sections: [
+      {
+        id: "schema-explorer",
+        heading: "Interactive Schema Explorer",
+        body: "Inspect the top-level fields and live values emitted in `themes/tokens/uplight.json`.",
+        widget: "tokens-schema-tree"
+      },
+      {
+        id: "real-json-excerpt",
+        heading: "Actual uplight.json Output",
+        body: "Generated directly by `uplight export --format tokens`. Every swatch includes HEX, RGB, HSL, OKLCH, WCAG contrast ratio, APCA Lc, and surface ink contrast.",
+        codeTitle: "Excerpt from themes/tokens/uplight.json",
+        codeLang: "json",
+        code: `{
+  "version": "0.2.0",
+  "themes": [
+    {
+      "id": "uplight-dark",
+      "name": "UpLight Dark",
+      "mode": "dark",
+      "tagline": "Charcoal dark canvas with sky blue keywords and pastel syntax.",
+      "ui": {
+        "bgChrome": "#06070A",
+        "bgCanvas": "#0A0C10",
+        "bgSubtle": "#101217",
+        "textPrimary": "#F2F5FA",
+        "accent": "#6EB8FF"
+      },
+      "syntax": {
+        "keyword": "#6EB8FF",
+        "type": "#7BE5C2",
+        "func": "#7FE5F2",
+        "string": "#A6E89F"
+      },
+      "swatches": [
+        {
+          "group": "syntax",
+          "token": "synKeyword",
+          "hex": "#6EB8FF",
+          "rgb": "rgb(110, 184, 255)",
+          "oklch": "oklch(76.3% 0.127 249)",
+          "contrast": 9.3,
+          "grade": "AAA",
+          "apcaLc": -60.9,
+          "apcaGrade": "Lc60+"
+        }
+      ]
+    }
+  ]
+}`
+      },
+      {
+        id: "consuming-in-code",
+        heading: "Consuming Tokens in TypeScript or up",
+        codeTitle: "TypeScript token loader example",
+        codeLang: "ts",
+        code: `import tokens from "./themes/tokens/uplight.json";
+
+const dark = tokens.themes.find((t) => t.id === "uplight-dark");
+console.log(dark.syntax.keyword);     // "#6EB8FF"
+console.log(dark.ansi[4]);            // "#6EB8FF"
+const kw = dark.swatches.find((s) => s.token === "synKeyword");
+console.log(kw.oklch, kw.contrast);   // "oklch(76.3% 0.127 249)" 9.3`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "cli-and-audit",
+    group: "Integration & CLI",
+    title: "uplight CLI & Audit Tooling",
+    subtitle: "Build, list, contrast audit, export 68 files, and highlight code",
+    description: "The native `uplight` CLI is written in `up` and compiles to a fast standalone binary for contrast auditing, theme generation, and 26-language syntax highlighting.",
+    related: ["contrast-accessibility", "tokens-schema", "custom-ports", "overview"],
+    sections: [
+      {
+        id: "build-and-list",
+        heading: "Build & List Variants",
+        body: "Build the native binary with `up build -O3` and inspect all built-in variants.",
+        codeTitle: "Command & verified output from ./dist/uplight --list",
+        codeLang: "bash",
+        code: `$ up build -O3 -o dist/uplight src/main.up
+built dist/uplight (LLVM -O3)
+
+$ ./dist/uplight --version
+uplight 0.2.0
+
+$ ./dist/uplight --list
+uplight-dark (dark), UpLight Dark: Charcoal dark canvas with sky blue keywords and pastel syntax.
+uplight-light (light), UpLight Light: White canvas with neutral panels and sky blue keywords.
+uplight-dusk (dark), UpLight Dusk: Deep slate canvas with sky blue keywords and pastel syntax.
+uplight-paper (light), UpLight Paper: Warm paper canvas with dark ink and sky blue keywords.`
+      },
+      {
+        id: "audit-and-contrast",
+        heading: "Contrast Audit (--audit, --contrast, check-contrast --json)",
+        body: "Run human-readable reports or emit machine-readable JSON for CI gates. Respects `NO_COLOR=1` and `--no-color`.",
+        codeTitle: "Verified output from --audit and --contrast uplight-dark",
+        codeLang: "bash",
+        code: `$ NO_COLOR=1 ./dist/uplight --audit
+PASS uplight-dark (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)
+PASS uplight-light (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)
+PASS uplight-dusk (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)
+PASS uplight-paper (26 WCAG, 16 APCA, 24 CVD, 16 ANSI)
+
+$ ./dist/uplight --contrast uplight-dark
+textPrimary (#F2F5FA) on #0A0C10 = 17.9:1 [AAA] Lc -100.9 [Lc90+]
+textSecondary (#AAB4C4) on #0A0C10 = 9.4:1 [AAA] Lc -61.1 [Lc60+]
+textMuted (#7A8496) on #0A0C10 = 5.2:1 [AA] Lc -36.2 [FAIL]
+synKeyword (#6EB8FF) on #0A0C10 = 9.3:1 [AAA] Lc -60.9 [Lc60+]
+synFunc (#7FE5F2) on #0A0C10 = 13.4:1 [AAA] Lc -81.4 [Lc75+]
+synType (#7BE5C2) on #0A0C10 = 12.9:1 [AAA] Lc -79.0 [Lc75+]
+synString (#A6E89F) on #0A0C10 = 13.7:1 [AAA] Lc -82.5 [Lc75+]
+synNumber (#F9C48C) on #0A0C10 = 12.4:1 [AAA] Lc -76.6 [Lc75+]
+synComment (#7D889B) on #0A0C10 = 5.5:1 [AA] Lc -38.1 [FAIL]`
+      },
+      {
+        id: "export-and-highlight",
+        heading: "Export Themes & Highlight Code",
+        codeTitle: "Export 68 files or highlight to ANSI, HTML, SVG, or JSON",
+        codeLang: "bash",
+        code: `# Regenerate all 68 files across 19 formats
+$ ./dist/uplight --export themes
+exported 68 theme files to themes
+
+# Export a single format to stdout or a file
+$ ./dist/uplight export --format css --theme uplight-dark
+$ ./dist/uplight export --format neovim --theme uplight-dusk --output uplight-dusk.lua
+
+# Highlight code from a file or stdin (26 languages)
+$ ./dist/uplight highlight src/palette.up uplight-dark --format ansi --lines
+$ cat demo.rs | ./dist/uplight highlight - uplight-dark rust --format html --hl-lines 2,4-6 --css-vars
+
+# Verify linear-time O(N) tokenizer throughput on 100KB lines
+$ ./dist/uplight bench
+bench 100KB realistic=37ms (32200 tokens), 100KB adversarial=45ms (100000 tokens)`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  },
+  {
+    slug: "custom-ports",
+    group: "Integration & CLI",
+    title: "Building Custom Ports",
+    subtitle: "Add a new editor, terminal, or renderer target to UpLight",
+    description: "Use `uplight.json` for external ports or add a new native exporter under `src/exporters/` so your target automatically ships all 4 verified variants.",
+    related: ["tokens-schema", "cli-and-audit", "surface-hierarchy", "syntax-tokens"],
+    sections: [
+      {
+        id: "existing-exporters",
+        heading: "19 Built-In Export Formats",
+        body: "Before writing a custom port, check if a built-in exporter already covers your tool or format.",
+        widget: "exporters-matrix"
+      },
+      {
+        id: "port-checklist",
+        heading: "Token Mapping Checklist",
+        steps: [
+          {
+            title: "Map the 6 surface levels in order",
+            text: "Assign `bgChrome` -> `bgCanvas` -> `bgSubtle` -> `bgElevated` -> `bgActive` -> `bgSelection` so pane hierarchy matches UpStudio and VS Code."
+          },
+          {
+            title: "Preserve sky blue keywords and italic comments",
+            text: "Bind control/declaration keywords to `synKeyword` (`#6EB8FF` / `#1864CF`), comments to `synComment` with italic style, and variables to `textPrimary`."
+          },
+          {
+            title: "Include all 16 ANSI terminal slots",
+            text: "Always map both Normal (0-7) and Bright (8-15) so integrated terminals and diagnostics stay readable."
+          },
+          {
+            title: "Verify schema and contrast in CI",
+            text: "Add a parser validation assertion in `tests/exporters_schema_test.up` and run `up test --coverage --min-coverage 95 tests/`."
+          }
+        ]
+      },
+      {
+        id: "native-exporter-pattern",
+        heading: "Adding a Native Exporter in src/exporters/",
+        codeTitle: "src/exporters/editors.up pattern",
+        codeLang: "up",
+        code: `func exportMyEditorTheme(t: Theme) -> string {
+    let lines = [
+        "# " + t.name + " (" + t.id + ")",
+        "canvas = \"" + t.ui.bgCanvas + "\"",
+        "text = \"" + t.ui.textPrimary + "\"",
+        "keyword = \"" + t.syntax.keyword + "\"",
+        "function = \"" + t.syntax.func + "\"",
+        "string = \"" + t.syntax.string + "\"",
+        "comment = \"" + t.syntax.comment + "\""
+    ]
+    return joinLines(lines)
+}`
+      },
+      {
+        id: "related-guides",
+        heading: "Related Guides",
+        widget: "related-docs"
+      }
+    ]
+  }
+];
+
+export function getDocChapter(slug) {
+  if (!slug) return DOCS_CHAPTERS[0];
+  return DOCS_CHAPTERS.find((c) => c.slug === slug) || DOCS_CHAPTERS[0];
+}
+
+export function getRelatedChapters(chapter) {
+  if (!chapter || !chapter.related) return [];
+  return chapter.related
+    .map((slug) => DOCS_CHAPTERS.find((c) => c.slug === slug))
+    .filter(Boolean);
+}

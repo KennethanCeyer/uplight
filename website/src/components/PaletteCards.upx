@@ -2,11 +2,12 @@ import { useState } from "react";
 import { HeadingAnchor } from "wrapup";
 
 const GROUPS = [
-  { id: "all", label: "All", icon: "ri-layout-grid-line" },
   { id: "syntax", label: "Syntax", icon: "ri-code-s-slash-line" },
   { id: "ui", label: "Surfaces", icon: "ri-layout-masonry-line" },
   { id: "semantic", label: "Semantic", icon: "ri-shield-check-line" },
-  { id: "ansi", label: "ANSI 16", icon: "ri-terminal-box-line" }
+  { id: "ansi", label: "ANSI 16", icon: "ri-terminal-box-line" },
+  { id: "compare", label: "Compare 4 Modes", icon: "ri-contrast-2-line" },
+  { id: "all", label: "All 40", icon: "ri-layout-grid-line" }
 ];
 
 const FORMATS = [
@@ -35,6 +36,21 @@ const SYNTAX_PREVIEW = {
   synComment: "# comment",
   synTag: "<UpLight />"
 };
+
+const COMPARE_TOKENS = [
+  { token: "bgCanvas", label: "Canvas" },
+  { token: "bgSubtle", label: "Subtle Surface" },
+  { token: "textPrimary", label: "Primary Ink" },
+  { token: "synKeyword", label: "Keyword" },
+  { token: "synType", label: "Type" },
+  { token: "synFunc", label: "Function" },
+  { token: "synString", label: "String" },
+  { token: "synNumber", label: "Number" },
+  { token: "synComment", label: "Comment" },
+  { token: "statusSuccess", label: "Success" },
+  { token: "statusWarning", label: "Warning" },
+  { token: "statusError", label: "Error" }
+];
 
 const ANSI_SHORT_NAMES = [
   "Black", "Coral", "Mint", "Cream",
@@ -69,8 +85,8 @@ function copyTextToClipboard(text) {
   }
 }
 
-export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify }) {
-  const [group, setGroup] = useState("all");
+export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify, initialGroup }) {
+  const [group, setGroup] = useState(initialGroup || "syntax");
   const [fmt, setFmt] = useState("hex");
   const [copiedKey, setCopiedKey] = useState("");
   const [selectedSpectrumToken, setSelectedSpectrumToken] = useState("synKeyword");
@@ -115,12 +131,12 @@ export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify }) {
   const showSection = (id) => group === "all" || group === id;
 
   return (
-    <section id="palette" className="ul-section">
+    <section id="palette" className="ul-section ul-section-tight">
       <div className="ul-section-head">
         <div>
-          <HeadingAnchor id="palette-heading" as="h2">Palette</HeadingAnchor>
+          <HeadingAnchor id="palette-heading" as="h2">Color Studio</HeadingAnchor>
           <p className="ul-lead">
-            Click any swatch or HEX, RGB, OKLCH pill to copy with WCAG 2.1 contrast ratios.
+            Inspect syntax, surface, semantic, and ANSI 16 tokens with verified WCAG 2.1 and APCA contrast. Click any swatch or pill to copy.
           </p>
         </div>
 
@@ -165,7 +181,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify }) {
             <span style={{ color: theme.ui.textSecondary }}>{theme.tagline}</span>
           </div>
           <span className="ul-spectrum-meta ul-tnum" style={{ color: theme.ui.textMuted }}>
-            {allSwatches.length} tokens, WCAG 2.1 AA/AAA
+            {allSwatches.length} tokens, WCAG 2.1 AA/AAA + APCA
           </span>
         </div>
 
@@ -238,6 +254,63 @@ export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify }) {
         ))}
       </div>
 
+      {/* 4-Mode Comparison Matrix */}
+      {group === "compare" && (
+        <div className="ul-pal-group">
+          <div className="ul-pal-group-hdr">
+            <h3>4-Mode Comparison Matrix</h3>
+            <span>Dark, Light, Dusk, and Paper side by side (click any cell to copy)</span>
+          </div>
+          <div className="ul-compare-table-wrap">
+            <table className="ul-compare-table">
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  {allThemes.map((t) => (
+                    <th key={t.id}>{t.name.replace("UpLight ", "")}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE_TOKENS.map((row) => (
+                  <tr key={row.token}>
+                    <td className="ul-compare-label">
+                      <strong>{row.label}</strong>
+                      <code className="ul-tnum">{row.token}</code>
+                    </td>
+                    {allThemes.map((t) => {
+                      const sw = (t.swatches || []).find((s) => s.token === row.token);
+                      if (!sw) return <td key={t.id}>-</td>;
+                      const val = formatSwatchValue(sw, fmt);
+                      const isSurface = row.token === "bgCanvas" || row.token === "bgSubtle";
+                      const ratio = isSurface ? (sw.inkContrast || sw.contrast) : sw.contrast;
+                      const grade = isSurface ? (sw.inkGrade || "AAA") : contrastGrade(sw.contrast);
+                      return (
+                        <td key={t.id}>
+                          <button
+                            type="button"
+                            className="ul-compare-cell-btn"
+                            style={{ background: t.ui.bgCanvas, color: t.ui.textPrimary, borderColor: t.ui.borderHairline }}
+                            onClick={() => copySwatch(sw)}
+                            title={`Copy ${t.name} ${sw.label}: ${val}`}
+                          >
+                            <span className="ul-compare-swatch" style={{ background: sw.hex, borderColor: t.ui.borderHairline }} />
+                            <span className="ul-compare-cell-meta ul-tnum">
+                              <code style={{ color: isSurface ? t.ui.textPrimary : sw.hex }}>{sw.hex}</code>
+                              <small style={{ color: t.ui.textMuted }}>{grade} {ratio}:1</small>
+                            </span>
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Syntax tokens */}
       {showSection("syntax") && (
         <div className="ul-pal-group">
@@ -268,7 +341,7 @@ export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify }) {
                         <span className="ul-syntax-swatch-pill" style={{ background: sw.hex }} />
                         <span
                           className={`${wcagBadgeClass(grade)} ul-tnum`}
-                          title={`WCAG 2.1 ${grade} contrast ratio ${sw.contrast}:1 against ${theme.ui.bgCanvas}`}
+                          title={`WCAG 2.1 ${grade} ${sw.contrast}:1, APCA Lc ${Math.abs(sw.apcaLc || 0)}`}
                         >
                           {grade} {sw.contrast}:1
                         </span>

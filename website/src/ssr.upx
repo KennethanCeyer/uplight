@@ -1,26 +1,50 @@
 import { renderToString } from "react-dom/server";
 import { App } from "./App.upx";
+import { DOCS_CHAPTERS } from "./data/docs.upx";
 
 export function getPrerenderRoutes() {
-  return [
+  const staticRoutes = [
     {
       path: "/",
       title: "UpLight | Pastel color theme for up, UpStudio, UpTerm, and editors",
-      description: "Pastel sky blue syntax and 16 color ANSI themes for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, macOS Terminal, and Microsoft Terminal."
+      description: "Pastel sky blue syntax and 16 color ANSI themes across 4 calibrated modes and 19 export targets."
+    },
+    {
+      path: "/playground",
+      title: "UpLight Playground | Interactive 15-language studio preview",
+      description: "Edit real code across 15 languages and test UpLight Dark, Light, Dusk, and Paper live."
     },
     {
       path: "/palette",
-      title: "UpLight Palette | Syntax tokens and ANSI 16 swatches",
-      description: "Browse UpLight syntax tokens, UI surface levels, semantic colors, and ANSI 16 terminal slots in HEX, RGB, HSL, or CSS variable format."
+      title: "UpLight Palette Studio | Syntax, surfaces, ANSI 16 & 4-mode compare",
+      description: "Browse UpLight syntax tokens, 6-step UI surfaces, semantic colors, ANSI 16 slots, and 4-mode side-by-side comparisons."
+    },
+    {
+      path: "/install",
+      title: "UpLight Install Hub | Theme downloads for editors and terminals",
+      description: "Download ready-to-use UpLight theme files for UpStudio, UpTerm, VS Code, JetBrains, iTerm2, Windows Terminal, Ghostty, Alacritty, Kitty, Helix, and Web CSS."
     },
     {
       path: "/guides",
-      title: "UpLight Install Guides | Editors and terminals",
-      description: "Installation steps for UpStudio, UpTerm, VS Code, Cursor, iTerm2, macOS Terminal, Microsoft Terminal, JetBrains, Ghostty, Alacritty, and Kitty."
+      title: "UpLight Install Hub | Theme downloads for editors and terminals",
+      description: "Download ready-to-use UpLight theme files and setup guides for editors and terminals."
+    },
+    {
+      path: "/docs",
+      title: "Overview & Philosophy | UpLight Docs",
+      description: "Official documentation for the UpLight color theme system, contrast gates, editor setup, and CLI."
     }
   ];
+
+  const docRoutes = DOCS_CHAPTERS.map((ch) => ({
+    path: `/docs/${ch.slug}`,
+    title: `${ch.title} | UpLight Docs`,
+    description: ch.description
+  }));
+
+  return [...staticRoutes, ...docRoutes];
 }
 
-export function renderRoute(_routePath) {
-  return renderToString(<App />);
+export function renderRoute(routePath) {
+  return renderToString(<App initialPath={routePath} />);
 }

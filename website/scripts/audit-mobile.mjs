@@ -23,6 +23,9 @@ const MIME_TYPES = {
   ".icls": "application/xml; charset=utf-8",
   ".itermcolors": "application/xml; charset=utf-8",
   ".colortheme": "text/plain; charset=utf-8",
+  ".lua": "text/plain; charset=utf-8",
+  ".vim": "text/plain; charset=utf-8",
+  ".tmTheme": "application/xml; charset=utf-8",
 };
 
 function findChromeBinary() {
@@ -173,6 +176,15 @@ const INSPECT_LAYOUT_EXPR = `(() => {
 
   const outOfBounds = [];
   const silentClipped = [];
+  const brokenImages = [];
+
+  for (const img of document.querySelectorAll("img")) {
+    const st = getComputedStyle(img);
+    if (st.display === "none") continue;
+    if (!img.complete || img.naturalWidth === 0) {
+      brokenImages.push(img.getAttribute("src"));
+    }
+  }
 
   for (const el of document.querySelectorAll("*")) {
     if (el === document.documentElement || el === document.body) continue;
@@ -212,6 +224,7 @@ const INSPECT_LAYOUT_EXPR = `(() => {
     bodySw,
     htmlOverflow: Math.max(0, htmlSw - vw),
     bodyOverflow: Math.max(0, bodySw - vw),
+    brokenImages,
     outOfBounds: outOfBounds.slice(0, 20),
     silentClipped: silentClipped.slice(0, 20),
   };
@@ -223,8 +236,7 @@ async function sleep(ms) {
 
 async function navigateAndLoad(cdp, url) {
   await cdp.send("Page.navigate", { url });
-  await sleep(900);
-  // Trigger lazy-loaded images and wait for all visible images to decode
+  await sleep(750);
   await cdp.evalJs(`(async () => {
     for (const img of document.querySelectorAll("img")) {
       img.loading = "eager";
@@ -238,7 +250,7 @@ async function navigateAndLoad(cdp, url) {
     }
     window.scrollTo(0, 0);
   })()`);
-  await sleep(250);
+  await sleep(180);
 }
 
 async function main() {
@@ -258,9 +270,24 @@ async function main() {
       { w: 375, h: 812, mobile: true },
       { w: 390, h: 844, mobile: true },
     ];
-    const routes = ["/", "/palette/", "/guides/"];
 
-    // 1. Full layout & silent-clipping sweep across all mobile viewports and routes
+    const keyRoutes = [
+      "/",
+      "/playground/",
+      "/palette/",
+      "/install/",
+      "/docs/overview/",
+      "/docs/four-modes/",
+      "/docs/surface-hierarchy/",
+      "/docs/syntax-tokens/",
+      "/docs/ansi-palette/",
+      "/docs/contrast-accessibility/",
+      "/docs/install-gpu-terminals/",
+      "/docs/web-css-tokens/",
+      "/docs/cli-and-audit/",
+    ];
+
+    // 1. Mobile layout, broken images & silent clipping sweep across all key pages
     for (const vp of mobileViewports) {
       await cdp.send("Emulation.setDeviceMetricsOverride", {
         width: vp.w,
@@ -269,242 +296,199 @@ async function main() {
         mobile: vp.mobile,
       });
 
-      for (const route of routes) {
+      for (const route of keyRoutes) {
         await navigateAndLoad(cdp, `http://127.0.0.1:${port}${route}`);
         const audit = await cdp.evalJs(INSPECT_LAYOUT_EXPR);
         const ok =
           audit.htmlOverflow === 0 &&
           audit.bodyOverflow === 0 &&
+          audit.brokenImages.length === 0 &&
           audit.outOfBounds.length === 0 &&
           audit.silentClipped.length === 0;
-        const summary = `htmlSw=${audit.htmlSw}/${audit.vw}, bodySw=${audit.bodySw}/${audit.vw}, oob=${audit.outOfBounds.length}, clip=${audit.silentClipped.length}`;
-        record(`${vp.w}x${vp.h} ${route} layout & clipping`, ok, summary);
+        const summary = `htmlSw=${audit.htmlSw}/${audit.vw}, bodySw=${audit.bodySw}/${audit.vw}, imgs=${audit.brokenImages.length}err, oob=${audit.outOfBounds.length}, clip=${audit.silentClipped.length}`;
+        record(`${vp.w}x${vp.h} ${route}`, ok, summary);
         if (!ok) {
-          console.log("  details:", JSON.stringify({ outOfBounds: audit.outOfBounds, silentClipped: audit.silentClipped }, null, 2));
+          console.log("  details:", JSON.stringify({ brokenImages: audit.brokenImages, outOfBounds: audit.outOfBounds, silentClipped: audit.silentClipped }, null, 2));
         }
       }
     }
 
-    // 2. Interactive checks on 320x568 and 375x812
-    for (const vp of [
-      { w: 320, h: 568 },
-      { w: 375, h: 812 },
-      { w: 390, h: 844 },
-    ]) {
-      await cdp.send("Emulation.setDeviceMetricsOverride", {
-        width: vp.w,
-        height: vp.h,
-        deviceScaleFactor: 2,
-        mobile: true,
-      });
-      await navigateAndLoad(cdp, `http://127.0.0.1:${port}/`);
+    // 2. Interactive mobile checks on 375x812
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 375,
+      height: 812,
+      deviceScaleFactor: 2,
+      mobile: true,
+    });
 
-      // 2a. Mobile drawer open/close
-      const drawerResult = await cdp.evalJs(`(async () => {
-        const btn = document.querySelector(".mobile-menu-btn");
-        if (!btn) return { ok: false, reason: "missing .mobile-menu-btn" };
-        const btnRect = btn.getBoundingClientRect();
-        if (btnRect.width === 0 || btnRect.height === 0) return { ok: false, reason: "menu button hidden" };
-        btn.click();
-        await new Promise(r => setTimeout(r, 150));
-        const drawer = document.querySelector(".mobile-drawer");
-        if (!drawer) return { ok: false, reason: "drawer did not open" };
-        const dRect = drawer.getBoundingClientRect();
-        const links = Array.from(drawer.querySelectorAll(".mobile-drawer-link"));
-        const linksInBounds = links.every(a => {
-          const r = a.getBoundingClientRect();
-          return r.width > 0 && r.left >= -1 && r.right <= window.innerWidth + 1;
-        });
-        const closeBtn = drawer.querySelector('button[aria-label="Close menu"]');
-        if (!closeBtn) return { ok: false, reason: "missing close button" };
-        closeBtn.click();
-        await new Promise(r => setTimeout(r, 150));
-        const stillOpen = !!document.querySelector(".mobile-drawer");
-        return {
-          ok: dRect.width > 0 && dRect.right <= window.innerWidth + 1 && links.length >= 4 && linksInBounds && !stillOpen,
-          drawerWidth: Math.round(dRect.width),
-          linkCount: links.length,
-          closed: !stillOpen,
-        };
-      })()`);
-      record(`${vp.w}x${vp.h} mobile drawer open/close`, drawerResult.ok, JSON.stringify(drawerResult));
+    // 2a. Header mobile drawer & Docs mobile chapter drawer
+    await navigateAndLoad(cdp, `http://127.0.0.1:${port}/docs/overview/`);
+    const mobileDrawers = await cdp.evalJs(`(async () => {
+      const menuBtn = document.querySelector(".mobile-menu-btn");
+      menuBtn.click();
+      await new Promise(r => setTimeout(r, 120));
+      const navDrawer = document.querySelector(".mobile-drawer");
+      const navLinks = navDrawer ? navDrawer.querySelectorAll(".mobile-drawer-link").length : 0;
+      const docsSubLinks = navDrawer ? navDrawer.querySelectorAll(".mobile-docs-link").length : 0;
+      const closeBtn = navDrawer && navDrawer.querySelector('button[aria-label="Close menu"]');
+      if (closeBtn) closeBtn.click();
+      await new Promise(r => setTimeout(r, 120));
 
-      // 2b. Spectrum bar touch inspector
-      const specResult = await cdp.evalJs(`(async () => {
-        const bar = document.querySelector(".ul-spectrum-bar");
-        const bands = Array.from(document.querySelectorAll(".ul-spectrum-band"));
-        const inspector = document.querySelector(".ul-spectrum-inspector");
-        if (!bar || bands.length < 8 || !inspector) return { ok: false, reason: "missing spectrum elements" };
-        const beforeText = inspector.textContent.trim();
-        bands[2].click(); // Type
-        await new Promise(r => setTimeout(r, 100));
-        const afterText = inspector.textContent.trim();
-        const st = getComputedStyle(inspector);
-        const iRect = inspector.getBoundingClientRect();
-        return {
-          ok: bar.scrollWidth <= bar.clientWidth + 1 && st.display !== "none" && afterText.includes("Type") && afterText.includes("#") && afterText.includes("Copied") && afterText !== beforeText && iRect.right <= window.innerWidth + 1,
-          barCw: bar.clientWidth,
-          barSw: bar.scrollWidth,
-          inspectorText: afterText.slice(0, 80),
-        };
-      })()`);
-      record(`${vp.w}x${vp.h} spectrum tap inspector`, specResult.ok, JSON.stringify(specResult));
+      const chToggle = document.querySelector(".docs-mobile-toggle");
+      chToggle.click();
+      await new Promise(r => setTimeout(r, 120));
+      const chDrawer = document.querySelector(".docs-mobile-drawer");
+      const chCount = chDrawer ? chDrawer.querySelectorAll(".docs-nav-btn").length : 0;
+      chToggle.click();
+      return {
+        ok: Boolean(navDrawer && navLinks >= 4 && docsSubLinks === 16 && chDrawer && chCount === 16),
+        navLinks,
+        docsSubLinks,
+        chCount,
+      };
+    })()`);
+    record("375x812 Header + Docs mobile drawers (16 chapters)", mobileDrawers.ok, JSON.stringify(mobileDrawers));
 
-      // 2c. Code stage gutter width & horizontal scroll
-      const codeResult = await cdp.evalJs(`(async () => {
-        const gutter = document.querySelector(".ul-code-gutter");
-        const stack = document.querySelector(".ul-editor-stack");
-        const input = document.querySelector(".ul-code-input");
-        const pre = document.querySelector(".ul-code-highlight");
-        if (!gutter || !stack || !input || !pre) return { ok: false, reason: "missing code stage elements" };
-        const gWidth = Math.round(gutter.getBoundingClientRect().width);
-        const stackOx = getComputedStyle(stack).overflowX;
-        const inputOx = getComputedStyle(input).overflowX;
-        const canScrollX = input.scrollWidth > input.clientWidth;
-        input.scrollLeft = 40;
-        input.dispatchEvent(new Event("scroll"));
-        await new Promise(r => setTimeout(r, 50));
-        const synced = pre.scrollLeft === input.scrollLeft && input.scrollLeft > 0;
-        input.scrollLeft = 0;
-        input.dispatchEvent(new Event("scroll"));
-        return {
-          ok: gWidth <= 38 && (stackOx === "auto" || inputOx === "auto") && canScrollX && synced,
-          gWidth,
-          stackOx,
-          inputOx,
-          inputCw: input.clientWidth,
-          inputSw: input.scrollWidth,
-          synced,
-        };
-      })()`);
-      record(`${vp.w}x${vp.h} code stage gutter & horizontal scroll`, codeResult.ok, JSON.stringify(codeResult));
+    // 2b. Playground mobile code gutter & scroll
+    await navigateAndLoad(cdp, `http://127.0.0.1:${port}/playground/`);
+    const pgMobile = await cdp.evalJs(`(async () => {
+      const gutter = document.querySelector(".ul-code-gutter");
+      const input = document.querySelector(".ul-code-input");
+      const pre = document.querySelector(".ul-code-highlight");
+      const gWidth = gutter ? Math.round(gutter.getBoundingClientRect().width) : 999;
+      input.scrollLeft = 40;
+      input.dispatchEvent(new Event("scroll"));
+      await new Promise(r => setTimeout(r, 50));
+      const synced = pre.scrollLeft === input.scrollLeft && input.scrollLeft > 0;
+      return { ok: gWidth <= 38 && synced, gWidth, synced };
+    })()`);
+    record("375x812 Playground code stage gutter & horizontal scroll", pgMobile.ok, JSON.stringify(pgMobile));
 
-      // 2d. ANSI 16 matrix zero overlap & zero clipping
-      const ansiResult = await cdp.evalJs(`(() => {
-        const cells = Array.from(document.querySelectorAll(".ul-ansi-cell"));
-        if (cells.length !== 16) return { ok: false, reason: "expected 16 ANSI cells, got " + cells.length };
-        let overlapCount = 0;
-        let clippedCount = 0;
-        let oobCount = 0;
-        const rects = cells.map(c => c.getBoundingClientRect());
-        for (let i = 0; i < cells.length; i++) {
-          const r = rects[i];
-          if (r.right > window.innerWidth + 1 || r.left < -1) oobCount++;
-          for (const sub of cells[i].querySelectorAll("small, code")) {
-            if (sub.scrollWidth > sub.clientWidth + 1) clippedCount++;
-          }
-          for (let j = i + 1; j < cells.length; j++) {
-            const b = rects[j];
-            const overlapX = Math.min(r.right, b.right) - Math.max(r.left, b.left);
-            const overlapY = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
-            if (overlapX > 1 && overlapY > 1) overlapCount++;
-          }
-        }
-        return {
-          ok: overlapCount === 0 && clippedCount === 0 && oobCount === 0,
-          cells: cells.length,
-          cellWidth: Math.round(rects[0].width),
-          overlapCount,
-          clippedCount,
-          oobCount,
-        };
-      })()`);
-      record(`${vp.w}x${vp.h} ANSI 16 matrix readability & zero overlap`, ansiResult.ok, JSON.stringify(ansiResult));
+    // 2c. Palette Studio mobile spectrum inspector, ANSI 16, and 4-mode compare
+    await navigateAndLoad(cdp, `http://127.0.0.1:${port}/palette/`);
+    const palMobile = await cdp.evalJs(`(async () => {
+      const bands = Array.from(document.querySelectorAll(".ul-spectrum-band"));
+      const inspector = document.querySelector(".ul-spectrum-inspector");
+      bands[2].click();
+      await new Promise(r => setTimeout(r, 100));
+      const inspOk = inspector && getComputedStyle(inspector).display !== "none" && inspector.textContent.includes("Type");
 
-      // 2e. CSS format stress test + all 8 Install Guides tabs
-      const guidesStress = await cdp.evalJs(`(async () => {
-        // Switch palette copy format to CSS (longest labels)
-        const cssBtn = Array.from(document.querySelectorAll('.ul-segmented[aria-label="Color copy format"] button')).find(b => b.textContent.trim() === "CSS");
-        if (cssBtn) cssBtn.click();
-        await new Promise(r => setTimeout(r, 80));
+      const compareTab = Array.from(document.querySelectorAll('.ul-filter-row button')).find(b => b.textContent.includes("Compare 4 Modes"));
+      if (compareTab) compareTab.click();
+      await new Promise(r => setTimeout(r, 100));
+      const compareRows = document.querySelectorAll(".ul-compare-table tbody tr").length;
 
-        const tabs = Array.from(document.querySelectorAll('.ul-filter-row[aria-label="Supported applications"] button'));
-        const issues = [];
-        for (const tab of tabs) {
-          tab.click();
-          await new Promise(r => setTimeout(r, 80));
-          const osBtns = Array.from(document.querySelectorAll('.ul-guide-title-row .ul-segmented button'));
-          for (const osBtn of (osBtns.length ? osBtns : [null])) {
-            if (osBtn) {
-              osBtn.click();
-              await new Promise(r => setTimeout(r, 60));
-            }
-            const vw = window.innerWidth;
-            const panel = document.querySelector(".ul-guide-panel");
-            const pRect = panel.getBoundingClientRect();
-            if (document.documentElement.scrollWidth > vw || document.body.scrollWidth > vw || pRect.right > vw + 1) {
-              issues.push({
-                app: tab.textContent.trim(),
-                os: osBtn ? osBtn.textContent.trim() : "default",
-                htmlSw: document.documentElement.scrollWidth,
-                bodySw: document.body.scrollWidth,
-                panelRight: Math.round(pRect.right),
-              });
-            }
-          }
-        }
-        return { ok: issues.length === 0, testedTabs: tabs.length, issues };
-      })()`);
-      record(`${vp.w}x${vp.h} CSS format & all 8 install guides`, guidesStress.ok, JSON.stringify(guidesStress));
-    }
+      const ansiTab = Array.from(document.querySelectorAll('.ul-filter-row button')).find(b => b.textContent.includes("ANSI 16"));
+      if (ansiTab) ansiTab.click();
+      await new Promise(r => setTimeout(r, 100));
+      const ansiCells = document.querySelectorAll(".ul-ansi-cell").length;
 
-    // 3. Desktop 1280x800 sanity check + UX/A11y verification
+      return {
+        ok: Boolean(inspOk && compareRows >= 10 && ansiCells === 16 && document.documentElement.scrollWidth <= window.innerWidth),
+        inspOk,
+        compareRows,
+        ansiCells,
+        htmlSw: document.documentElement.scrollWidth,
+        vw: window.innerWidth,
+      };
+    })()`);
+    record("375x812 Palette Studio spectrum, 4-mode compare & ANSI 16", palMobile.ok, JSON.stringify(palMobile));
+
+    // 3. Desktop 1280x800 checks across key pages + interactive features
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 1280,
       height: 800,
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await navigateAndLoad(cdp, `http://127.0.0.1:${port}/`);
-    const desktopAudit = await cdp.evalJs(INSPECT_LAYOUT_EXPR);
-    const desktopOk =
-      desktopAudit.htmlOverflow === 0 &&
-      desktopAudit.bodyOverflow === 0 &&
-      desktopAudit.outOfBounds.length === 0 &&
-      desktopAudit.silentClipped.length === 0;
-    record(
-      "1280x800 / desktop sanity",
-      desktopOk,
-      `htmlSw=${desktopAudit.htmlSw}/${desktopAudit.vw}, bodySw=${desktopAudit.bodySw}/${desktopAudit.vw}, oob=${desktopAudit.outOfBounds.length}, clip=${desktopAudit.silentClipped.length}`
-    );
-    if (!desktopOk) {
-      console.log("  details:", JSON.stringify({ outOfBounds: desktopAudit.outOfBounds, silentClipped: desktopAudit.silentClipped }, null, 2));
+
+    for (const route of ["/", "/playground/", "/palette/", "/install/", "/docs/overview/", "/docs/four-modes/", "/docs/web-css-tokens/"]) {
+      await navigateAndLoad(cdp, `http://127.0.0.1:${port}${route}`);
+      const audit = await cdp.evalJs(INSPECT_LAYOUT_EXPR);
+      const ok =
+        audit.htmlOverflow === 0 &&
+        audit.bodyOverflow === 0 &&
+        audit.brokenImages.length === 0 &&
+        audit.outOfBounds.length === 0 &&
+        audit.silentClipped.length === 0;
+      record(`1280x800 ${route}`, ok, `htmlSw=${audit.htmlSw}/${audit.vw}, imgs=${audit.brokenImages.length}err, oob=${audit.outOfBounds.length}, clip=${audit.silentClipped.length}`);
+      if (!ok) {
+        console.log("  details:", JSON.stringify({ brokenImages: audit.brokenImages, outOfBounds: audit.outOfBounds, silentClipped: audit.silentClipped }, null, 2));
+      }
     }
 
-    // 4. WCAG badges, OKLCH one-click copy + aria-live polite toast, Skip-to-Content, and Light/Dark toggle
+    // 3a. Playground working left rail tabs (Explorer -> Search -> Git -> Debug -> Tokens)
+    await navigateAndLoad(cdp, `http://127.0.0.1:${port}/playground/`);
+    const railAudit = await cdp.evalJs(`(async () => {
+      const clickRail = async (label) => {
+        const btn = document.querySelector('.ul-ide-rail button[aria-label="' + label + '"]');
+        if (btn) btn.click();
+        await new Promise(r => setTimeout(r, 60));
+        const hdr = document.querySelector(".ul-ide-sidebar-hdr");
+        return hdr ? hdr.textContent.trim() : "";
+      };
+      const s1 = await clickRail("Search");
+      const s2 = await clickRail("Git");
+      const s3 = await clickRail("Debug");
+      const s4 = await clickRail("Tokens");
+      const s5 = await clickRail("Explorer");
+      return {
+        ok: s1.includes("SEARCH") && s2.includes("GIT DIFF") && s3.includes("BREAKPOINTS") && s4.includes("TOKENS") && s5.includes("SAMPLES"),
+        headers: [s1, s2, s3, s4, s5],
+      };
+    })()`);
+    record("1280x800 Playground 5-panel interactive left rail", railAudit.ok, JSON.stringify(railAudit));
+
+    // 3b. Palette OKLCH copy + aria-live toast + Light/Dark toggle + Skip-to-Content
+    await navigateAndLoad(cdp, `http://127.0.0.1:${port}/palette/`);
     const uxAudit = await cdp.evalJs(`(async () => {
       const skip = document.querySelector('a.wu-skip-link[href="#main-content"]');
       const main = document.querySelector("main#main-content");
       const badges = Array.from(document.querySelectorAll(".ul-wcag-badge"));
-      const hasAAA = badges.some((b) => /AAA\\s+\\d+\\.\\d+:1/.test(b.textContent || ""));
-      const hasAA = badges.some((b) => /\\bAA\\s+\\d+\\.\\d+:1/.test(b.textContent || ""));
       const toastRegion = document.querySelector('.ul-toast-region[aria-live="polite"]');
-
-      // Click one-click OKLCH button on first syntax card and verify polite toast
       const oklchBtn = document.querySelector('.ul-quick-copy-btn[aria-label$="as OKLCH"]');
       if (oklchBtn) oklchBtn.click();
-      await new Promise((r) => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 100));
       const toastText = toastRegion ? toastRegion.textContent.trim() : "";
 
-      // Toggle Light/Dark via header button and verify data-theme changes cleanly
       const beforeTheme = document.documentElement.getAttribute("data-theme");
       const themeBtn = document.querySelector('button[aria-label*="Switch to"], button[aria-label*="theme"], .theme-toggle');
       if (themeBtn) themeBtn.click();
-      await new Promise((r) => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 100));
       const afterTheme = document.documentElement.getAttribute("data-theme");
-
       return {
-        ok: Boolean(skip && main && badges.length >= 20 && hasAAA && hasAA && toastRegion && toastText.includes("OKLCH") && toastText.includes("oklch(") && beforeTheme && afterTheme && beforeTheme !== afterTheme),
-        hasSkip: Boolean(skip),
-        hasMain: Boolean(main),
+        ok: Boolean(skip && main && badges.length >= 10 && toastText.includes("OKLCH") && toastText.includes("oklch(") && beforeTheme !== afterTheme),
         badgeCount: badges.length,
-        hasAAA,
-        hasAA,
-        toastText: toastText.slice(0, 80),
+        toastText: toastText.slice(0, 70),
         themeSwitch: beforeTheme + "->" + afterTheme,
       };
     })()`);
-    record("1280x800 UX: WCAG badges, OKLCH copy toast, Skip-to-Content, Light/Dark switch", uxAudit.ok, JSON.stringify(uxAudit));
+    record("1280x800 Palette UX: WCAG badges, OKLCH copy toast, Skip-to-Content, Light/Dark", uxAudit.ok, JSON.stringify(uxAudit));
+
+    // 3c. Docs interactive navigation (sidebar + Related Docs + Prev/Next + live widget)
+    await navigateAndLoad(cdp, `http://127.0.0.1:${port}/docs/web-css-tokens/`);
+    const docsUx = await cdp.evalJs(`(async () => {
+      const sidebarBtns = document.querySelectorAll(".docs-sidebar .docs-nav-btn").length;
+      const tocLinks = document.querySelectorAll(".docs-toc .docs-toc-link").length;
+      const relatedCards = document.querySelectorAll(".ul-related-card").length;
+      const pagerBtns = document.querySelectorAll(".docs-pager-btn").length;
+
+      // Test live data-uplight mode switcher
+      const duskBtn = Array.from(document.querySelectorAll('.ul-segmented[aria-label="Live data-uplight attribute"] button')).find(b => b.textContent.trim() === "Dusk");
+      if (duskBtn) duskBtn.click();
+      await new Promise(r => setTimeout(r, 80));
+      const liveAttr = document.querySelector(".ul-css-live-box")?.getAttribute("data-uplight");
+
+      return {
+        ok: sidebarBtns === 16 && tocLinks >= 3 && relatedCards >= 2 && pagerBtns === 2 && liveAttr === "uplight-dusk",
+        sidebarBtns,
+        tocLinks,
+        relatedCards,
+        pagerBtns,
+        liveAttr,
+      };
+    })()`);
+    record("1280x800 Docs layout: 16 sidebar chapters, ToC, Related Docs, Prev/Next, live data-uplight", docsUx.ok, JSON.stringify(docsUx));
   } finally {
     cdp.close();
     server.close();

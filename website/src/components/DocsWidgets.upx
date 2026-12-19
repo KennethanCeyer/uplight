@@ -1,0 +1,1039 @@
+import { useState, useMemo } from "react";
+import { UPLIGHT_DATA } from "../data/tokens.upx";
+import { tokenizeCode } from "../data/tokenizer.upx";
+import { getRelatedChapters } from "../data/docs.upx";
+
+function copyText(text, label, swatch, onNotify) {
+  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  if (onNotify) {
+    onNotify(`Copied ${label}: ${text}`, swatch || "");
+  }
+}
+
+function getTheme(id) {
+  const list = UPLIGHT_DATA.themes || [];
+  return list.find((t) => t.id === id) || list[0];
+}
+
+function badgeClass(grade) {
+  if (grade === "AAA") return "ul-wcag-badge is-aaa";
+  if (grade === "AA") return "ul-wcag-badge is-aa";
+  return "ul-wcag-badge is-ui";
+}
+
+function OverviewPrinciplesWidget({ activeTheme, onNotify }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const t = activeTheme || allThemes[0];
+  const synKeys = ["synKeyword", "synType", "synFunc", "synString", "synNumber", "synProperty", "synDecorator", "synTag"];
+  const swatches = synKeys.map((k) => (t.swatches || []).find((s) => s.token === k)).filter(Boolean);
+  const surfaceSteps = (t.swatches || []).filter((s) => s.group === "ui").slice(0, 6);
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-principle-grid">
+        <div className="ul-principle-card">
+          <div className="ul-principle-visual" style={{ background: t.ui.bgCanvas }}>
+            <div className="ul-mini-spectrum">
+              {swatches.map((sw) => (
+                <button
+                  key={sw.token}
+                  type="button"
+                  className="ul-mini-spec-chip"
+                  style={{ background: sw.hex }}
+                  title={`${sw.label}: ${sw.hex} (${sw.oklch})`}
+                  aria-label={`Copy ${sw.label} ${sw.hex}`}
+                  onClick={() => copyText(sw.hex, sw.label, sw.hex, onNotify)}
+                />
+              ))}
+            </div>
+            <div className="ul-principle-sample ul-tnum" style={{ color: t.ui.textSecondary }}>
+              <span style={{ color: t.syntax.keyword }}>func</span>{" "}
+              <span style={{ color: t.syntax.func }}>render</span>
+              <span style={{ color: t.syntax.operator }}>(</span>
+              <span style={{ color: t.syntax.type }}>Theme</span>
+              <span style={{ color: t.syntax.operator }}>)</span>
+            </div>
+          </div>
+          <strong>Sky Blue & OKLCH Parity</strong>
+          <p>Keywords anchor on cool sky blue while every syntax hue shares balanced perceptual lightness.</p>
+        </div>
+
+        <div className="ul-principle-card">
+          <div className="ul-principle-visual" style={{ background: t.ui.bgChrome }}>
+            <div className="ul-mini-ladder">
+              {surfaceSteps.map((sw) => (
+                <button
+                  key={sw.token}
+                  type="button"
+                  className="ul-mini-ladder-step"
+                  style={{ background: sw.hex }}
+                  title={`${sw.label}: ${sw.hex}`}
+                  aria-label={`Copy ${sw.label} ${sw.hex}`}
+                  onClick={() => copyText(sw.hex, sw.label, sw.hex, onNotify)}
+                />
+              ))}
+            </div>
+            <div className="ul-principle-sample ul-tnum" style={{ color: t.ui.textSecondary }}>
+              6 neutral steps, 0 drop shadows
+            </div>
+          </div>
+          <strong>Layered Surface Depth</strong>
+          <p>Chrome, canvas, subtle, elevated, active, and selection tiers separate UI panes cleanly.</p>
+        </div>
+
+        <div className="ul-principle-card">
+          <div className="ul-principle-visual" style={{ background: t.ui.bgCanvas }}>
+            <div className="ul-mini-badges">
+              <span className="ul-wcag-badge is-aaa ul-tnum">26 WCAG AA/AAA</span>
+              <span className="ul-wcag-badge is-aa ul-tnum">16 APCA Lc</span>
+              <span className="ul-wcag-badge is-aaa ul-tnum">24 CVD</span>
+            </div>
+            <div className="ul-principle-sample ul-tnum" style={{ color: t.semantic.success }}>
+              PASS 264/264 automated checks
+            </div>
+          </div>
+          <strong>CI Contrast Gates</strong>
+          <p>Every variant passes WCAG 2.1, APCA perceptual contrast, and color-vision simulations.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const MODE_CAPTURES = {
+  "uplight-dark": { src: "/images/guide_vscode_dark.webp", label: "VS Code in UpLight Dark (#0A0C10)" },
+  "uplight-light": { src: "/images/guide_vscode_light.webp", label: "VS Code in UpLight Light (#FFFFFF)" },
+  "uplight-dusk": { src: "/images/guide_vscode_dusk.webp", label: "VS Code in UpLight Dusk (#11141B)" },
+  "uplight-paper": { src: "/images/guide_vscode_paper.webp", label: "VS Code in UpLight Paper (#FAF8F5)" }
+};
+
+export function FourModesCompareWidget({ selectedThemeId, onSelectTheme, onNotify, showCaptures }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const [previewId, setPreviewId] = useState(selectedThemeId || "uplight-dark");
+  const activeId = previewId || selectedThemeId || "uplight-dark";
+  const activeCapture = MODE_CAPTURES[activeId] || MODE_CAPTURES["uplight-dark"];
+
+  const pickMode = (id) => {
+    setPreviewId(id);
+    if (onSelectTheme) onSelectTheme(id);
+  };
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-modes-grid">
+        {allThemes.map((t) => {
+          const primarySw = (t.swatches || []).find((s) => s.token === "textPrimary");
+          const kwSw = (t.swatches || []).find((s) => s.token === "synKeyword");
+          const isSelected = activeId === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className={`ul-mode-card ${isSelected ? "is-active" : ""}`}
+              style={{
+                background: t.ui.bgCanvas,
+                color: t.ui.textPrimary,
+                borderColor: isSelected ? t.syntax.keyword : t.ui.borderHairline
+              }}
+              onClick={() => pickMode(t.id)}
+            >
+              <div className="ul-mode-card-top">
+                <div className="ul-mode-card-title">
+                  <span className="ul-mode-dot" style={{ background: t.syntax.keyword }} />
+                  <strong>{t.name.replace("UpLight ", "")}</strong>
+                </div>
+                <span className="ul-mode-ratio ul-tnum" style={{ background: t.ui.bgElevated, color: t.ui.textPrimary }}>
+                  {primarySw ? `${primarySw.contrast}:1 ${primarySw.grade}` : "AAA"}
+                </span>
+              </div>
+
+              <div className="ul-mode-code" style={{ background: t.ui.bgSubtle }}>
+                <div>
+                  <span style={{ color: t.syntax.keyword }}>func</span>{" "}
+                  <span style={{ color: t.syntax.func }}>audit</span>
+                  <span style={{ color: t.syntax.operator }}>(</span>
+                  <span style={{ color: t.syntax.variable }}>t</span>
+                  <span style={{ color: t.syntax.operator }}>:</span>{" "}
+                  <span style={{ color: t.syntax.type }}>Theme</span>
+                  <span style={{ color: t.syntax.operator }}>)</span>
+                </div>
+                <div>
+                  {"  "}<span style={{ color: t.syntax.keyword }}>return</span>{" "}
+                  <span style={{ color: t.syntax.string }}>"{t.id}"</span>
+                </div>
+                <div>
+                  {"  "}<span style={{ color: t.syntax.comment, fontStyle: "italic" }}># {t.ui.bgCanvas}</span>
+                </div>
+              </div>
+
+              <div className="ul-mode-swatches">
+                {[t.ui.bgChrome, t.ui.bgSubtle, t.syntax.keyword, t.syntax.type, t.syntax.func, t.syntax.string, t.syntax.number, t.syntax.tag].map((hex, i) => (
+                  <span key={i} style={{ background: hex }} />
+                ))}
+              </div>
+
+              <div className="ul-mode-card-foot ul-tnum" style={{ color: t.ui.textSecondary }}>
+                <span>Canvas {t.ui.bgCanvas}</span>
+                <span>KW {kwSw ? `${kwSw.contrast}:1` : ""}</span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {showCaptures !== false && (
+        <figure className="ul-mode-capture">
+          <div className="ul-capture-frame">
+            <img
+              src={activeCapture.src}
+              alt={activeCapture.label}
+              loading="lazy"
+              width="1392"
+              height="912"
+            />
+          </div>
+          <figcaption className="ul-capture-caption">
+            Real macOS Retina capture: {activeCapture.label}. Click any mode card above to switch.
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  );
+}
+
+const SURFACE_ZONES = [
+  { token: "bgChrome", step: "01", label: "Chrome", zone: "Titlebar, Activity Rail, Statusbar" },
+  { token: "bgCanvas", step: "02", label: "Canvas", zone: "Primary Code Editor & Terminal Surface" },
+  { token: "bgSubtle", step: "03", label: "Subtle", zone: "File Explorer Sidebar & Secondary Panels" },
+  { token: "bgElevated", step: "04", label: "Elevated", zone: "Active Line, Hover Rows & Popovers" },
+  { token: "bgActive", step: "05", label: "Active", zone: "Selected Explorer Item & Active Controls" },
+  { token: "bgSelection", step: "06", label: "Selection", zone: "Highlighted Code Range & Search Match" }
+];
+
+function SurfaceLadderWidget({ selectedThemeId, onSelectTheme, onNotify }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
+  const [focusToken, setFocusToken] = useState("bgCanvas");
+
+  const t = getTheme(variantId);
+  const sw = (t.swatches || []).find((s) => s.token === focusToken) || (t.swatches || [])[0];
+  const zoneMeta = SURFACE_ZONES.find((z) => z.token === focusToken) || SURFACE_ZONES[1];
+
+  const ring = (tok) => (focusToken === tok ? `2px solid ${t.syntax.keyword}` : `1px solid ${t.ui.borderHairline}`);
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-widget-toolbar">
+        <div className="ul-segmented" role="group" aria-label="Surface map variant">
+          {allThemes.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`ul-seg-btn ${variantId === item.id ? "is-active" : ""}`}
+              onClick={() => {
+                setVariantId(item.id);
+                if (onSelectTheme) onSelectTheme(item.id);
+              }}
+            >
+              {item.name.replace("UpLight ", "")}
+            </button>
+          ))}
+        </div>
+        {sw && (
+          <button
+            type="button"
+            className="ul-copy-mini ul-tnum"
+            onClick={() => copyText(sw.hex, sw.label, sw.hex, onNotify)}
+          >
+            <i className="ri-file-copy-line" />
+            <span>{sw.token}: {sw.hex}</span>
+          </button>
+        )}
+      </div>
+
+      {/* Interactive IDE Schematic */}
+      <div className="ul-surface-schematic" style={{ background: t.ui.bgChrome, color: t.ui.textPrimary, borderColor: t.ui.borderHairline }}>
+        <div
+          className="ul-schem-titlebar"
+          style={{ background: t.ui.bgChrome, outline: ring("bgChrome") }}
+          onClick={() => setFocusToken("bgChrome")}
+        >
+          <span className="ul-schem-tag ul-tnum" style={{ color: t.ui.textSecondary }}>01 bgChrome ({t.ui.bgChrome})</span>
+          <span className="ul-tnum" style={{ color: t.ui.textMuted }}>Titlebar / Statusbar</span>
+        </div>
+
+        <div className="ul-schem-body">
+          <div
+            className="ul-schem-sidebar"
+            style={{ background: t.ui.bgSubtle, outline: ring("bgSubtle") }}
+            onClick={() => setFocusToken("bgSubtle")}
+          >
+            <span className="ul-schem-tag ul-tnum" style={{ color: t.ui.textSecondary }}>03 bgSubtle</span>
+            <div
+              className="ul-schem-row"
+              style={{ background: t.ui.bgActive, color: t.ui.textPrimary, outline: ring("bgActive") }}
+              onClick={(e) => { e.stopPropagation(); setFocusToken("bgActive"); }}
+            >
+              <span>05 bgActive (selected file)</span>
+            </div>
+            <div className="ul-schem-row" style={{ color: t.ui.textMuted }}>
+              <span>palette.up</span>
+            </div>
+          </div>
+
+          <div
+            className="ul-schem-editor"
+            style={{ background: t.ui.bgCanvas, outline: ring("bgCanvas") }}
+            onClick={() => setFocusToken("bgCanvas")}
+          >
+            <span className="ul-schem-tag ul-tnum" style={{ color: t.ui.textSecondary }}>02 bgCanvas ({t.ui.bgCanvas})</span>
+            <div
+              className="ul-schem-line"
+              style={{ background: t.ui.bgElevated, outline: ring("bgElevated") }}
+              onClick={(e) => { e.stopPropagation(); setFocusToken("bgElevated"); }}
+            >
+              <span style={{ color: t.syntax.keyword }}>let</span>{" "}
+              <span style={{ color: t.ui.textPrimary }}>surface</span>{" "}
+              <span style={{ color: t.syntax.operator }}>{"="}</span>{" "}
+              <span style={{ color: t.syntax.string }}>"04 bgElevated (active line)"</span>
+            </div>
+            <div className="ul-schem-line">
+              <span style={{ color: t.syntax.keyword }}>return</span>{" "}
+              <span
+                className="ul-schem-sel"
+                style={{ background: t.ui.bgSelection, color: t.ui.textPrimary, outline: ring("bgSelection") }}
+                onClick={(e) => { e.stopPropagation(); setFocusToken("bgSelection"); }}
+              >
+                06 bgSelection (selected span)
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 6-step clickable ladder */}
+      <div className="ul-schem-steps">
+        {SURFACE_ZONES.map((z) => {
+          const itemSw = (t.swatches || []).find((s) => s.token === z.token);
+          const active = focusToken === z.token;
+          return (
+            <button
+              key={z.token}
+              type="button"
+              className={`ul-schem-step-btn ${active ? "is-active" : ""}`}
+              style={{
+                background: itemSw ? itemSw.hex : t.ui.bgCanvas,
+                color: t.ui.textPrimary,
+                outline: active ? `2px solid ${t.syntax.keyword}` : "none"
+              }}
+              onClick={() => setFocusToken(z.token)}
+            >
+              <span className="ul-tnum" style={{ color: t.ui.textMuted }}>{z.step}</span>
+              <strong>{z.label}</strong>
+              <code className="ul-tnum" style={{ color: t.ui.textSecondary }}>{itemSw ? itemSw.hex : ""}</code>
+            </button>
+          );
+        })}
+      </div>
+
+      {sw && (
+        <div className="ul-schem-detail">
+          <span className="ul-toast-swatch" style={{ background: sw.hex }} />
+          <strong>{zoneMeta.step} {zoneMeta.label}</strong>
+          <code className="ul-tnum">{sw.hex}</code>
+          <code className="ul-tnum">{sw.oklch}</code>
+          <span className={`${badgeClass(sw.inkGrade || "AAA")} ul-tnum`}>
+            Ink {sw.inkContrast || sw.contrast}:1 {sw.inkGrade || "AAA"}
+          </span>
+          <span className="ul-schem-detail-role">{zoneMeta.zone}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MINI_SNIPPETS = {
+  up: [
+    'import { Theme, auditContrast } from "./palette.up"',
+    "",
+    "@export",
+    "func verifyTheme(theme: Theme, minRatio: float) -> bool {",
+    "    # Sky blue keywords with balanced pastel syntax",
+    "    let ratio = auditContrast(theme.ui.textPrimary, theme.ui.bgCanvas)",
+    "    return ratio >= minRatio && theme.ansi.len == 16",
+    "}"
+  ].join("\n"),
+  ts: [
+    "export interface Swatch {",
+    "  token: string;",
+    "  hex: string;",
+    "  contrast: number;",
+    "}",
+    "",
+    "export function formatCssVar(swatch: Swatch): string {",
+    "  // Maps canonical tokens to CSS custom properties",
+    '  return "--ul-" + swatch.token + ": " + swatch.hex + ";";',
+    "}"
+  ].join("\n"),
+  rust: [
+    "#[derive(Debug, Clone)]",
+    "pub struct ContrastGate {",
+    "    pub min_ratio: f64,",
+    "    pub label: &'static str,",
+    "}",
+    "",
+    "pub fn passes(gate: &ContrastGate, measured: f64) -> bool {",
+    "    // Verified across 26 WCAG pairs in CI",
+    "    measured >= gate.min_ratio",
+    "}"
+  ].join("\n")
+};
+
+const SYNTAX_CHIPS = [
+  { kind: "keyword", token: "synKeyword", label: "Keyword" },
+  { kind: "type", token: "synType", label: "Type" },
+  { kind: "func", token: "synFunc", label: "Function" },
+  { kind: "string", token: "synString", label: "String" },
+  { kind: "number", token: "synNumber", label: "Number" },
+  { kind: "property", token: "synProperty", label: "Property" },
+  { kind: "decorator", token: "synDecorator", label: "Decorator" },
+  { kind: "comment", token: "synComment", label: "Comment" }
+];
+
+function SyntaxLivePreviewWidget({ selectedThemeId, onSelectTheme, navigate, onNotify }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
+  const [lang, setLang] = useState("up");
+  const [focusKind, setFocusKind] = useState("");
+
+  const t = getTheme(variantId);
+  const lines = useMemo(() => tokenizeCode(MINI_SNIPPETS[lang] || MINI_SNIPPETS.up, lang), [lang]);
+
+  const tokenColor = (kind) => {
+    const syn = t.syntax;
+    if (kind === "keyword") return syn.keyword;
+    if (kind === "type") return syn.type;
+    if (kind === "func") return syn.func;
+    if (kind === "string") return syn.string;
+    if (kind === "number") return syn.number;
+    if (kind === "property") return syn.property;
+    if (kind === "decorator") return syn.decorator;
+    if (kind === "operator") return syn.operator;
+    if (kind === "comment") return syn.comment;
+    if (kind === "tag") return syn.tag;
+    return t.ui.textPrimary;
+  };
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-widget-toolbar">
+        <div className="ul-segmented" role="group" aria-label="Snippet language">
+          {[
+            { id: "up", label: "Up" },
+            { id: "ts", label: "TypeScript" },
+            { id: "rust", label: "Rust" }
+          ].map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              className={`ul-seg-btn ${lang === l.id ? "is-active" : ""}`}
+              onClick={() => setLang(l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="ul-segmented" role="group" aria-label="Preview variant">
+          {allThemes.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`ul-seg-btn ${variantId === item.id ? "is-active" : ""}`}
+              onClick={() => {
+                setVariantId(item.id);
+                if (onSelectTheme) onSelectTheme(item.id);
+              }}
+            >
+              {item.name.replace("UpLight ", "")}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="ul-token-chip-row">
+        {SYNTAX_CHIPS.map((c) => {
+          const sw = (t.swatches || []).find((s) => s.token === c.token);
+          const active = focusKind === c.kind;
+          return (
+            <button
+              key={c.kind}
+              type="button"
+              className={`ul-token-chip ${active ? "is-active" : ""}`}
+              style={{
+                background: active ? t.ui.bgActive : t.ui.bgSubtle,
+                color: t.ui.textPrimary,
+                borderColor: active ? (sw ? sw.hex : t.syntax.keyword) : t.ui.borderHairline
+              }}
+              onClick={() => {
+                setFocusKind(active ? "" : c.kind);
+                if (sw) copyText(sw.hex, c.label, sw.hex, onNotify);
+              }}
+            >
+              <span className="ul-token-chip-dot" style={{ background: sw ? sw.hex : t.ui.textPrimary }} />
+              <span>{c.label}</span>
+              <code className="ul-tnum" style={{ color: sw ? sw.hex : t.ui.textSecondary }}>
+                {sw ? sw.hex : ""}
+              </code>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="ul-mini-editor" style={{ background: t.ui.bgCanvas, color: t.ui.textPrimary, borderColor: t.ui.borderHairline }}>
+        <pre className="ul-mini-editor-pre">
+          {lines.map((row, idx) => (
+            <div key={idx} className="ul-mini-editor-line">
+              <span className="ul-mini-ln ul-tnum" style={{ color: t.ui.textMuted }}>{idx + 1}</span>
+              <span className="ul-mini-code">
+                {row.length === 0 ? " " : row.map((tk, ti) => {
+                  const dimmed = focusKind && tk.kind !== focusKind;
+                  return (
+                    <span
+                      key={ti}
+                      style={{
+                        color: tokenColor(tk.kind),
+                        opacity: dimmed ? 0.34 : 1,
+                        fontStyle: tk.kind === "comment" ? "italic" : "normal",
+                        fontWeight: tk.kind === "keyword" ? 600 : 400
+                      }}
+                    >
+                      {tk.text}
+                    </span>
+                  );
+                })}
+              </span>
+            </div>
+          ))}
+        </pre>
+        <div className="ul-mini-editor-foot" style={{ background: t.ui.bgSubtle, color: t.ui.textSecondary }}>
+          <span className="ul-tnum">Live UpLight tokenizer ({lang.toUpperCase()}, {t.name})</span>
+          <a
+            href="/playground"
+            className="ul-inline-cta"
+            style={{ color: t.syntax.keyword }}
+            onClick={(e) => {
+              if (navigate) {
+                e.preventDefault();
+                navigate("/playground");
+              }
+            }}
+          >
+            <span>Open full Playground</span>
+            <i className="ri-arrow-right-line" />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AnsiTerminalPreviewWidget({ selectedThemeId, onSelectTheme, onNotify }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
+  const t = getTheme(variantId);
+  const ansiSwatches = (t.swatches || []).filter((s) => s.group === "ansi");
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-widget-toolbar">
+        <div className="ul-segmented" role="group" aria-label="ANSI preview variant">
+          {allThemes.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`ul-seg-btn ${variantId === item.id ? "is-active" : ""}`}
+              onClick={() => {
+                setVariantId(item.id);
+                if (onSelectTheme) onSelectTheme(item.id);
+              }}
+            >
+              {item.name.replace("UpLight ", "")}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="ul-ansi-term-sim" style={{ background: t.ui.bgCanvas, color: t.ui.textPrimary, borderColor: t.ui.borderHairline }}>
+        <div className="ul-ansi-term-bar" style={{ background: t.ui.bgChrome, color: t.ui.textMuted }}>
+          <span>UpTerm, {t.name}</span>
+          <span className="ul-tnum">ANSI 0-15</span>
+        </div>
+        <pre className="ul-ansi-term-body">
+          <div>
+            <span style={{ color: t.ansi[2] }}>dev@uplight</span>{" "}
+            <span style={{ color: t.ansi[6] }}>~/uplight</span>{" "}
+            <span style={{ color: t.ansi[5] }}>(main)</span>{" "}
+            <span style={{ color: t.ui.textPrimary }}>$ uplight --audit</span>
+          </div>
+          <div>
+            <span style={{ color: t.ansi[2], fontWeight: 600 }}>PASS</span>{" "}
+            <span style={{ color: t.ansi[4] }}>uplight-dark</span>{" "}
+            <span style={{ color: t.ansi[8] }}>(26 WCAG, 16 APCA, 24 CVD, 16 ANSI)</span>{" "}
+            <span style={{ color: t.ansi[3] }}>7.4ms</span>
+          </div>
+          <div>
+            <span style={{ color: t.ansi[2], fontWeight: 600 }}>PASS</span>{" "}
+            <span style={{ color: t.ansi[12] }}>uplight-light</span>{" "}
+            <span style={{ color: t.ansi[8] }}>(26 WCAG, 16 APCA, 24 CVD, 16 ANSI)</span>{" "}
+            <span style={{ color: t.ansi[11] }}>7.1ms</span>
+          </div>
+          <div>
+            <span style={{ color: t.ansi[1] }}>- deleted line (ANSI 1)</span>{"   "}
+            <span style={{ color: t.ansi[2] }}>+ added line (ANSI 2)</span>
+          </div>
+          <div>
+            <span style={{ color: t.ansi[8] }}># Bright Black (ANSI 8): autosuggestions stay AA readable</span>
+          </div>
+        </pre>
+
+        <div className="ul-ansi-compact-grid">
+          {ansiSwatches.map((sw, idx) => (
+            <button
+              key={sw.token}
+              type="button"
+              className="ul-ansi-mini-tile"
+              style={{ background: t.ui.bgSubtle, color: t.ui.textPrimary }}
+              title={`${sw.label}: ${sw.hex} (${sw.contrast}:1)`}
+              onClick={() => copyText(sw.hex, sw.label, sw.hex, onNotify)}
+            >
+              <span className="ul-ansi-mini-swatch" style={{ background: sw.hex }} />
+              <span className="ul-tnum ul-ansi-mini-idx" style={{ color: t.ui.textMuted }}>{idx}</span>
+              <code className="ul-tnum">{sw.hex}</code>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ContrastAuditVisualWidget({ selectedThemeId, onSelectTheme, onNotify }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
+  const t = getTheme(variantId);
+
+  const keyTokens = [
+    "textPrimary", "textSecondary", "textMuted",
+    "synKeyword", "synType", "synFunc", "synString", "synNumber", "synComment",
+    "statusSuccess", "statusWarning", "statusError"
+  ];
+  const rows = keyTokens
+    .map((tok) => (t.swatches || []).find((s) => s.token === tok))
+    .filter(Boolean);
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-widget-toolbar">
+        <div className="ul-segmented" role="group" aria-label="Contrast scorecard variant">
+          {allThemes.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`ul-seg-btn ${variantId === item.id ? "is-active" : ""}`}
+              onClick={() => {
+                setVariantId(item.id);
+                if (onSelectTheme) onSelectTheme(item.id);
+              }}
+            >
+              {item.name.replace("UpLight ", "")}
+            </button>
+          ))}
+        </div>
+        <span className="ul-wcag-badge is-aaa ul-tnum">26 WCAG + 16 APCA + 24 CVD PASS</span>
+      </div>
+
+      <div className="ul-contrast-grid" style={{ background: t.ui.bgCanvas, borderColor: t.ui.borderHairline }}>
+        {rows.map((sw) => (
+          <button
+            key={sw.token}
+            type="button"
+            className="ul-contrast-row-card"
+            style={{ background: t.ui.bgSubtle, color: t.ui.textPrimary }}
+            onClick={() => copyText(sw.hex, sw.label, sw.hex, onNotify)}
+          >
+            <div className="ul-contrast-row-top">
+              <span className="ul-contrast-sample" style={{ color: sw.hex }}>{sw.label}</span>
+              <span className={`${badgeClass(sw.grade)} ul-tnum`}>{sw.grade} {sw.contrast}:1</span>
+            </div>
+            <div className="ul-contrast-row-meta ul-tnum" style={{ color: t.ui.textMuted }}>
+              <span>{sw.hex}</span>
+              <span>Lc {Math.abs(sw.apcaLc || 0)}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function WebCssLiveWidget({ onNotify }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const [attrMode, setAttrMode] = useState("uplight-dark");
+  const t = getTheme(attrMode);
+
+  const vars = [
+    ["--ul-bg-canvas", t.ui.bgCanvas],
+    ["--ul-bg-subtle", t.ui.bgSubtle],
+    ["--ul-text-primary", t.ui.textPrimary],
+    ["--ul-syn-keyword", t.syntax.keyword],
+    ["--ul-syn-func", t.syntax.func],
+    ["--ul-syn-string", t.syntax.string]
+  ];
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-widget-toolbar">
+        <div className="ul-segmented" role="group" aria-label="Live data-uplight attribute">
+          {allThemes.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`ul-seg-btn ${attrMode === item.id ? "is-active" : ""}`}
+              onClick={() => setAttrMode(item.id)}
+            >
+              {item.name.replace("UpLight ", "")}
+            </button>
+          ))}
+        </div>
+        <code className="ul-attr-pill ul-tnum">data-uplight="{attrMode}"</code>
+      </div>
+
+      <div className="ul-css-live-box" data-uplight={attrMode} style={{ background: t.ui.bgCanvas, color: t.ui.textPrimary, borderColor: t.ui.borderHairline }}>
+        <div className="ul-css-live-head" style={{ background: t.ui.bgSubtle, borderBottom: `1px solid ${t.ui.borderHairline}` }}>
+          <strong style={{ color: t.ui.textPrimary }}>Live Theme Container</strong>
+          <span className="ul-tnum" style={{ color: t.ui.textMuted }}>{t.name}</span>
+        </div>
+
+        <div className="ul-css-live-body">
+          <div className="ul-css-live-code" style={{ background: t.ui.bgChrome, color: t.ui.textPrimary }}>
+            <div>
+              <span style={{ color: t.syntax.tag }}>{"<section"}</span>{" "}
+              <span style={{ color: t.syntax.property }}>data-uplight</span>
+              <span style={{ color: t.syntax.operator }}>{"="}</span>
+              <span style={{ color: t.syntax.string }}>"{attrMode}"</span>
+              <span style={{ color: t.syntax.tag }}>{">"}</span>
+            </div>
+            <div>
+              {"  "}<span style={{ color: t.syntax.keyword }}>const</span>{" "}
+              <span style={{ color: t.ui.textPrimary }}>accent</span>{" "}
+              <span style={{ color: t.syntax.operator }}>{"="}</span>{" "}
+              <span style={{ color: t.syntax.func }}>getComputedStyle</span>
+              <span style={{ color: t.syntax.operator }}>(el).</span>
+              <span style={{ color: t.syntax.func }}>getPropertyValue</span>
+              <span style={{ color: t.syntax.operator }}>(</span>
+              <span style={{ color: t.syntax.string }}>"--ul-syn-keyword"</span>
+              <span style={{ color: t.syntax.operator }}>);</span>
+            </div>
+            <div>
+              <span style={{ color: t.syntax.tag }}>{"</section>"}</span>
+            </div>
+          </div>
+
+          <div className="ul-css-var-pills">
+            {vars.map(([name, val]) => (
+              <button
+                key={name}
+                type="button"
+                className="ul-css-var-btn ul-tnum"
+                style={{ background: t.ui.bgSubtle, color: t.ui.textPrimary, borderColor: t.ui.borderHairline }}
+                onClick={() => copyText(`var(${name})`, name, val, onNotify)}
+              >
+                <span className="ul-toast-swatch" style={{ background: val }} />
+                <span>{name}</span>
+                <code style={{ color: t.ui.textSecondary }}>{val}</code>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TokensSchemaTreeWidget({ selectedThemeId, onNotify }) {
+  const t = getTheme(selectedThemeId || "uplight-dark");
+  const [branch, setBranch] = useState("syntax");
+
+  const branches = [
+    { id: "ui", label: "ui (14)", desc: "Surfaces, borders, text tiers, accent, and cursor", entries: Object.entries(t.ui || {}) },
+    { id: "syntax", label: "syntax (11)", desc: "Semantic language highlight colors", entries: Object.entries(t.syntax || {}) },
+    { id: "semantic", label: "semantic (7)", desc: "Diagnostics and Git diff indicators", entries: Object.entries(t.semantic || {}) },
+    { id: "ansi", label: "ansi (16)", desc: "Ordered ANSI 0-15 terminal array", entries: (t.ansi || []).map((v, i) => [`ansi[${i}]`, v]) }
+  ];
+  const cur = branches.find((b) => b.id === branch) || branches[0];
+
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-widget-toolbar">
+        <div className="ul-segmented" role="group" aria-label="Schema section">
+          {branches.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              className={`ul-seg-btn ${branch === b.id ? "is-active" : ""}`}
+              onClick={() => setBranch(b.id)}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+        <a href="/themes/tokens/uplight.json" download className="ul-dl-pill">
+          <i className="ri-download-2-line" />
+          <span>uplight.json</span>
+        </a>
+      </div>
+
+      <div className="ul-schema-grid">
+        {cur.entries.map(([k, v]) => (
+          <button
+            key={k}
+            type="button"
+            className="ul-schema-item ul-tnum"
+            onClick={() => copyText(String(v), `${cur.id}.${k}`, String(v), onNotify)}
+          >
+            <span className="ul-toast-swatch" style={{ background: String(v) }} />
+            <span className="ul-schema-key">{k}</span>
+            <code className="ul-schema-val">{String(v)}</code>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const APP_DOWNLOAD_MAP = {
+  "upstudio-upterm": {
+    path: "~/.config/upterm/themes/",
+    files: [
+      { label: "uplight-dark.json", href: "/themes/upstudio/uplight-dark.json" },
+      { label: "uplight-light.json", href: "/themes/upstudio/uplight-light.json" },
+      { label: "uplight-dark.colortheme", href: "/themes/upterm/uplight-dark.colortheme" },
+      { label: "uplight-light.colortheme", href: "/themes/upterm/uplight-light.colortheme" }
+    ]
+  },
+  vscode: {
+    path: "~/.vscode/extensions/uplight-theme/",
+    files: [
+      { label: "package.json", href: "/themes/vscode/package.json" },
+      { label: "uplight-dark-color-theme.json", href: "/themes/vscode/uplight-dark-color-theme.json" },
+      { label: "uplight-light-color-theme.json", href: "/themes/vscode/uplight-light-color-theme.json" },
+      { label: "uplight-dusk-color-theme.json", href: "/themes/vscode/uplight-dusk-color-theme.json" },
+      { label: "uplight-paper-color-theme.json", href: "/themes/vscode/uplight-paper-color-theme.json" }
+    ]
+  },
+  jetbrains: {
+    path: "~/Library/Application Support/JetBrains/<IDE>/colors/",
+    files: [
+      { label: "UpLight-Dark.icls", href: "/themes/jetbrains/UpLight-Dark.icls" },
+      { label: "UpLight-Light.icls", href: "/themes/jetbrains/UpLight-Light.icls" },
+      { label: "UpLight-Dusk.icls", href: "/themes/jetbrains/UpLight-Dusk.icls" },
+      { label: "UpLight-Paper.icls", href: "/themes/jetbrains/UpLight-Paper.icls" }
+    ]
+  },
+  iterm2: {
+    path: "iTerm2 Settings > Profiles > Colors > Color Presets",
+    files: [
+      { label: "UpLight-Dark.itermcolors", href: "/themes/iterm2/UpLight-Dark.itermcolors" },
+      { label: "UpLight-Light.itermcolors", href: "/themes/iterm2/UpLight-Light.itermcolors" },
+      { label: "UpLight-Dusk.itermcolors", href: "/themes/iterm2/UpLight-Dusk.itermcolors" },
+      { label: "UpLight-Paper.itermcolors", href: "/themes/iterm2/UpLight-Paper.itermcolors" }
+    ]
+  },
+  "windows-terminal": {
+    path: "%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe\\LocalState\\settings.json",
+    files: [
+      { label: "uplight.json (all 4 schemes)", href: "/themes/windows-terminal/uplight.json" }
+    ]
+  },
+  "gpu-terminals": {
+    path: "~/.config/{ghostty,alacritty,kitty,helix}/",
+    files: [
+      { label: "Ghostty Dark", href: "/themes/ghostty/uplight-dark" },
+      { label: "Ghostty Light", href: "/themes/ghostty/uplight-light" },
+      { label: "Alacritty Dark", href: "/themes/alacritty/uplight-dark.toml" },
+      { label: "Kitty Dark", href: "/themes/kitty/uplight-dark.conf" },
+      { label: "Helix Dark", href: "/themes/helix/uplight-dark.toml" },
+      { label: "Neovim Lua", href: "/themes/neovim/uplight-dark.lua" },
+      { label: "Zed JSON", href: "/themes/zed/uplight.json" }
+    ]
+  },
+  "web-css": {
+    path: "themes/css/uplight.css, themes/tailwind/uplight-tailwind.css",
+    files: [
+      { label: "uplight.css", href: "/themes/css/uplight.css" },
+      { label: "uplight-tailwind.css", href: "/themes/tailwind/uplight-tailwind.css" },
+      { label: "uplight-dark.css (Pygments)", href: "/themes/pygments/uplight-dark.css" },
+      { label: "uplight.json", href: "/themes/tokens/uplight.json" }
+    ]
+  }
+};
+
+function AppDownloadsWidget({ appKey }) {
+  const info = APP_DOWNLOAD_MAP[appKey];
+  if (!info) return null;
+  return (
+    <div className="ul-doc-widget ul-doc-downloads">
+      <div className="ul-path-bar">
+        <i className="ri-folder-open-line" />
+        <code>{info.path}</code>
+      </div>
+      <div className="ul-dl-row">
+        {info.files.map((f) => (
+          <a key={f.href} href={f.href} download className="ul-dl-pill">
+            <i className="ri-download-2-line" />
+            <span>{f.label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const EXPORTER_TARGETS = [
+  { name: "UpStudio", ext: ".json", group: "Editors", href: "/themes/upstudio/uplight-dark.json" },
+  { name: "VS Code", ext: ".json", group: "Editors", href: "/themes/vscode/uplight-dark-color-theme.json" },
+  { name: "JetBrains", ext: ".icls", group: "Editors", href: "/themes/jetbrains/UpLight-Dark.icls" },
+  { name: "Helix", ext: ".toml", group: "Editors", href: "/themes/helix/uplight-dark.toml" },
+  { name: "Neovim", ext: ".lua", group: "Editors", href: "/themes/neovim/uplight-dark.lua" },
+  { name: "Vim", ext: ".vim", group: "Editors", href: "/themes/vim/uplight-dark.vim" },
+  { name: "Zed", ext: ".json", group: "Editors", href: "/themes/zed/uplight.json" },
+  { name: "Bat / Sublime", ext: ".tmTheme", group: "Editors", href: "/themes/tmtheme/UpLight-Dark.tmTheme" },
+  { name: "UpTerm", ext: ".colortheme", group: "Terminals", href: "/themes/upterm/uplight-dark.colortheme" },
+  { name: "iTerm2", ext: ".itermcolors", group: "Terminals", href: "/themes/iterm2/UpLight-Dark.itermcolors" },
+  { name: "Windows Terminal", ext: ".json", group: "Terminals", href: "/themes/windows-terminal/uplight.json" },
+  { name: "Ghostty", ext: "theme", group: "Terminals", href: "/themes/ghostty/uplight-dark" },
+  { name: "Alacritty", ext: ".toml", group: "Terminals", href: "/themes/alacritty/uplight-dark.toml" },
+  { name: "Kitty", ext: ".conf", group: "Terminals", href: "/themes/kitty/uplight-dark.conf" },
+  { name: "WezTerm", ext: ".toml", group: "Terminals", href: "/themes/wezterm/uplight-dark.toml" },
+  { name: "Web CSS", ext: ".css", group: "Web & Tokens", href: "/themes/css/uplight.css" },
+  { name: "Tailwind v4", ext: ".css", group: "Web & Tokens", href: "/themes/tailwind/uplight-tailwind.css" },
+  { name: "Pygments", ext: ".css", group: "Web & Tokens", href: "/themes/pygments/uplight-dark.css" },
+  { name: "Canonical JSON", ext: ".json", group: "Web & Tokens", href: "/themes/tokens/uplight.json" }
+];
+
+function ExportersMatrixWidget() {
+  return (
+    <div className="ul-doc-widget">
+      <div className="ul-exporters-grid">
+        {EXPORTER_TARGETS.map((item) => (
+          <a key={item.name} href={item.href} download className="ul-exporter-chip">
+            <div>
+              <strong>{item.name}</strong>
+              <span className="ul-tnum">{item.group}</span>
+            </div>
+            <code className="ul-tnum">{item.ext}</code>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RelatedDocsWidget({ chapter, navigate }) {
+  const related = getRelatedChapters(chapter);
+  if (related.length === 0) return null;
+  return (
+    <div className="ul-related-grid">
+      {related.map((ch) => (
+        <a
+          key={ch.slug}
+          href={`/docs/${ch.slug}`}
+          className="ul-related-card"
+          onClick={(e) => {
+            if (navigate) {
+              e.preventDefault();
+              navigate(`/docs/${ch.slug}`);
+            }
+          }}
+        >
+          <span className="ul-related-eyebrow">{ch.group}</span>
+          <strong>{ch.title}</strong>
+          <span className="ul-related-sub">{ch.subtitle}</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export function renderDocWidget(widgetId, { chapter, activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+  if (!widgetId) return null;
+  if (widgetId === "overview-principles") {
+    return <OverviewPrinciplesWidget activeTheme={activeTheme} onNotify={onNotify} />;
+  }
+  if (widgetId === "four-modes-compare") {
+    return (
+      <FourModesCompareWidget
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={onSelectTheme}
+        onNotify={onNotify}
+        showCaptures={true}
+      />
+    );
+  }
+  if (widgetId === "surface-ladder-diagram") {
+    return (
+      <SurfaceLadderWidget
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={onSelectTheme}
+        onNotify={onNotify}
+      />
+    );
+  }
+  if (widgetId === "syntax-live-preview") {
+    return (
+      <SyntaxLivePreviewWidget
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={onSelectTheme}
+        navigate={navigate}
+        onNotify={onNotify}
+      />
+    );
+  }
+  if (widgetId === "ansi-terminal-preview") {
+    return (
+      <AnsiTerminalPreviewWidget
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={onSelectTheme}
+        onNotify={onNotify}
+      />
+    );
+  }
+  if (widgetId === "contrast-audit-visual") {
+    return (
+      <ContrastAuditVisualWidget
+        selectedThemeId={selectedThemeId}
+        onSelectTheme={onSelectTheme}
+        onNotify={onNotify}
+      />
+    );
+  }
+  if (widgetId === "web-css-live") {
+    return <WebCssLiveWidget onNotify={onNotify} />;
+  }
+  if (widgetId === "tokens-schema-tree") {
+    return <TokensSchemaTreeWidget selectedThemeId={selectedThemeId} onNotify={onNotify} />;
+  }
+  if (widgetId.startsWith("app-downloads:")) {
+    return <AppDownloadsWidget appKey={widgetId.slice("app-downloads:".length)} />;
+  }
+  if (widgetId === "exporters-matrix") {
+    return <ExportersMatrixWidget />;
+  }
+  if (widgetId === "related-docs") {
+    return <RelatedDocsWidget chapter={chapter} navigate={navigate} />;
+  }
+  return null;
+}

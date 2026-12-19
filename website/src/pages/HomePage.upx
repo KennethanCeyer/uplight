@@ -1,0 +1,203 @@
+import { UPLIGHT_DATA } from "../data/tokens.upx";
+import { FourModesCompareWidget } from "../components/DocsWidgets.upx";
+
+const SUPPORTED_APPS = [
+  { name: "UpStudio", sub: "Built-in IDE", icon: "ri-flashlight-line", href: "/docs/install-upstudio-upterm" },
+  { name: "UpTerm", sub: "Built-in Terminal", icon: "ri-terminal-line", href: "/docs/install-upstudio-upterm" },
+  { name: "VS Code & Cursor", sub: "Theme Extension", icon: "ri-code-box-line", href: "/docs/install-vscode" },
+  { name: "JetBrains IDEs", sub: ".icls Scheme", icon: "ri-layout-grid-line", href: "/docs/install-jetbrains" },
+  { name: "iTerm2", sub: ".itermcolors", icon: "ri-terminal-box-line", href: "/docs/install-iterm2-terminal" },
+  { name: "macOS Terminal", sub: "Native Profile", icon: "ri-macbook-line", href: "/docs/install-iterm2-terminal" },
+  { name: "Windows Terminal", sub: "JSON Scheme", icon: "ri-window-line", href: "/docs/install-windows-terminal" },
+  { name: "Ghostty & Alacritty", sub: "GPU Terminals", icon: "ri-command-line", href: "/docs/install-gpu-terminals" },
+  { name: "Kitty, Helix & Nvim", sub: "Modal & CLI", icon: "ri-terminal-window-line", href: "/docs/install-gpu-terminals" },
+  { name: "Web CSS & CLI", sub: "data-uplight", icon: "ri-braces-line", href: "/docs/web-css-tokens" }
+];
+
+export function HomePage({ activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const t = activeTheme || allThemes[0];
+  const synSwatches = ["synKeyword", "synType", "synFunc", "synString", "synNumber", "synDecorator", "synTag"]
+    .map((k) => (t.swatches || []).find((s) => s.token === k))
+    .filter(Boolean);
+  const surfaceSteps = (t.swatches || []).filter((s) => s.group === "ui").slice(0, 6);
+
+  const go = (e, href) => {
+    if (navigate) {
+      e.preventDefault();
+      navigate(href);
+    }
+  };
+
+  return (
+    <main id="main-content" tabIndex={-1} className="ul-wrap ul-home">
+      {/* Compact Visual Hero */}
+      <section className="ul-home-hero">
+        <div className="ul-home-hero-copy">
+          <span className="ul-eyebrow ul-tnum">4 MODES / 19 TARGETS / 264 CONTRAST CHECKS</span>
+          <h1>UpLight</h1>
+          <p className="ul-lead">
+            Pastel color theme with sky blue keywords, layered neutral surfaces, and automated WCAG 2.1 AA/AAA, APCA, and color-vision contrast verification.
+          </p>
+        </div>
+
+        <div className="ul-hero-ctas">
+          <a href="/playground" className="ul-btn-primary" onClick={(e) => go(e, "/playground")}>
+            <i className="ri-play-circle-line" /> Open Playground
+          </a>
+          <a href="/install" className="ul-btn-secondary" onClick={(e) => go(e, "/install")}>
+            <i className="ri-download-2-line" /> Install
+          </a>
+          <a href="/docs" className="ul-btn-secondary" onClick={(e) => go(e, "/docs/overview")}>
+            <i className="ri-book-open-line" /> Read Docs
+          </a>
+        </div>
+      </section>
+
+      {/* 4-Mode Visual Showcase */}
+      <section className="ul-home-section">
+        <div className="ul-home-sec-head">
+          <div>
+            <h2>Four Calibrated Modes</h2>
+            <p className="ul-lead">
+              One consistent hue grammar across charcoal Dark, daylight Light, soft slate Dusk, and warm Paper.
+            </p>
+          </div>
+          <a href="/docs/four-modes" className="ul-text-link" onClick={(e) => go(e, "/docs/four-modes")}>
+            <span>Compare modes</span>
+            <i className="ri-arrow-right-line" />
+          </a>
+        </div>
+
+        <FourModesCompareWidget
+          selectedThemeId={selectedThemeId}
+          onSelectTheme={onSelectTheme}
+          onNotify={onNotify}
+          showCaptures={false}
+        />
+      </section>
+
+      {/* 3 Visual Feature Highlights */}
+      <section className="ul-home-section">
+        <div className="ul-home-sec-head">
+          <div>
+            <h2>Engineered for Visual Clarity</h2>
+            <p className="ul-lead">
+              Inspect the architecture behind every surface, token, and contrast gate.
+            </p>
+          </div>
+          <a href="/palette" className="ul-text-link" onClick={(e) => go(e, "/palette")}>
+            <span>Open Color Studio</span>
+            <i className="ri-arrow-right-line" />
+          </a>
+        </div>
+
+        <div className="ul-principle-grid">
+          <a href="/docs/syntax-tokens" className="ul-principle-card is-link" onClick={(e) => go(e, "/docs/syntax-tokens")}>
+            <div className="ul-principle-visual" style={{ background: t.ui.bgCanvas }}>
+              <div className="ul-mini-spectrum">
+                {synSwatches.map((sw) => (
+                  <span key={sw.token} className="ul-mini-spec-chip" style={{ background: sw.hex }} />
+                ))}
+              </div>
+              <div className="ul-principle-sample ul-tnum" style={{ color: t.ui.textSecondary }}>
+                <span style={{ color: t.syntax.keyword }}>func</span>{" "}
+                <span style={{ color: t.syntax.func }}>highlight</span>
+                <span style={{ color: t.syntax.operator }}>(</span>
+                <span style={{ color: t.syntax.string }}>"up"</span>
+                <span style={{ color: t.syntax.operator }}>)</span>
+              </div>
+            </div>
+            <strong>Sky Blue Keywords & OKLCH Balance</strong>
+            <p>11 semantic syntax roles calibrated to equal perceptual lightness with zero neon glare.</p>
+          </a>
+
+          <a href="/docs/surface-hierarchy" className="ul-principle-card is-link" onClick={(e) => go(e, "/docs/surface-hierarchy")}>
+            <div className="ul-principle-visual" style={{ background: t.ui.bgChrome }}>
+              <div className="ul-mini-ladder">
+                {surfaceSteps.map((sw) => (
+                  <span key={sw.token} className="ul-mini-ladder-step" style={{ background: sw.hex }} />
+                ))}
+              </div>
+              <div className="ul-principle-sample ul-tnum" style={{ color: t.ui.textSecondary }}>
+                bgChrome to bgSelection (AAA ink)
+              </div>
+            </div>
+            <strong>6-Step Surface Ladder</strong>
+            <p>Chrome, canvas, subtle, elevated, active, and selection surfaces separate IDE panes without shadows.</p>
+          </a>
+
+          <a href="/docs/contrast-accessibility" className="ul-principle-card is-link" onClick={(e) => go(e, "/docs/contrast-accessibility")}>
+            <div className="ul-principle-visual" style={{ background: t.ui.bgCanvas }}>
+              <div className="ul-mini-badges">
+                <span className="ul-wcag-badge is-aaa ul-tnum">AAA 17.9:1</span>
+                <span className="ul-wcag-badge is-aa ul-tnum">APCA Lc</span>
+                <span className="ul-wcag-badge is-aaa ul-tnum">CVD Safe</span>
+              </div>
+              <div className="ul-principle-sample ul-tnum" style={{ color: t.semantic.success }}>
+                PASS 4/4 variants in CI
+              </div>
+            </div>
+            <strong>Verified Contrast & CVD Gates</strong>
+            <p>Every release checks 26 WCAG pairs, 16 APCA Lc targets, and 24 color-vision simulations per mode.</p>
+          </a>
+        </div>
+      </section>
+
+      {/* Supported Apps Icon Grid */}
+      <section className="ul-home-section">
+        <div className="ul-home-sec-head">
+          <div>
+            <h2>One Palette Across Every Tool</h2>
+            <p className="ul-lead">
+              68 generated files from one canonical token source. Jump straight to your editor or terminal guide.
+            </p>
+          </div>
+          <a href="/install" className="ul-text-link" onClick={(e) => go(e, "/install")}>
+            <span>All downloads</span>
+            <i className="ri-arrow-right-line" />
+          </a>
+        </div>
+
+        <div className="ul-apps-grid">
+          {SUPPORTED_APPS.map((app) => (
+            <a
+              key={app.name}
+              href={app.href}
+              className="ul-app-tile"
+              onClick={(e) => go(e, app.href)}
+            >
+              <span className="ul-app-tile-icon">
+                <i className={app.icon} aria-hidden="true" />
+              </span>
+              <span className="ul-app-tile-meta">
+                <strong>{app.name}</strong>
+                <span>{app.sub}</span>
+              </span>
+              <i className="ri-arrow-right-up-line ul-app-tile-arrow" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Compact Explore Banner */}
+      <section className="ul-home-cta-bar">
+        <div>
+          <strong>Ready to inspect tokens, run contrast audits, or port a custom tool?</strong>
+          <p>Browse 16 visual documentation guides or launch the live 15-language studio playground.</p>
+        </div>
+        <div className="ul-hero-ctas">
+          <a href="/docs/cli-and-audit" className="ul-btn-secondary" onClick={(e) => go(e, "/docs/cli-and-audit")}>
+            <i className="ri-terminal-line" /> CLI & Audit
+          </a>
+          <a href="/palette" className="ul-btn-secondary" onClick={(e) => go(e, "/palette")}>
+            <i className="ri-palette-line" /> Palette Studio
+          </a>
+          <a href="/playground" className="ul-btn-primary" onClick={(e) => go(e, "/playground")}>
+            <i className="ri-code-s-slash-line" /> Try Playground
+          </a>
+        </div>
+      </section>
+    </main>
+  );
+}

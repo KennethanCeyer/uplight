@@ -1,0 +1,307 @@
+import { useState } from "react";
+import { UPLIGHT_DATA } from "../data/tokens.upx";
+
+const RAW_BASE = "https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes";
+
+function getThemeById(id) {
+  const list = UPLIGHT_DATA.themes || [];
+  return list.find((t) => t.id === id) || list[0];
+}
+
+function buildHubItems(variantId) {
+  const t = getThemeById(variantId);
+  const slug = t.id;
+  const titleSlug = t.name.replace(" ", "-");
+  const isLight = variantId === "uplight-light" || variantId === "uplight-paper";
+
+  const vscodeImg =
+    variantId === "uplight-dusk"
+      ? "/images/guide_vscode_dusk.webp"
+      : variantId === "uplight-paper"
+      ? "/images/guide_vscode_paper.webp"
+      : isLight
+      ? "/images/guide_vscode_light.webp"
+      : "/images/guide_vscode_dark.webp";
+
+  return [
+    {
+      id: "upstudio-upterm",
+      name: "UpStudio & UpTerm",
+      platform: "Built-in (macOS, Linux, Windows)",
+      icon: "ri-flashlight-line",
+      docHref: "/docs/install-upstudio-upterm",
+      image: isLight ? "/images/guide_upstudio_light.webp" : "/images/guide_upstudio_dark.webp",
+      caption: "UpStudio with native UpLight theme and integrated UpTerm ANSI palette",
+      downloads: [
+        { label: `${slug}.json`, href: `/themes/upstudio/${slug}.json` },
+        { label: `${slug}.colortheme`, href: `/themes/upterm/${slug}.colortheme` }
+      ],
+      quickCmd: `upstudio --theme ${slug} . && upterm --theme ${slug}`
+    },
+    {
+      id: "vscode",
+      name: "VS Code, Cursor & Windsurf",
+      platform: "macOS, Linux, Windows",
+      icon: "ri-code-box-line",
+      docHref: "/docs/install-vscode",
+      image: vscodeImg,
+      caption: `Visual Studio Code captured on macOS Retina in ${t.name}`,
+      downloads: [
+        { label: `${slug}-color-theme.json`, href: `/themes/vscode/${slug}-color-theme.json` },
+        { label: "package.json", href: "/themes/vscode/package.json" }
+      ],
+      quickCmd: `mkdir -p ~/.vscode/extensions/uplight-theme && curl -fsSL ${RAW_BASE}/vscode/${slug}-color-theme.json -o ~/.vscode/extensions/uplight-theme/${slug}-color-theme.json`
+    },
+    {
+      id: "jetbrains",
+      name: "JetBrains IDEs",
+      platform: "IntelliJ, PyCharm, WebStorm, RustRover",
+      icon: "ri-layout-grid-line",
+      docHref: "/docs/install-jetbrains",
+      image: isLight ? "/images/guide_jetbrains_light.webp" : "/images/guide_jetbrains_dark.webp",
+      caption: "JetBrains IDE running UpLight .icls scheme",
+      downloads: [
+        { label: `${titleSlug}.icls`, href: `/themes/jetbrains/${titleSlug}.icls` }
+      ],
+      quickCmd: `curl -fsSLO "${RAW_BASE}/jetbrains/${titleSlug}.icls"`
+    },
+    {
+      id: "iterm2",
+      name: "iTerm2",
+      platform: "macOS",
+      icon: "ri-terminal-box-line",
+      docHref: "/docs/install-iterm2-terminal",
+      image: isLight ? "/images/guide_iterm2_light.webp" : "/images/guide_iterm2_dark.webp",
+      caption: "iTerm2 running UpLight .itermcolors preset",
+      downloads: [
+        { label: `${titleSlug}.itermcolors`, href: `/themes/iterm2/${titleSlug}.itermcolors` }
+      ],
+      quickCmd: `curl -fsSLO "${RAW_BASE}/iterm2/${titleSlug}.itermcolors" && open "${titleSlug}.itermcolors"`
+    },
+    {
+      id: "macos-terminal",
+      name: "macOS Terminal",
+      platform: "Terminal.app",
+      icon: "ri-macbook-line",
+      docHref: "/docs/install-iterm2-terminal",
+      image: isLight ? "/images/guide_terminal_light.webp" : "/images/guide_terminal_dark.webp",
+      caption: "macOS Terminal.app with UpLight ANSI 16 palette",
+      downloads: [
+        { label: "uplight.json", href: "/themes/tokens/uplight.json" }
+      ],
+      quickCmd: `uplight show ${slug}`
+    },
+    {
+      id: "windows-terminal",
+      name: "Windows Terminal",
+      platform: "Windows 11, Windows 10",
+      icon: "ri-window-line",
+      docHref: "/docs/install-windows-terminal",
+      image: isLight ? "/images/guide_wt_light.webp" : "/images/guide_wt_dark.webp",
+      caption: "Microsoft Windows Terminal running UpLight JSON scheme",
+      downloads: [
+        { label: "uplight.json (4 schemes)", href: "/themes/windows-terminal/uplight.json" }
+      ],
+      quickCmd: `Invoke-WebRequest "${RAW_BASE}/windows-terminal/uplight.json" -OutFile "uplight.json"`
+    },
+    {
+      id: "gpu-terminals",
+      name: "Ghostty, Alacritty, Kitty & Helix",
+      platform: "GPU Terminals & Modal Editors",
+      icon: "ri-command-line",
+      docHref: "/docs/install-gpu-terminals",
+      image: isLight ? "/images/guide_gpu_light.webp" : "/images/guide_gpu_dark.webp",
+      caption: "Native GPU terminal running UpLight with live CLI output",
+      downloads: [
+        { label: `Ghostty (${slug})`, href: `/themes/ghostty/${slug}` },
+        { label: `Alacritty (${slug}.toml)`, href: `/themes/alacritty/${slug}.toml` },
+        { label: `Kitty (${slug}.conf)`, href: `/themes/kitty/${slug}.conf` },
+        { label: `Helix (${slug}.toml)`, href: `/themes/helix/${slug}.toml` }
+      ],
+      quickCmd: `mkdir -p ~/.config/ghostty/themes && curl -fsSL "${RAW_BASE}/ghostty/${slug}" -o ~/.config/ghostty/themes/${slug}`
+    },
+    {
+      id: "web-css-cli",
+      name: "Web CSS, Tailwind & CLI",
+      platform: "CSS Variables, JSON, up CLI",
+      icon: "ri-braces-line",
+      docHref: "/docs/web-css-tokens",
+      image: "",
+      caption: "Live data-uplight CSS custom properties and canonical tokens",
+      downloads: [
+        { label: "uplight.css", href: "/themes/css/uplight.css" },
+        { label: "uplight-tailwind.css", href: "/themes/tailwind/uplight-tailwind.css" },
+        { label: "uplight.json", href: "/themes/tokens/uplight.json" }
+      ],
+      quickCmd: `<html lang="en" data-uplight="${slug}">`
+    }
+  ];
+}
+
+export function InstallPage({ siteMode, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+  const [selectedAppId, setSelectedAppId] = useState("vscode");
+  const [copiedCmd, setCopiedCmd] = useState(false);
+
+  const allThemes = UPLIGHT_DATA.themes || [];
+  const variantId = selectedThemeId || (siteMode === "light" ? "uplight-light" : "uplight-dark");
+  const activeTheme = getThemeById(variantId);
+  const items = buildHubItems(variantId);
+  const activeItem = items.find((x) => x.id === selectedAppId) || items[0];
+
+  const go = (e, href) => {
+    if (navigate) {
+      e.preventDefault();
+      navigate(href);
+    }
+  };
+
+  const copyQuickCmd = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(activeItem.quickCmd).catch(() => {});
+    }
+    setCopiedCmd(true);
+    if (onNotify) onNotify(`Copied ${activeItem.name} quick command`, activeTheme.syntax.keyword);
+    setTimeout(() => setCopiedCmd(false), 1500);
+  };
+
+  return (
+    <main id="main-content" tabIndex={-1} className="ul-wrap ul-page">
+      <div className="ul-page-head">
+        <div>
+          <span className="ul-eyebrow ul-tnum">68 FILES / 19 TARGETS</span>
+          <h1>Install Hub</h1>
+          <p className="ul-lead">
+            Pick a variant and download ready-to-use theme files, or open any app's step-by-step setup documentation.
+          </p>
+        </div>
+
+        <div className="ul-segmented" role="group" aria-label="Download variant">
+          {allThemes.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`ul-seg-btn ${t.id === variantId ? "is-active" : ""}`}
+              onClick={() => onSelectTheme && onSelectTheme(t.id)}
+            >
+              {t.name.replace("UpLight ", "")}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* App Hub Card Grid */}
+      <div className="ul-install-hub-grid" role="tablist" aria-label="Supported applications">
+        {items.map((item) => {
+          const isSelected = item.id === activeItem.id;
+          return (
+            <div key={item.id} className={`ul-hub-card ${isSelected ? "is-active" : ""}`}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className="ul-hub-card-select"
+                onClick={() => setSelectedAppId(item.id)}
+              >
+                <div className="ul-hub-card-top">
+                  <span className="ul-app-tile-icon">
+                    <i className={item.icon} aria-hidden="true" />
+                  </span>
+                  <span className="ul-hub-platform">{item.platform}</span>
+                </div>
+                <strong>{item.name}</strong>
+              </button>
+
+              <div className="ul-hub-card-actions">
+                <a href={item.downloads[0].href} download className="ul-hub-dl-btn">
+                  <i className="ri-download-2-line" />
+                  <span>{item.downloads[0].label}</span>
+                </a>
+                <a href={item.docHref} className="ul-hub-doc-link" onClick={(e) => go(e, item.docHref)}>
+                  <span>Guide</span>
+                  <i className="ri-arrow-right-line" />
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Focused Spotlight Preview */}
+      <section className="ul-guide-panel ul-hub-spotlight">
+        <div className="ul-guide-visual">
+          {activeItem.image ? (
+            <div className="ul-capture-frame">
+              <img
+                src={activeItem.image}
+                alt={activeItem.caption}
+                loading="lazy"
+                width="1392"
+                height="912"
+              />
+            </div>
+          ) : (
+            <div
+              className="ul-css-live-box"
+              style={{
+                background: activeTheme.ui.bgCanvas,
+                color: activeTheme.ui.textPrimary,
+                borderColor: activeTheme.ui.borderHairline
+              }}
+            >
+              <div className="ul-css-live-head" style={{ background: activeTheme.ui.bgSubtle, borderBottom: `1px solid ${activeTheme.ui.borderHairline}` }}>
+                <strong>data-uplight="{variantId}"</strong>
+                <span className="ul-tnum" style={{ color: activeTheme.ui.textMuted }}>{activeTheme.name}</span>
+              </div>
+              <div className="ul-css-live-body">
+                <div className="ul-css-live-code" style={{ background: activeTheme.ui.bgChrome, color: activeTheme.ui.textPrimary }}>
+                  <div><span style={{ color: activeTheme.syntax.comment }}>/* Live CSS Custom Properties */</span></div>
+                  <div><span style={{ color: activeTheme.syntax.property }}>--ul-bg-canvas</span>: <span style={{ color: activeTheme.syntax.string }}>{activeTheme.ui.bgCanvas}</span>;</div>
+                  <div><span style={{ color: activeTheme.syntax.property }}>--ul-syn-keyword</span>: <span style={{ color: activeTheme.syntax.keyword }}>{activeTheme.syntax.keyword}</span>;</div>
+                  <div><span style={{ color: activeTheme.syntax.property }}>--ul-syn-type</span>: <span style={{ color: activeTheme.syntax.type }}>{activeTheme.syntax.type}</span>;</div>
+                  <div><span style={{ color: activeTheme.syntax.property }}>--ul-syn-func</span>: <span style={{ color: activeTheme.syntax.func }}>{activeTheme.syntax.func}</span>;</div>
+                </div>
+              </div>
+            </div>
+          )}
+          <p className="ul-capture-caption">{activeItem.caption}</p>
+        </div>
+
+        <div className="ul-guide-content">
+          <div className="ul-guide-title-row">
+            <h2><i className={activeItem.icon} /> {activeItem.name}</h2>
+            <span className="ul-platform-tag">{activeItem.platform}</span>
+          </div>
+
+          <div className="ul-dl-row">
+            {activeItem.downloads.map((d) => (
+              <a key={d.href} href={d.href} download className="ul-dl-pill">
+                <i className="ri-download-2-line" />
+                <span>{d.label}</span>
+              </a>
+            ))}
+          </div>
+
+          <div className="ul-code-box">
+            <div className="ul-code-box-hdr">
+              <span>Quick Command ({activeTheme.name})</span>
+              <button type="button" className="ul-copy-mini" onClick={copyQuickCmd}>
+                <i className={copiedCmd ? "ri-check-line" : "ri-file-copy-line"} />
+                <span>{copiedCmd ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+            <pre><code>{activeItem.quickCmd}</code></pre>
+          </div>
+
+          <div className="ul-hub-spotlight-cta">
+            <a href={activeItem.docHref} className="ul-btn-primary" onClick={(e) => go(e, activeItem.docHref)}>
+              <i className="ri-book-open-line" /> Open Full {activeItem.name} Guide
+            </a>
+            <a href="/docs/custom-ports" className="ul-btn-secondary" onClick={(e) => go(e, "/docs/custom-ports")}>
+              <i className="ri-tools-line" /> Neovim, Vim, Zed & Ports
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
