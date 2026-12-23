@@ -131,14 +131,12 @@ func rgbToOklchString(hexStr: str) -> str {
     chroma = math.sqrt(okA * okA + okB * okB)
     hue = 0.0
     if chroma >= 0.0005 {
-        hue = math.atan2(okB, okA) * 180.0 / 3.141592653589793
+        hue = math.atan2(okB, okA) * 180.0 / math.pi()
         if hue < 0.0 { hue += 360.0 }
     } else {
         chroma = 0.0
     }
-    lPct = okL * 100.0
-    if lPct < 0.0 { lPct = 0.0 }
-    if lPct > 100.0 { lPct = 100.0 }
+    lPct = math.clamp(okL * 100.0, 0.0, 100.0)
     hueInt = int(hue + 0.5)
     if hueInt >= 360 { hueInt = 0 }
     return "oklch(" + formatDecimal1(lPct) + "% " + formatDecimal3(chroma) + " " + str(hueInt) + ")"

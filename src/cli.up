@@ -6,6 +6,7 @@ import file
 import path
 import json
 import time
+import strings
 import UpLightTheme, allUpLightThemes, findUpLightTheme from palette
 import formatDecimal1 from color_math
 import evaluateThemeContrast, evaluateThemeApca, evaluateThemeCvd, auditThemeContrast, contrastRatio, contrastGrade, apcaContrast, apcaGrade, exportContrastReportJson from contrast
@@ -33,16 +34,7 @@ func isNoColorEnv() -> bool {
 }
 
 func readStdinText() -> str {
-    if file.exists("/dev/stdin") {
-        return file.readAll("/dev/stdin")
-    }
-    lines: List<str> = []
-    for _ in range(100000) {
-        ln = io.readLine()
-        if ln == "" { break }
-        lines.push(ln)
-    }
-    return lines.join("\n")
+    return io.readAll()
 }
 
 func hasFlag(args: List<str>, flag: str) -> bool {
@@ -83,27 +75,7 @@ func positionalArgs(args: List<str>) -> List<str> {
 }
 
 func editDistance(a: str, b: str) -> int {
-    na = len(a)
-    nb = len(b)
-    if na == 0 { return nb }
-    if nb == 0 { return na }
-    prev: List<int> = []
-    curr: List<int> = []
-    for j in range(nb + 1) { prev.push(j); curr.push(0) }
-    for i in range(na) {
-        curr[0] = i + 1
-        ca = a.byteAt(i)
-        for j in range(nb) {
-            cost = 1
-            if ca == b.byteAt(j) { cost = 0 }
-            best = prev[j + 1] + 1
-            if curr[j] + 1 < best { best = curr[j] + 1 }
-            if prev[j] + cost < best { best = prev[j] + cost }
-            curr[j + 1] = best
-        }
-        for j in range(nb + 1) { prev[j] = curr[j] }
-    }
-    return prev[nb]
+    return strings.levenshtein(a, b)
 }
 
 func suggestFromList(input: str, candidates: List<str>) -> str {

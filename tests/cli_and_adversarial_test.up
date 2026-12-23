@@ -62,6 +62,8 @@ test "CLI commands: --version, list, languages, check-contrast, contrast, export
     # Typo suggestions
     assert editDistance("", "abc") == 3
     assert editDistance("abc", "") == 3
+    assert editDistance("kitten", "sitting") == 3
+    assert editDistance("same", "same") == 0
     assert suggestCommand("chek-contrast") == "check-contrast"
     assert suggestCommand("expot") == "export"
     assert suggestCommand("--versoin") == "--version"
