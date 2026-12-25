@@ -595,7 +595,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
       <div className="ul-ide-status ul-tnum" style={{ background: ui.bgChrome, color: ui.textSecondary }}>
         <div className="ul-status-group">
           <span><i className="ri-git-branch-line" style={{ color: theme.syntax.keyword }} /> main</span>
-          <span><i className="ri-checkbox-circle-line" style={{ color: sem.success }} /> 0E 0W</span>
+          <span><i className="ri-checkbox-circle-line" style={{ color: sem.success }} /> {"0E 0W"}</span>
           <span><i className="ri-contrast-2-line" style={{ color: theme.syntax.type }} /> {primaryContrast}</span>
           <span><i className="ri-bug-line" style={{ color: sem.error }} /> {bps.length} bp</span>
         </div>
