@@ -4,10 +4,11 @@ import file
 import path
 import json
 import xml
+import strings
 import time
 import idToKind from lexer_core
 import tokenizeLine, tokenizeSource, tokenizeLineSpans from tokenizer
-import execCli, execCliWithStdin, editDistance, suggestCommand, uplightVersion from cli
+import execCli, execCliWithStdin, suggestCommand, uplightVersion from cli
 
 test "CLI commands: --version, list, languages, check-contrast, contrast, export, show, and typo suggestions" {
     assert execCli(["uplight"], false).exitCode == 0
@@ -60,10 +61,10 @@ test "CLI commands: --version, list, languages, check-contrast, contrast, export
     assert execCli(["uplight", "show", "uplight-dark", "nope"], false).exitCode == 1
 
     # Typo suggestions
-    assert editDistance("", "abc") == 3
-    assert editDistance("abc", "") == 3
-    assert editDistance("kitten", "sitting") == 3
-    assert editDistance("same", "same") == 0
+    assert strings.levenshtein("", "abc") == 3
+    assert strings.levenshtein("abc", "") == 3
+    assert strings.levenshtein("kitten", "sitting") == 3
+    assert strings.levenshtein("same", "same") == 0
     assert suggestCommand("chek-contrast") == "check-contrast"
     assert suggestCommand("expot") == "export"
     assert suggestCommand("--versoin") == "--version"

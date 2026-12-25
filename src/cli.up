@@ -74,17 +74,13 @@ func positionalArgs(args: List<str>) -> List<str> {
     return out
 }
 
-func editDistance(a: str, b: str) -> int {
-    return strings.levenshtein(a, b)
-}
-
 func suggestFromList(input: str, candidates: List<str>) -> str {
     low = input.trim().toLower()
     if len(low) == 0 { return "" }
     bestWord = ""
     bestDist = 999
     for i in range(len(candidates)) {
-        d = editDistance(low, candidates[i])
+        d = strings.levenshtein(low, candidates[i])
         if d < bestDist { bestDist = d; bestWord = candidates[i] }
     }
     maxAllowed = 3

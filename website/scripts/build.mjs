@@ -12,7 +12,7 @@ const cacheDir = path.join(rootDir, ".cache");
 const SITE_URL = "https://uplight.uplang.dev";
 const UPTRANS_RELEASE_URL =
   process.env.UPTRANS_DOWNLOAD_URL ||
-  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.0/uptrans-linux-x86_64";
+  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.1/uptrans-linux-x86_64";
 
 function isExecutable(filePath) {
   try {
@@ -73,11 +73,11 @@ async function main() {
 
   execFileSync(
     bundlerBin,
-    ["web", "bundle", "src/main.upx", "-o", "dist", "--minify", "--sourcemap", "--html", "index.html", "--public-dir", "public", "--no-check"],
+    ["web", "bundle", "src/main.upx", "-o", "dist", "--minify", "--sourcemap", "--html", "index.html", "--public-dir", "public"],
     { cwd: rootDir, stdio: "inherit" }
   );
 
-  execFileSync(bundlerBin, ["emit-js", "src", "-o", ".ssr", "--no-check"], { cwd: rootDir, stdio: "inherit" });
+  execFileSync(bundlerBin, ["emit-js", "src", "-o", ".ssr"], { cwd: rootDir, stdio: "inherit" });
 
   const ssrMod = await import(pathToFileURL(path.join(ssrDir, "ssr.js")).href);
   const routes = ssrMod.getPrerenderRoutes();
