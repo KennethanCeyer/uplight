@@ -1,5 +1,6 @@
 # uplight/src/exporters/renderers.up: Code highlight output renderers (HTML with line numbers/highlight/diff/word-hl/CSS vars, ANSI TrueColor & 256, SVG card, JSON token stream)
 
+import encoding
 import json
 import UpLightTheme, tokenColorForKind, tokenCssVarForKind from palette
 import parseHexColor, rgbToAnsi256 from color_math
@@ -29,10 +30,7 @@ class HtmlRenderOptions {
 }
 
 func escapeHtmlText(text: str) -> str {
-    s = text.replace("&", "&amp;")
-    s = s.replace("<", "&lt;")
-    s = s.replace(">", "&gt;")
-    return s.replace("\"", "&quot;")
+    return encoding.htmlEscape(text)
 }
 
 func escapeXmlText(text: str) -> str {
