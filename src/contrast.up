@@ -39,7 +39,7 @@ func apcaY(hexStr: str) -> float {
     b = math.pow(c.toFloatB(), 2.4)
     y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
     if y < 0.022 {
-        y = y + math.pow(0.022 - y, 1.414)
+        y += math.pow(0.022 - y, 1.414)
     }
     return y
 }

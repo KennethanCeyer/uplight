@@ -7,7 +7,7 @@ license = "Apache-2.0"
 repository = "https://github.com/KennethanCeyer/uplight"
 
 [toolchain]
-up = "0.5.9"
+up = "0.5.10"
 
 [bin]
 name = "uplight"
