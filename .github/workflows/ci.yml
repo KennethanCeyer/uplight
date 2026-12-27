@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.5.7"
-  UPTRANS_VERSION: "0.3.7"
+  UP_VERSION: "0.5.8"
+  UPTRANS_VERSION: "0.3.8"
 
 jobs:
   build-and-test:
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install standalone up v0.5.7 (Unix)
+      - name: Install standalone up v0.5.8 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -44,7 +44,7 @@ jobs:
           "$HOME/.local/bin/up" version | grep -q "up ${UP_VERSION}"
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.5.7 (Windows)
+      - name: Install standalone up v0.5.8 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -59,7 +59,7 @@ jobs:
           $UpExe = Join-Path $UpBinDir "up.exe"
           & $UpExe version --verbose
           $Ver = (& $UpExe version | Out-String).Trim()
-          if ($Ver -notmatch "up $([regex]::Escape($env:UP_VERSION))") {
+          if ($Ver -notmatch ("up " + [regex]::Escape($env:UP_VERSION -replace '^v',''))) {
             throw "Expected up $($env:UP_VERSION), got: $Ver"
           }
           & $UpExe env
