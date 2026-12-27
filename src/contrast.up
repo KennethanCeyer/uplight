@@ -47,8 +47,7 @@ func apcaY(hexStr: str) -> float {
 func apcaContrast(textHex: str, bgHex: str) -> float {
     yTxt = apcaY(textHex)
     yBg = apcaY(bgHex)
-    diff = yBg - yTxt
-    if diff < 0.0 { diff = -diff }
+    diff = math.abs(yBg - yTxt)
     if diff < 0.0005 { return 0.0 }
     if yBg > yTxt {
         sapc = (math.pow(yBg, 0.56) - math.pow(yTxt, 0.57)) * 1.14
@@ -60,13 +59,8 @@ func apcaContrast(textHex: str, bgHex: str) -> float {
     return (sapc + 0.027) * 100.0
 }
 
-func absFloat(v: float) -> float {
-    if v < 0.0 { return -v }
-    return v
-}
-
 func apcaGrade(lc: float) -> str {
-    mag = absFloat(lc)
+    mag = math.abs(lc)
     if mag >= 90.0 { return "Lc90+" }
     if mag >= 75.0 { return "Lc75+" }
     if mag >= 60.0 { return "Lc60+" }
@@ -141,7 +135,7 @@ class ApcaCheckItem {
         this.fg = fg
         this.bg = bg
         this.lc = apcaContrast(fg, bg)
-        this.absLc = absFloat(this.lc)
+        this.absLc = math.abs(this.lc)
         this.minLc = minLc
         this.grade = apcaGrade(this.lc)
         this.passed = this.absLc >= minLc

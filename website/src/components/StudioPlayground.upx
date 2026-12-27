@@ -6,7 +6,7 @@ export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) 
   const [activeLang, setActiveLang] = useState("up");
   const [buffers, setBuffers] = useState(() => {
     const map = {};
-    for (const s of LANGUAGE_SAMPLES) map[s.id] = s.code;
+    for s in LANGUAGE_SAMPLES { map[s.id] = s.code }
     return map;
   });
   const [breakpoints, setBreakpoints] = useState({ up: [13, 20] });
