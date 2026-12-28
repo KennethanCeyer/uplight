@@ -2,7 +2,7 @@ import { renderToString } from "react-dom/server";
 import { App } from "./App.upx";
 import { DOCS_CHAPTERS } from "./data/docs.upx";
 
-export function getPrerenderRoutes() {
+export func getPrerenderRoutes() {
   const staticRoutes = [
     {
       path: "/",
@@ -45,6 +45,6 @@ export function getPrerenderRoutes() {
   return [...staticRoutes, ...docRoutes];
 }
 
-export function renderRoute(routePath) {
+export func renderRoute(routePath) {
   return renderToString(<App initialPath={routePath} />);
 }

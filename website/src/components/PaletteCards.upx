@@ -57,7 +57,7 @@ const ANSI_SHORT_NAMES = [
   "Sky", "Rose", "Cyan", "Mist"
 ];
 
-function formatSwatchValue(sw, fmt) {
+func formatSwatchValue(sw, fmt) {
   if (fmt === "rgb") return sw.rgb;
   if (fmt === "oklch") return sw.oklch || sw.hex.toUpperCase();
   if (fmt === "hsl") return sw.hsl;
@@ -65,27 +65,27 @@ function formatSwatchValue(sw, fmt) {
   return sw.hex.toUpperCase();
 }
 
-function contrastGrade(ratio) {
+func contrastGrade(ratio) {
   if (ratio >= 7.0) return "AAA";
   if (ratio >= 4.5) return "AA";
   if (ratio >= 3.0) return "AA18";
   return "UI";
 }
 
-function wcagBadgeClass(grade) {
+func wcagBadgeClass(grade) {
   if (grade === "AAA") return "ul-wcag-badge is-aaa";
   if (grade === "AA") return "ul-wcag-badge is-aa";
   if (grade === "AA18") return "ul-wcag-badge is-large";
   return "ul-wcag-badge is-ui";
 }
 
-function copyTextToClipboard(text) {
+func copyTextToClipboard(text) {
   if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).catch(() => {});
   }
 }
 
-export function PaletteCards({ theme, allThemes, onSelectTheme, onNotify, initialGroup }) {
+export func PaletteCards({ theme, allThemes, onSelectTheme, onNotify, initialGroup }) {
   const [group, setGroup] = useState(initialGroup || "syntax");
   const [fmt, setFmt] = useState("hex");
   const [copiedKey, setCopiedKey] = useState("");

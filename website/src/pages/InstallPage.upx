@@ -3,12 +3,12 @@ import { UPLIGHT_DATA } from "../data/tokens.upx";
 
 const RAW_BASE = "https://raw.githubusercontent.com/KennethanCeyer/uplight/main/themes";
 
-function getThemeById(id) {
+func getThemeById(id) {
   const list = UPLIGHT_DATA.themes || [];
   return list.find((t) => t.id === id) || list[0];
 }
 
-function buildHubItems(variantId) {
+func buildHubItems(variantId) {
   const t = getThemeById(variantId);
   const slug = t.id;
   const titleSlug = t.name.replace(" ", "-");
@@ -138,7 +138,7 @@ function buildHubItems(variantId) {
   ];
 }
 
-export function InstallPage({ siteMode, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+export func InstallPage({ siteMode, selectedThemeId, onSelectTheme, navigate, onNotify }) {
   const [selectedAppId, setSelectedAppId] = useState("vscode");
   const [copiedCmd, setCopiedCmd] = useState(false);
 

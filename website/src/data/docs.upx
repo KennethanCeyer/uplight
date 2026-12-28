@@ -894,12 +894,12 @@ bench 100KB realistic=37ms (32200 tokens), 100KB adversarial=45ms (100000 tokens
   }
 ];
 
-export function getDocChapter(slug) {
+export func getDocChapter(slug) {
   if (!slug) return DOCS_CHAPTERS[0];
   return DOCS_CHAPTERS.find((c) => c.slug === slug) || DOCS_CHAPTERS[0];
 }
 
-export function getRelatedChapters(chapter) {
+export func getRelatedChapters(chapter) {
   if (!chapter || !chapter.related) return [];
   return chapter.related
     .map((slug) => DOCS_CHAPTERS.find((c) => c.slug === slug))

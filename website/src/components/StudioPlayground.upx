@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from "react";
 import { LANGUAGE_SAMPLES, tokenizeCode } from "../data/samples.upx";
 import { UP_LOGO_PATH } from "../data/tokens.upx";
 
-export function StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) {
+export func StudioPlayground({ theme, allThemes, onSelectTheme, onNotify }) {
   const [activeLang, setActiveLang] = useState("up");
   const [buffers, setBuffers] = useState(() => {
     const map = {};

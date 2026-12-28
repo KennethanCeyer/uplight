@@ -1,6 +1,6 @@
 import { StudioPlayground } from "../components/StudioPlayground.upx";
 
-export function PlaygroundPage({ activeTheme, allThemes, onSelectTheme, navigate, onNotify }) {
+export func PlaygroundPage({ activeTheme, allThemes, onSelectTheme, navigate, onNotify }) {
   const go = (e, href) => {
     if (navigate) {
       e.preventDefault();

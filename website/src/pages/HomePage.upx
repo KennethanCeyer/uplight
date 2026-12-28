@@ -14,7 +14,7 @@ const SUPPORTED_APPS = [
   { name: "Web CSS & CLI", sub: "data-uplight", icon: "ri-braces-line", href: "/docs/web-css-tokens" }
 ];
 
-export function HomePage({ activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+export func HomePage({ activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const t = activeTheme || allThemes[0];
   const synSwatches = ["synKeyword", "synType", "synFunc", "synString", "synNumber", "synDecorator", "synTag"]

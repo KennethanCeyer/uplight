@@ -1,6 +1,6 @@
 import { PaletteCards } from "../components/PaletteCards.upx";
 
-export function PalettePage({ activeTheme, allThemes, onSelectTheme, navigate, onNotify }) {
+export func PalettePage({ activeTheme, allThemes, onSelectTheme, navigate, onNotify }) {
   const go = (e, href) => {
     if (navigate) {
       e.preventDefault();

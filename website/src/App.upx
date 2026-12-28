@@ -59,7 +59,7 @@ const SITE_PAGES = [
   }
 ];
 
-function UpLightLogo() {
+func UpLightLogo() {
   return (
     <svg viewBox="0 0 160 112" width="22" height="16" aria-hidden="true">
       <path fill="currentColor" d={UP_LOGO_PATH} />
@@ -67,7 +67,7 @@ function UpLightLogo() {
   );
 }
 
-function getTitleForRoute(routePath) {
+func getTitleForRoute(routePath) {
   const norm = normalizePath(routePath);
   if (norm === "/") return "UpLight | Pastel color theme for up, UpStudio, UpTerm, and editors";
   if (norm === "/playground") return "UpLight Playground | Interactive 15-language studio preview";
@@ -81,7 +81,7 @@ function getTitleForRoute(routePath) {
   return "UpLight | Pastel color theme system";
 }
 
-export function App({ initialPath }) {
+export func App({ initialPath }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [route, setRoute] = useState(() => {
     if (initialPath) return normalizePath(initialPath);

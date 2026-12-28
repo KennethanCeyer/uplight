@@ -3,7 +3,7 @@ import { UPLIGHT_DATA } from "../data/tokens.upx";
 import { tokenizeCode } from "../data/tokenizer.upx";
 import { getRelatedChapters } from "../data/docs.upx";
 
-function copyText(text, label, swatch, onNotify) {
+func copyText(text, label, swatch, onNotify) {
   if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).catch(() => {});
   }
@@ -12,18 +12,18 @@ function copyText(text, label, swatch, onNotify) {
   }
 }
 
-function getTheme(id) {
+func getTheme(id) {
   const list = UPLIGHT_DATA.themes || [];
   return list.find((t) => t.id === id) || list[0];
 }
 
-function badgeClass(grade) {
+func badgeClass(grade) {
   if (grade === "AAA") return "ul-wcag-badge is-aaa";
   if (grade === "AA") return "ul-wcag-badge is-aa";
   return "ul-wcag-badge is-ui";
 }
 
-function OverviewPrinciplesWidget({ activeTheme, onNotify }) {
+func OverviewPrinciplesWidget({ activeTheme, onNotify }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const t = activeTheme || allThemes[0];
   const synKeys = ["synKeyword", "synType", "synFunc", "synString", "synNumber", "synProperty", "synDecorator", "synTag"];
@@ -109,7 +109,7 @@ const MODE_CAPTURES = {
   "uplight-paper": { src: "/images/guide_vscode_paper.webp", label: "VS Code in UpLight Paper (#FAF8F5)" }
 };
 
-export function FourModesCompareWidget({ selectedThemeId, onSelectTheme, onNotify, showCaptures }) {
+export func FourModesCompareWidget({ selectedThemeId, onSelectTheme, onNotify, showCaptures }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [previewId, setPreviewId] = useState(selectedThemeId || "uplight-dark");
   const activeId = previewId || selectedThemeId || "uplight-dark";
@@ -212,7 +212,7 @@ const SURFACE_ZONES = [
   { token: "bgSelection", step: "06", label: "Selection", zone: "Highlighted Code Range & Search Match" }
 ];
 
-function SurfaceLadderWidget({ selectedThemeId, onSelectTheme, onNotify }) {
+func SurfaceLadderWidget({ selectedThemeId, onSelectTheme, onNotify }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
   const [focusToken, setFocusToken] = useState("bgCanvas");
@@ -402,7 +402,7 @@ const SYNTAX_CHIPS = [
   { kind: "comment", token: "synComment", label: "Comment" }
 ];
 
-function SyntaxLivePreviewWidget({ selectedThemeId, onSelectTheme, navigate, onNotify }) {
+func SyntaxLivePreviewWidget({ selectedThemeId, onSelectTheme, navigate, onNotify }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
   const [lang, setLang] = useState("up");
@@ -540,7 +540,7 @@ function SyntaxLivePreviewWidget({ selectedThemeId, onSelectTheme, navigate, onN
   );
 }
 
-function AnsiTerminalPreviewWidget({ selectedThemeId, onSelectTheme, onNotify }) {
+func AnsiTerminalPreviewWidget({ selectedThemeId, onSelectTheme, onNotify }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
   const t = getTheme(variantId);
@@ -620,7 +620,7 @@ function AnsiTerminalPreviewWidget({ selectedThemeId, onSelectTheme, onNotify })
   );
 }
 
-function ContrastAuditVisualWidget({ selectedThemeId, onSelectTheme, onNotify }) {
+func ContrastAuditVisualWidget({ selectedThemeId, onSelectTheme, onNotify }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [variantId, setVariantId] = useState(selectedThemeId || "uplight-dark");
   const t = getTheme(variantId);
@@ -679,7 +679,7 @@ function ContrastAuditVisualWidget({ selectedThemeId, onSelectTheme, onNotify })
   );
 }
 
-function WebCssLiveWidget({ onNotify }) {
+func WebCssLiveWidget({ onNotify }) {
   const allThemes = UPLIGHT_DATA.themes || [];
   const [attrMode, setAttrMode] = useState("uplight-dark");
   const t = getTheme(attrMode);
@@ -763,7 +763,7 @@ function WebCssLiveWidget({ onNotify }) {
   );
 }
 
-function TokensSchemaTreeWidget({ selectedThemeId, onNotify }) {
+func TokensSchemaTreeWidget({ selectedThemeId, onNotify }) {
   const t = getTheme(selectedThemeId || "uplight-dark");
   const [branch, setBranch] = useState("syntax");
 
@@ -881,7 +881,7 @@ const APP_DOWNLOAD_MAP = {
   }
 };
 
-function AppDownloadsWidget({ appKey }) {
+func AppDownloadsWidget({ appKey }) {
   const info = APP_DOWNLOAD_MAP[appKey];
   if (!info) return null;
   return (
@@ -924,7 +924,7 @@ const EXPORTER_TARGETS = [
   { name: "Canonical JSON", ext: ".json", group: "Web & Tokens", href: "/themes/tokens/uplight.json" }
 ];
 
-function ExportersMatrixWidget() {
+func ExportersMatrixWidget() {
   return (
     <div className="ul-doc-widget">
       <div className="ul-exporters-grid">
@@ -942,7 +942,7 @@ function ExportersMatrixWidget() {
   );
 }
 
-function RelatedDocsWidget({ chapter, navigate }) {
+func RelatedDocsWidget({ chapter, navigate }) {
   const related = getRelatedChapters(chapter);
   if (related.length === 0) return null;
   return (
@@ -968,7 +968,7 @@ function RelatedDocsWidget({ chapter, navigate }) {
   );
 }
 
-export function renderDocWidget(widgetId, { chapter, activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+export func renderDocWidget(widgetId, { chapter, activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
   if (!widgetId) return null;
   if (widgetId === "overview-principles") {
     return <OverviewPrinciplesWidget activeTheme={activeTheme} onNotify={onNotify} />;

@@ -2,7 +2,7 @@ import { DocsLayout } from "wrapup";
 import { DOCS_CHAPTERS, DOCS_GROUPS, getDocChapter } from "../data/docs.upx";
 import { renderDocWidget } from "../components/DocsWidgets.upx";
 
-export function DocsPage({ slug, siteMode, activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
+export func DocsPage({ slug, siteMode, activeTheme, selectedThemeId, onSelectTheme, navigate, onNotify }) {
   const chapter = getDocChapter(slug);
 
   return (

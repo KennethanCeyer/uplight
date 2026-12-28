@@ -63,7 +63,7 @@ const CONSTANTS_PY = ["True", "False", "None", "self", "cls"];
 const CONSTANTS_YAML = ["true", "false", "null", "yes", "no", "on", "off", "True", "False", "Null"];
 const CONSTANTS_TOML = ["true", "false", "inf", "nan"];
 
-function makeProfile(id, opts) {
+func makeProfile(id, opts) {
   const wordKinds = Object.create(null);
   let minWordLen = 9999;
   let maxWordLen = 0;
@@ -280,7 +280,7 @@ const LANG_ALIASES = Object.freeze({
 
 export const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(PROFILES));
 
-export function resolveLanguage(lang) {
+export func resolveLanguage(lang) {
   if (!lang) return "up";
   const direct = LANG_ALIASES[lang];
   if (direct) return direct;
@@ -288,13 +288,13 @@ export function resolveLanguage(lang) {
   return LANG_ALIASES[key] || "up";
 }
 
-function getProfile(lang) {
+func getProfile(lang) {
   const direct = PROFILES[lang];
   if (direct) return direct;
   return PROFILES[resolveLanguage(lang)] || PROFILES.up;
 }
 
-function isPascalIdent(src, start, end) {
+func isPascalIdent(src, start, end) {
   const c0 = src.charCodeAt(start);
   if (c0 >= 128 || (CC[c0] & F_UPPER) === 0) return false;
   let hasLower = false;
@@ -311,7 +311,7 @@ function isPascalIdent(src, start, end) {
 // Reusable scratch buffer for single-line / multi-line object materialization
 let SCRATCH_DATA = new Int32Array(2048 * 3);
 
-function ensureCap(sink, need) {
+func ensureCap(sink, need) {
   if (need <= sink.cap) return;
   let nextCap = sink.cap * 2;
   while (nextCap < need) nextCap *= 2;
@@ -321,7 +321,7 @@ function ensureCap(sink, need) {
   sink.cap = nextCap;
 }
 
-function pushSpan(sink, kindId, s, e) {
+func pushSpan(sink, kindId, s, e) {
   const pos = sink.pos;
   if (pos + 3 > sink.cap) ensureCap(sink, pos + 3);
   const d = sink.data;
@@ -332,7 +332,7 @@ function pushSpan(sink, kindId, s, e) {
 }
 
 // Monomorphic zero-closure core scanner writing [kindId, start, end] triples into sink
-function scanSegmentFlat(src, start, end, p, state, sink) {
+func scanSegmentFlat(src, start, end, p, state, sink) {
   let i = start;
   let inHtmlTag = false;
   const special = p.special;
@@ -754,7 +754,7 @@ function scanSegmentFlat(src, start, end, p, state, sink) {
 const SHARED_SINK = { data: SCRATCH_DATA, cap: SCRATCH_DATA.length, pos: 0 };
 
 // Backwards-compatible single-line tokenizer
-export function tokenizeCodeLine(line, lang) {
+export func tokenizeCodeLine(line, lang) {
   const n = line.length;
   if (n === 0) return [];
   const p = getProfile(lang);
@@ -773,7 +773,7 @@ export function tokenizeCodeLine(line, lang) {
 }
 
 // Stateful multi-line tokenizer returning Array<Array<{ kind, text }>>
-export function tokenizeCode(code, lang) {
+export func tokenizeCode(code, lang) {
   const p = getProfile(lang);
   const linesOut = [];
   const totalLen = code.length;
@@ -806,7 +806,7 @@ export function tokenizeCode(code, lang) {
 
 // Ultra-low-memory flat Int32Array tokenizer:
 // Emits [kindId, startOffset, endOffset] triples with zero string slicing or JS object allocation.
-export function tokenizeCodeFlat(code, lang, reuseBuf) {
+export func tokenizeCodeFlat(code, lang, reuseBuf) {
   const p = getProfile(lang);
   const totalLen = code.length;
   const initCap = reuseBuf && reuseBuf.length >= 192 ? reuseBuf.length : Math.max(192, (totalLen >> 1) * 3);

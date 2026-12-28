@@ -52,7 +52,7 @@ func main() {
     code: `// Interactive UpX component with UpLight tokens
 import { useState } from "react";
 
-export function ColorChip({ token, hex, contrast }) {
+export func ColorChip({ token, hex, contrast }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -83,7 +83,7 @@ export interface ThemePalette {
   readonly syntax: Record<string, string>;
 }
 
-export async function loadTheme(id: string): Promise<ThemePalette> {
+export async func loadTheme(id: string): Promise<ThemePalette> {
   const res = await fetch(\`/themes/upstudio/\${id}.json\`);
   if (!res.ok) {
     throw new Error(\`Theme "\${id}" returned HTTP \${res.status}\`);
@@ -310,7 +310,7 @@ version = "0.1.0"
 license = "Apache-2.0"
 
 [toolchain]
-up = "0.5.10"
+up = "0.5.11"
 
 [theme]
 default = "uplight-dark"
