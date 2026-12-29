@@ -123,7 +123,7 @@ func rgbToOklchString(hexStr: str) -> str {
     chroma = math.sqrt(okA * okA + okB * okB)
     hue = 0.0
     if chroma >= 0.0005 {
-        hue = math.atan2(okB, okA) * 180.0 / math.pi()
+        hue = math.radToDeg(math.atan2(okB, okA))
         if hue < 0.0 { hue += 360.0 }
     } else {
         chroma = 0.0

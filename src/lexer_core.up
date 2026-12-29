@@ -87,25 +87,9 @@ func findSubstrFrom(s: str, needle: str, fromIdx: int) -> int {
     n = len(s)
     m = len(needle)
     if m == 0 || fromIdx < 0 || fromIdx + m > n { return -1 }
-    first = needle.byteAt(0)
-    limit = n - m + 1
-    i = fromIdx
-    while i < limit {
-        if s.byteAt(i) == first {
-            matched = true
-            k = 1
-            while k < m {
-                if s.byteAt(i + k) != needle.byteAt(k) {
-                    matched = false
-                    break
-                }
-                k += 1
-            }
-            if matched { return i }
-        }
-        i += 1
-    }
-    return -1
+    rel = s.readN(fromIdx, n - fromIdx).indexOf(needle)
+    if rel < 0 { return -1 }
+    return fromIdx + rel
 }
 
 func findSubstrCI(s: str, lowerNeedle: str, fromIdx: int) -> int {

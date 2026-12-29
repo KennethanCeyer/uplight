@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.5.11"
-  UPTRANS_VERSION: "0.3.11"
+  UP_VERSION: "0.5.14"
+  UPTRANS_VERSION: "0.3.14"
 
 jobs:
   build-and-test:
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install standalone up v0.5.11 (Unix)
+      - name: Install standalone up v0.5.14 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -44,7 +44,7 @@ jobs:
           "$HOME/.local/bin/up" version | grep -q "up ${UP_VERSION}"
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.5.11 (Windows)
+      - name: Install standalone up v0.5.14 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -125,7 +125,6 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" -o "$HOME/.local/bin/uptrans"
           chmod +x "$HOME/.local/bin/uptrans"
           echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
-          echo "UPX_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
           "$HOME/.local/bin/uptrans" version
           cd website && npm install --no-audit --no-fund
       - name: Build and verify SSR site

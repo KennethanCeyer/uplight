@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ANY_HTML_ENTITY_RE = /&(?:#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|[A-Za-z][A-Za-z0-9]{1,15});/g;
 const DOUBLE_ESCAPED_ENTITY_RE = /&amp;(?:#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|[A-Za-z][A-Za-z0-9]{1,15});/gi;
@@ -130,7 +130,7 @@ export function scanContentForEntityIssues(fileLabel, content, kind) {
 }
 
 export function auditHtmlEntities({
-  rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), ".."),
+  rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
   srcDir,
   distDir,
   ssrDir

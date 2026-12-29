@@ -2,21 +2,21 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditHtmlEntities } from "./check-html-entities.mjs";
 
-const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
 const ssrDir = path.join(rootDir, ".ssr");
 const cacheDir = path.join(rootDir, ".cache");
 const SITE_URL = "https://uplight.uplang.dev";
 const UPTRANS_RELEASE_URL =
   process.env.UPTRANS_DOWNLOAD_URL ||
-  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.11/uptrans-linux-x86_64";
+  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.14/uptrans-linux-x86_64";
 
 function isExecutable(filePath) {
   try {
-    fs.accessSync(filePath, fs.constants.X_OK);
+    fs.accessSync(filePath, process.platform === "win32" ? fs.constants.F_OK : fs.constants.X_OK);
     return true;
   } catch {
     return false;
@@ -24,18 +24,20 @@ function isExecutable(filePath) {
 }
 
 async function resolveBundlerBinary() {
+  const isWin = process.platform === "win32";
+  const binName = isWin ? "uptrans.exe" : "uptrans";
   const candidates = [
     process.env.UPTRANS_BIN,
-    path.join(os.homedir(), ".local/bin/uptrans"),
-    path.join(cacheDir, "uptrans"),
-    "/usr/local/bin/uptrans",
-    path.join(os.homedir(), ".local/bin/upx"),
+    path.join(os.homedir(), ".local", "bin", binName),
+    isWin && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", binName) : null,
+    path.join(cacheDir, binName),
+    isWin ? null : "/usr/local/bin/uptrans",
   ].filter(Boolean);
   for (const c of candidates) {
     if (isExecutable(c)) return c;
   }
   try {
-    const found = execFileSync("which", ["uptrans"], { encoding: "utf8" }).trim();
+    const found = execFileSync(isWin ? "where" : "which", [binName], { encoding: "utf8" }).split(/\r?\n/)[0].trim();
     if (found && isExecutable(found)) return found;
   } catch {}
   if (process.platform === "linux" && process.arch === "x64") {

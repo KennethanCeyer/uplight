@@ -80,23 +80,16 @@ func parseLineRangeSpec(spec: str) -> List<int> {
     return out
 }
 
-func listHasInt(items: List<int>, target: int) -> bool {
-    for i in range(len(items)) {
-        if items[i] == target { return true }
-    }
-    return false
+func parseLineRangeSet(spec: str) -> Set<int> {
+    out = Set<int>()
+    nums = parseLineRangeSpec(spec)
+    for i in range(len(nums)) { out.add(nums[i]) }
+    return out
 }
 
-func listHasStr(items: List<str>, target: str) -> bool {
-    for i in range(len(items)) {
-        if items[i] == target { return true }
-    }
-    return false
-}
-
-func renderHtmlToken(tk: CodeToken, t: UpLightTheme, useCssVars: bool, hlWords: List<str>) -> str {
+func renderHtmlToken(tk: CodeToken, t: UpLightTheme, useCssVars: bool, hlWords: Set<str>) -> str {
     safe = escapeHtmlText(tk.text)
-    isWordHl = len(hlWords) > 0 && listHasStr(hlWords, tk.text)
+    isWordHl = len(hlWords) > 0 && hlWords.has(tk.text)
     if tk.kind == "plain" {
         if isWordHl { return "<mark class=\"ul-word-hl\">" + safe + "</mark>" }
         return safe
@@ -130,7 +123,9 @@ func renderHtmlHighlight(code: str, lang: str, t: UpLightTheme) -> str {
 
 func renderHtmlDocument(code: str, lang: str, t: UpLightTheme, opts: HtmlRenderOptions) -> str {
     resolved = resolveLanguage(lang)
-    hlSet = parseLineRangeSpec(opts.highlightLines)
+    hlSet = parseLineRangeSet(opts.highlightLines)
+    hlWordSet = Set<str>()
+    for wi in range(len(opts.highlightWords)) { hlWordSet.add(opts.highlightWords[wi]) }
     rawLines = code.split("\n")
     st = initialLexState()
     bgStyle = t.bgCanvas
@@ -149,7 +144,7 @@ func renderHtmlDocument(code: str, lang: str, t: UpLightTheme, opts: HtmlRenderO
         toks = res.tokens
 
         cls = "ul-line"
-        if listHasInt(hlSet, lineNum) { cls = cls + " ul-line-hl" }
+        if hlSet.has(lineNum) { cls = cls + " ul-line-hl" }
         if opts.diffMode {
             if ln.startsWith("+") && !ln.startsWith("+++") { cls = cls + " ul-line-add" }
             else if ln.startsWith("-") && !ln.startsWith("---") { cls = cls + " ul-line-del" }
@@ -161,7 +156,7 @@ func renderHtmlDocument(code: str, lang: str, t: UpLightTheme, opts: HtmlRenderO
             parts.push("<span class=\"ul-ln\" style=\"color:" + gutterColor + "\">" + str(lineNum) + "</span>")
         }
         for j in range(len(toks)) {
-            parts.push(renderHtmlToken(toks[j], t, opts.useCssVars, opts.highlightWords))
+            parts.push(renderHtmlToken(toks[j], t, opts.useCssVars, hlWordSet))
         }
         parts.push("</span>")
         out.push(parts.join(""))
