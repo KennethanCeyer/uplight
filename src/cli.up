@@ -51,7 +51,7 @@ func readOptionValue(args: List<str>, longFlag: str, shortFlag: str, fallback: s
         if a == longFlag || (shortFlag != "" && a == shortFlag) {
             if i + 1 < len(args) { return args[i + 1] }
         } else if a.startsWith(prefix) {
-            return a.readN(len(prefix), len(a) - len(prefix)).toStr()
+            return a.stripPrefix(prefix)
         }
     }
     return fallback

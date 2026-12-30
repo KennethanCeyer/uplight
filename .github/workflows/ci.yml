@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.5.14"
-  UPTRANS_VERSION: "0.3.14"
+  UP_VERSION: "0.5.16"
+  UPTRANS_VERSION: "0.3.16"
 
 jobs:
   build-and-test:
@@ -31,9 +31,9 @@ jobs:
             os: windows-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install standalone up v0.5.14 (Unix)
+      - name: Install standalone up v0.5.16 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -44,7 +44,7 @@ jobs:
           "$HOME/.local/bin/up" version | grep -q "up ${UP_VERSION}"
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.5.14 (Windows)
+      - name: Install standalone up v0.5.16 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -114,10 +114,10 @@ jobs:
     name: Website SSR Build & Verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Install uptrans & dependencies
         run: |
           set -euo pipefail

@@ -38,10 +38,7 @@ func rgbToHex(r: int, g: int, b: int) -> str {
 }
 
 func parseHexColor(hexStr: str) -> RgbColor {
-    s = hexStr.trim()
-    if s.startsWith("#") {
-        s = s.readN(1, len(s) - 1).toStr()
-    }
+    s = hexStr.trim().stripPrefix("#")
     if len(s) < 6 { return RgbColor(0, 0, 0) }
     r = hexDigitVal(s.byteAt(0)) * 16 + hexDigitVal(s.byteAt(1))
     g = hexDigitVal(s.byteAt(2)) * 16 + hexDigitVal(s.byteAt(3))
@@ -50,9 +47,7 @@ func parseHexColor(hexStr: str) -> RgbColor {
 }
 
 func hexWithoutHash(hexStr: str) -> str {
-    s = hexStr.trim()
-    if s.startsWith("#") { return s.readN(1, len(s) - 1).toStr().toLower() }
-    return s.toLower()
+    return hexStr.trim().stripPrefix("#").toLower()
 }
 
 func srgbChannelLinear(v: float) -> float {

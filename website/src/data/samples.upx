@@ -310,7 +310,7 @@ version = "0.1.0"
 license = "Apache-2.0"
 
 [toolchain]
-up = "0.5.14"
+up = "0.5.16"
 
 [theme]
 default = "uplight-dark"
